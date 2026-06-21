@@ -1,7 +1,6 @@
 # KTV Proof Formalization
 
-Lean formalization for *Polynomial Mixing of the Binary Fixed-Margin Swap Chain:
-An Updated Proof*.
+Lean formalization for *Spectral Gap for the Binary Fixed-Margin Swap Chain*.
 
 ## Build
 
