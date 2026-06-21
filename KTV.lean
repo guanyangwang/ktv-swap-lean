@@ -6,8 +6,8 @@ universe uMain
 
 /--
 Closed spectral-gap statement corresponding to the final lazy swap-chain result
-of *Polynomial Mixing of the Binary Fixed-Margin Swap Chain: An Updated Proof
-Candidate*: on every finite binary fixed-margin model, the lazy ordered
+of *Spectral Gap for the Binary Fixed-Margin Swap Chain*: on every finite
+binary fixed-margin model, the lazy ordered
 rectangle-swap operator has gap at least
 `1 / choose |Col| 2 * 1 / choose |Row| 2`.
 -/
