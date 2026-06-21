@@ -1,0 +1,49 @@
+# Module Layout
+
+This file gives a file-by-file guide to the Lean formalization. The root README keeps only the build instructions and main theorem entry points.
+
+- `KTV/Johnson/Basic/FiniteProbability.lean`: finite inner products, mean-zero subspaces, rational-to-real linear extensions, conditional expectations, and finite-dimensional intertwining.
+- `KTV/Johnson/Basic/MarkovKernel.lean`: finite Markov kernels, uniform fiber kernels, and deterministic proposal kernels.
+- `KTV/Johnson/Basic/Dirichlet.lean`: finite operator Dirichlet forms, conditional residuals, spectral-gap predicates, transport, and Euclidean/Rayleigh bridges.
+- `KTV/Johnson/Basic.lean`: projection/average operators, direct heat-bath-to-swap comparison assembly, Lipschitz/eigenvalue helpers, and three-projection helpers.
+- `KTV/Johnson/BinaryMatrix/Basic.lean`: binary fixed-margin states, row/column sums, rectangle swap primitives, and margin preservation.
+- `KTV/Johnson/BinaryMatrix/Proposals.lean`: ordered pair/triple counting, fixed-margin swap proposals, and concrete rectangle swap kernels/operators.
+- `KTV/Johnson/BinaryMatrix/RowSetFibers.lean`: row-pair and row-set outside keys, row-set signed P/Q/D columns, and mixed-offset data.
+- `KTV/Johnson/BinaryMatrix/TopActive.lean`: row-pair outside-key refinements, top-active fixed-card fibers, and fixed-card subset swap primitives.
+- `KTV/Johnson/BinaryMatrix/HeatBath.lean`: row-pair and row-set heat-bath operators, residual sums, local Rayleigh/eigenvalue bridges, and triple-local lower-bound wrappers.
+- `KTV/Johnson/BinaryMatrix.lean`: triple/global heat-bath operators, direct nonempty fiber-certificate heat-bath endpoint assembly, rectangle swap connectivity, and lazy swap kernels.
+- `KTV/Johnson/Connectivity.lean`: rectangle-swap connectivity via alternating closed walks.
+- `KTV/Johnson/JohnsonHarmonicCore/SliceSwap.lean`: slice basics, active fixed-card subset swap operators, fixed-card transport, and spectral-gap transport.
+- `KTV/Johnson/JohnsonHarmonicCore.lean`: lower-shadow, harmonic-lift, inclusion-exclusion, completion-weight, and two-row ratio tools.
+- `KTV/Johnson/JohnsonHarmonic.lean`: Johnson slice harmonic wrappers used by the signed-allocation proof.
+- `KTV/Johnson/MainTheorems.lean`: heat-bath, half-column-pair active swap, and lazy swap closed theorem wrappers supporting the paper-facing root theorem.
+- `KTV/Johnson/SectorParams/Core.lean`: abstract sector parameters, coefficient matrices, and row/count-pair domination interfaces.
+- `KTV/Johnson/SectorParams/Linear.lean`: linear three-row arithmetic and shifted-hypergeometric completion weights.
+- `KTV/Johnson/SectorParams/Mixed.lean`: mixed-sign three-row parameters and mixed/linear domination bridges.
+- `KTV/Johnson/SectorParams/CountHeatBath.lean`: count-simplex frozen-target states, linear count heat-bath operators, and constant-function preservation.
+- `KTV/Johnson/SectorParams/CountCouplings.lean`: mixed/linear count-fiber couplings, coordinate Lipschitz/contraction data, and canonical count-coordinate projection wrappers.
+- `KTV/Johnson/SectorParams.lean`: adjacent CDF couplings, count-pair domination, and sector eigenvalue closures.
+- `KTV/Johnson/MixedSigned.lean`: mixed-offset three-row parameters and signed-count simplex operators.
+- `KTV/Johnson/MixedCounting/Weights.lean`: mixed count-fiber weights, offset arithmetic, and two-sided shifted-hypergeometric CDF inequalities.
+- `KTV/Johnson/MixedCounting/BaseChain.lean`: base-coordinate completion weights, base count heat-bath contraction, and mixed/base completion-weight bridge.
+- `KTV/Johnson/MixedCounting/FeasibleChain.lean`: feasible mixed/base-count equivalence, weighted inner products, feasible heat-bath contraction, and Rayleigh endpoint.
+- `KTV/Johnson/MixedCounting/NextFiber.lean`: concrete mixed row-key and next-row fiber completion choices, fiber cardinalities, and next-row block-generator sums.
+- `KTV/Johnson/MixedCounting.lean`: mixed target-row fiber counting, off-diagonal block-counting bridge, Section 5.3.2 mixed orthogonality, and count-simplex heat-bath intertwining.
+- `KTV/Johnson/MixedThreeRowProjection.lean`, `FiberSigned.lean`: mixed-offset Section 5.3/5.4 harmonic-sector closure and fixed-fiber signed bridge.
+- `KTV/Johnson/SignedAllocation/State.lean`: signed-allocation states, fixed-margin model definitions, and binary-matrix conversion.
+- `KTV/Johnson/SignedAllocation/Sectors.lean`: signed-allocation projection and fine-to-coarse sector infrastructure.
+- `KTV/Johnson/SignedAllocation/SectorAction.lean`: sector-action and three-projection block-expansion infrastructure.
+- `KTV/Johnson/SignedAllocation/Compatible/Core.lean`: compatible-state fixed-margin transport, compatible ordered rectangle swaps, row-sigma keys, and row-pair heat-bath transport.
+- `KTV/Johnson/SignedAllocation/Compatible/RowKey.lean`: two-row fill states, linear row-key fiber choices, row-key fiber cardinalities, and self-block generator sums.
+- `KTV/Johnson/SignedAllocation/Compatible.lean`: linear next/target fiber counting, count-simplex conditional projections, and compatible harmonic-sector infrastructure.
+- `KTV/Johnson/SignedAllocation/ScalarCountSector.lean`: Section 5.2 scalar/count and compatible count-sector inputs.
+- `KTV/Johnson/SignedAllocation/ProjectionResolution/Core.lean`: projection-resolution compatible projection packages and chosen-sector projection cores.
+- `KTV/Johnson/SignedAllocation/ProjectionResolution.lean`: row-space projection-resolution packages, row-space invariant resolutions, and fine/real projection bridges.
+- `KTV/Johnson/SignedAllocation/JohnsonSlice/GapData.lean`: active-slice and moving Johnson gap data, lifted harmonic orthogonal/basis data, and gap-data conversions.
+- `KTV/Johnson/SignedAllocation/JohnsonSlice.lean`: canonical moving Johnson gap data, compatible row-slice/product fine-vector bridge, and canonical fixed-margin swap comparison.
+- `KTV/Johnson/SignedAllocation/RowSpaceJohnson/FineBlocks/ProductSpan.lean`: Section 5.3/5.4 harmonic-sector non-scalar Rayleigh input, three-projection transport, row-product fine spans, and row-space span equality.
+- `KTV/Johnson/SignedAllocation/RowSpaceJohnson/FineBlocks.lean`: fixed-row fine-block spans/projectors, all-row fine-project constructors, harmonic-sector membership, and fine-project orthogonality.
+- `KTV/Johnson/SignedAllocation/RowSpaceJohnson/Decomposition.lean`: primitive fixed-row fine projection data, compatible row-space span decompositions, support-local internal decompositions, and degree-support orthogonality constructors.
+- `KTV/Johnson/SignedAllocation/RowSpaceJohnson.lean`: off-diagonal projection agreement, Section 5.3.2 block-model bridges, row-space invariant resolutions, and row-space fine-resolution data constructors.
+- `KTV/Johnson/SignedAllocation/HarmonicSectors/Spectral.lean`: projection-resolution commutation, compatible-sector spectral/Rayleigh data, coefficient extraction, and Section 5.2 scalar-count and projection-resolution real gap bridges.
+- `KTV/Johnson/SignedAllocation/HarmonicSectors.lean`: Section 5.3/5.4 harmonic-sector non-scalar data wrappers, row-space projection-resolution/fine-resolution endpoints, and three-projection gap interfaces.
