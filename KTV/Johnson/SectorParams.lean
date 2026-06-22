@@ -162,21 +162,6 @@ theorem adjacentCdfCouplingWeight_support
     · exact Or.inr hsucc
     · simp [htu, hsucc] at h
 
-theorem adjacentCdfCouplingWeight_nonneg
-    {L R : Nat → Rat}
-    (hDiag : ∀ u : Nat, ratPrefixStrict R u ≤ ratPrefixInclusive L u)
-    (hSub : ∀ u : Nat, ratPrefixInclusive L u ≤ ratPrefixInclusive R u)
-    (t u : Nat) :
-    0 ≤ adjacentCdfCouplingWeight L R t u := by
-  unfold adjacentCdfCouplingWeight
-  apply add_nonneg
-  · by_cases htu : t = u
-    · simp [htu, adjacentCdfDiagonalMass, sub_nonneg.mpr (hDiag u)]
-    · simp [htu]
-  · by_cases hsucc : t = u + 1
-    · simp [hsucc, adjacentCdfSubdiagonalMass, sub_nonneg.mpr (hSub u)]
-    · simp [hsucc]
-
 theorem adjacentCdfCouplingWeight_nonneg_at
     {L R : Nat → Rat} {t u : Nat}
     (hDiag : ratPrefixStrict R u ≤ ratPrefixInclusive L u)
@@ -421,17 +406,6 @@ structure AdjacentCdfInterlacing
   total :
     ratPrefixInclusive L M = ratPrefixStrict R M
 
-theorem adjacentCdfCouplingWeight_nonneg_of_interlacing
-    {M : Nat} {L R : Nat → Rat}
-    (I : AdjacentCdfInterlacing M L R)
-    (t : Fin (M + 1)) (u : Fin M) :
-    0 ≤ adjacentCdfCouplingWeight L R t.1 u.1 :=
-  adjacentCdfCouplingWeight_nonneg_at
-    (I.diagonal_prefix u) (I.subdiagonal_prefix u)
-
-/-- Adjacent-count version of the weighted fiber-coupling input.  Together
-with the canonical-count reduction below, this is enough to prove the full
-coordinate Lipschitz statement. -/
 def LinearCountAdjacentFiberCouplings
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (hnext : ∀ i : Fin 3, next i ∈ remainingRows i) : Prop :=
@@ -680,43 +654,6 @@ theorem shiftedHypergeomAdjacentCdfInequalities_zero
     (α β : Nat) :
     ShiftedHypergeomAdjacentCdfInequalities 0 α β := by
   constructor <;> intro u <;> exact Fin.elim0 u
-
-theorem shiftedHypergeomAdjacentCdfInequalities_one
-    (α β : Nat) :
-    ShiftedHypergeomAdjacentCdfInequalities 1 α β := by
-  constructor
-  · intro u
-    have hu : u = ⟨0, by omega⟩ := by
-      ext
-      omega
-    subst u
-    simpa [ratPrefixStrict, ratPrefixInclusive] using
-      shiftedHypergeomCompletionWeight_nonneg 1 α β 0
-  · intro u
-    have hu : u = ⟨0, by omega⟩ := by
-      ext
-      omega
-    subst u
-    have hTotalOne :=
-      shiftedHypergeomCompletionWeight_sum_eq_one 1 α β
-    have hTotalZero :=
-      shiftedHypergeomCompletionWeight_sum_eq_one 0 α β
-    have hRight :
-        shiftedHypergeomCompletionWeight 0 α β 0 = 1 := by
-      simpa using hTotalZero
-    have hSplit :
-        shiftedHypergeomCompletionWeight 1 α β 0 +
-          shiftedHypergeomCompletionWeight 1 α β 1 = 1 := by
-      rw [Finset.sum_range_succ] at hTotalOne
-      rw [Finset.sum_range_succ] at hTotalOne
-      simpa [add_comm, add_left_comm, add_assoc] using hTotalOne
-    have hLastNonneg :
-        0 ≤ shiftedHypergeomCompletionWeight 1 α β 1 :=
-      shiftedHypergeomCompletionWeight_nonneg 1 α β 1
-    have hFirstLe :
-        shiftedHypergeomCompletionWeight 1 α β 0 ≤ 1 := by
-      linarith
-    simpa [ratPrefixInclusive, hRight] using hFirstLe
 
 theorem shiftedHypergeomAdjacentCdfInequalities_all
     (B α β : Nat) :
@@ -1048,19 +985,6 @@ theorem mixedCountAdjacentFiberCouplings_of_completionWeightCouplings
   exact ⟨mixedCountAdjacentFiberCouplingData_of_completionWeightCoupling
     (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
     i ha ha1 C⟩
-
-/-- Closed adjacent fiber-coupling package from the proved shifted-
-hypergeometric CDF interlacing theorem.  This removes the apparent coupling
-existence input from the Section 5.2 scalar-count count-chain route. -/
-theorem linearCountAdjacentFiberCouplings_of_shiftedHypergeomCdfInequalities_all
-    {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hp : p = q + fin3Total d) :
-    LinearCountAdjacentFiberCouplings p q d next hnext :=
-  linearCountAdjacentFiberCouplings_of_completionWeightCouplings
-    (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
-    (linearCountAdjacentCompletionWeightCouplings_of_shiftedHypergeomCdfInequalities_all
-      (p := p) (q := q) (d := d) (next := next) hp hnext)
 
 theorem linearCountConditionalProjectionReal_adjacentCoordLipschitz_of_coupling
     {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
@@ -1530,17 +1454,6 @@ theorem mixedCountHeatBathContractsReal_of_adjacentFiberCouplings
       (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
       hAdj)
 
-theorem mixedCountHeatBathContractsReal_of_adjacentCompletionWeightCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hWeight : MixedAdjacentCompletionWeightCouplings p q δ next) :
-    MixedCountHeatBathContractsReal p q δ next hnext ((2 : ℝ) / 3) :=
-  mixedCountHeatBathContractsReal_of_adjacentFiberCouplings
-    (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-    (mixedCountAdjacentFiberCouplings_of_completionWeightCouplings
-      (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-      hWeight)
-
 theorem linearCountConditionalProjection_adjacentCoordLipschitz_of_coupling
     {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
     {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
@@ -1802,20 +1715,6 @@ theorem linearCountHeatBath_gap_ge_one_third_of_contraction
   norm_num
   exact hμ
 
-theorem linearCountHeatBath_gap_ge_one_third_of_adjacentFiberCouplings
-    {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hp : p = q + fin3Total d)
-    (hAdj : LinearCountAdjacentFiberCouplings p q d next hnext) :
-    SpectralGapCertificate
-      (Ω := CountSimplex3 q)
-      (linearCountHeatBathOperator p q d next hnext)
-      ((1 : Rat) / 3) :=
-  linearCountHeatBath_gap_ge_one_third_of_contraction
-    (linearCountHeatBathContracts_of_adjacentFiberCouplings
-      (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
-      hp hAdj)
-
 theorem linearCountHeatBathContracts_of_adjacentCompletionWeightCouplings
     {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
     {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
@@ -1828,20 +1727,6 @@ theorem linearCountHeatBathContracts_of_adjacentCompletionWeightCouplings
     (linearCountAdjacentFiberCouplings_of_completionWeightCouplings
       (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
       hWeight)
-
-theorem linearCountHeatBath_gap_ge_one_third_of_adjacentCompletionWeightCouplings
-    {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hp : p = q + fin3Total d)
-    (hWeight : LinearCountAdjacentCompletionWeightCouplings p q d next) :
-    SpectralGapCertificate
-      (Ω := CountSimplex3 q)
-      (linearCountHeatBathOperator p q d next hnext)
-      ((1 : Rat) / 3) :=
-  linearCountHeatBath_gap_ge_one_third_of_contraction
-    (linearCountHeatBathContracts_of_adjacentCompletionWeightCouplings
-      (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
-      hp hWeight)
 
 theorem mixedCountConditionalProjection_adjacentCoordLipschitz_of_coupling
     {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
@@ -2068,21 +1953,6 @@ theorem mixedCountHeatBathContracts_of_adjacentFiberCouplings
       (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
       hAdj)
 
-theorem mixedCountHeatBathContracts_of_adjacentCompletionWeightCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hWeight : MixedAdjacentCompletionWeightCouplings p q δ next) :
-    MixedCountHeatBathContracts p q δ next hnext ((2 : Rat) / 3) :=
-  mixedCountHeatBathContracts_of_adjacentFiberCouplings
-    (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-    (mixedCountAdjacentFiberCouplings_of_completionWeightCouplings
-      (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-      hWeight)
-
-/-- Linear three-row data with the arithmetic completion constraints already
-spelled out.  The remaining count is forced to be `q - s - t`; the two
-conservation laws in `TwoRemainingRowsDominationData` are proved from
-`p = q + d₀ + d₁ + d₂`. -/
 structure LinearTwoRemainingRowsDominationData
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (ell m : Nat) (i : Fin 3) (s : Nat) where
@@ -2276,36 +2146,6 @@ noncomputable def linearThreeRowParams_hasTwoRemainingRowsDomination_of_linear
   intro i s hs
   exact twoRemainingRowsDominationData_of_linear p q d next (hDom i s hs)
 
-noncomputable def linearThreeRowParams_hasCountPairDomination_of_linear
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hDom : HasLinearTwoRemainingRowsDomination p q d next ell m) :
-    (linearThreeRowParams p q d next).HasCountPairDomination ell m :=
-  hasCountPairDomination_of_twoRemainingRows
-    (θ := linearThreeRowParams p q d next)
-    (linearThreeRowParams_hasTwoRemainingRowsDomination_of_linear
-      p q d next hDom)
-
-noncomputable def linearThreeRowParams_hasCountPairDomination_of_concreteThreeRow
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hDom :
-      HasConcreteThreeRowCountPairDomination
-        (linearThreeRowParams p q d left) ell m) :
-    (linearThreeRowParams p q d left).HasCountPairDomination ell m :=
-  hasCountPairDomination_of_concreteThreeRow
-    (θ := linearThreeRowParams p q d left) hDom
-
-noncomputable def linearThreeRowParams_hasCountPairDomination_of_twoRemainingRows
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hDom :
-      HasTwoRemainingRowsDomination
-        (linearThreeRowParams p q d left) ell m) :
-    (linearThreeRowParams p q d left).HasCountPairDomination ell m :=
-  hasCountPairDomination_of_twoRemainingRows
-    (θ := linearThreeRowParams p q d left) hDom
-
 theorem offDiagonalRowSubstochastic_of_rowPairDomination
     (θ : SectorParams) {ell m : Nat}
     (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
@@ -2339,25 +2179,6 @@ theorem coeffMatrixRowSubstochastic_of_countPairDomination
   coeffMatrixRowSubstochastic_of_rowPairDomination (θ := θ) hNonScalar
     (hasRowPairDomination_of_countPairDomination (θ := θ) hDom)
 
-theorem offDiagonalRowSubstochastic_of_twoRemainingRows
-    (θ : SectorParams) {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : HasTwoRemainingRowsDomination θ ell m) :
-    θ.offDiagonalRowSubstochastic ell m :=
-  offDiagonalRowSubstochastic_of_countPairDomination (θ := θ) hNonScalar
-    (hasCountPairDomination_of_twoRemainingRows (θ := θ) hDom)
-
-theorem coeffMatrixRowSubstochastic_of_twoRemainingRows
-    (θ : SectorParams) {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : HasTwoRemainingRowsDomination θ ell m) :
-    θ.coeffMatrixRowSubstochastic ell m :=
-  coeffMatrixRowSubstochastic_of_countPairDomination (θ := θ) hNonScalar
-    (hasCountPairDomination_of_twoRemainingRows (θ := θ) hDom)
-
-/-- A nonnegative row-substochastic coefficient matrix has no eigenvalue with
-absolute value larger than one, whenever the eigenvector maximum is attained on
-an active row.  This is the matrix-norm closure used at the end of Section 5.3.2 coefficient-matrix step. -/
 theorem coeffMatrix_eigenvalue_abs_le_one
     (θ : SectorParams) {ell m : Nat}
     (hNonnegNorm :
@@ -2422,31 +2243,6 @@ theorem coeffMatrix_eigenvalue_abs_le_one
     simpa using hAbsEig
   exact (mul_le_mul_iff_of_pos_right hMpos).mp (by simpa using hAbsMul)
 
-theorem coeffMatrix_eigenvalue_abs_le_one_of_rowPairDomination
-    (θ : SectorParams) {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : θ.HasRowPairDomination ell m)
-    (hNonnegNorm :
-      ∀ row ∈ θ.activeIndexFinset ell m, 0 ≤ θ.normalizer row.1 row.2)
-    {v : Fin 3 × Nat → Rat} {mu M : Rat} {row0 : Fin 3 × Nat}
-    (hrow0 : row0 ∈ θ.activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        θ.coeffMatrixEntry ell m row0 (j, t) * v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈ θ.activeCounts ell m j, |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M) :
-    |mu| ≤ 1 :=
-  coeffMatrix_eigenvalue_abs_le_one (θ := θ)
-    hNonnegNorm
-    (coeffMatrixRowSubstochastic_of_rowPairDomination (θ := θ)
-      hNonScalar hDom)
-    hrow0 hEig hMax hAt hMpos
-
-/-- The arithmetic closure in Lemma 5.9: if the coefficient eigenvalue has
-absolute value at most one, then every affine eigenvalue `1 ± mu` is at most
-two. -/
 theorem affineEigenvalue_le_two_of_abs_le_one
     {epsilon mu lambda : Rat}
     (hEpsilon : epsilon = 1 ∨ epsilon = -1)
@@ -2557,36 +2353,6 @@ theorem k3Eigenvalue_le_two_thirds_of_rowPairDomination
     (sectorAffineEigenvalue_le_two_of_rowPairDomination (θ := θ)
       hNonScalar hDom hNonnegNorm hEpsilon hrow0 hEig hMax hAt hMpos
       hLambdaS)
-
-/-- A compact certificate for the non-scalar sector bound in Proposition 7.6:
-the sector is non-scalar, its coefficient rows carry the Section 5.3.2 coefficient-matrix step domination
-data, and the active normalizers are nonnegative. -/
-structure NonScalarSectorCertificate (θ : SectorParams) (ell m : Nat) where
-  nonScalar : ell ≠ 0 ∨ m ≠ 0
-  rowDomination : θ.HasRowPairDomination ell m
-  normalizer_nonneg :
-    ∀ row ∈ θ.activeIndexFinset ell m, 0 ≤ θ.normalizer row.1 row.2
-
-theorem k3Eigenvalue_le_two_thirds_of_certificate
-    (θ : SectorParams) {ell m : Nat}
-    (cert : NonScalarSectorCertificate θ ell m)
-    {v : Fin 3 × Nat → Rat} {mu M epsilon lambdaS lambdaK : Rat}
-    {row0 : Fin 3 × Nat}
-    (hEpsilon : epsilon = 1 ∨ epsilon = -1)
-    (hrow0 : row0 ∈ θ.activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        θ.coeffMatrixEntry ell m row0 (j, t) * v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈ θ.activeCounts ell m j, |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    lambdaK ≤ (2 : Rat) / 3 :=
-  k3Eigenvalue_le_two_thirds_of_rowPairDomination (θ := θ)
-    cert.nonScalar cert.rowDomination cert.normalizer_nonneg hEpsilon hrow0
-    hEig hMax hAt hMpos hLambdaS hLambdaK
 
 theorem k3Eigenvalue_le_two_thirds_of_countPairDomination
     (θ : SectorParams) {ell m : Nat}
@@ -2707,28 +2473,6 @@ theorem coeffMatrix_real_eigenvalue_abs_le_one
     rw [abs_mul, hAt] at hAbsEig
     simpa using hAbsEig
   exact (mul_le_mul_iff_of_pos_right hMpos).mp (by simpa using hAbsMul)
-
-theorem coeffMatrix_real_eigenvalue_abs_le_one_of_rowPairDomination
-    (θ : SectorParams) {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : θ.HasRowPairDomination ell m)
-    (hNonnegNorm :
-      ∀ row ∈ θ.activeIndexFinset ell m, 0 ≤ θ.normalizer row.1 row.2)
-    {v : Fin 3 × Nat → ℝ} {mu M : ℝ} {row0 : Fin 3 × Nat}
-    (hrow0 : row0 ∈ θ.activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        (θ.coeffMatrixEntry ell m row0 (j, t) : ℝ) * v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈ θ.activeCounts ell m j, |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M) :
-    |mu| ≤ 1 :=
-  coeffMatrix_real_eigenvalue_abs_le_one (θ := θ)
-    hNonnegNorm
-    (coeffMatrixRowSubstochastic_of_rowPairDomination (θ := θ)
-      hNonScalar hDom)
-    hrow0 hEig hMax hAt hMpos
 
 theorem affineRealEigenvalue_le_two_of_abs_le_one
     {epsilon mu lambda : ℝ}
@@ -2945,36 +2689,6 @@ theorem mixedThreeRowParams_k3Eigenvalue_le_two_thirds_of_completion
     (hasMixedTwoRemainingRowsDomination_of_completion p q δ left hDom)
     hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
 
-theorem mixedThreeRowParams_k3Eigenvalue_le_two_thirds_of_left_remaining
-    (p q : Nat) (δ : Fin 3 → Int) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hleft : ∀ i : Fin 3, left i ∈ remainingRows i)
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    {v : Fin 3 × Nat → Rat} {mu M epsilon lambdaS lambdaK : Rat}
-    {row0 : Fin 3 × Nat}
-    (hEpsilon : epsilon = 1 ∨ epsilon = -1)
-    (hrow0 : row0 ∈ (mixedThreeRowParams p q δ left).activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈
-          (mixedThreeRowParams p q δ left).activeCounts ell m j,
-        (mixedThreeRowParams p q δ left).coeffMatrixEntry ell m row0 (j, t) *
-          v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈
-        (mixedThreeRowParams p q δ left).activeCounts ell m j,
-        |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    lambdaK ≤ (2 : Rat) / 3 :=
-  mixedThreeRowParams_k3Eigenvalue_le_two_thirds_of_completion
-    p q δ left hNonScalar
-    (hasMixedCompletionDomination_of_left_remaining
-      p q δ left hp hleft)
-    hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
-
 theorem mixedThreeRowParams_k3RealEigenvalue_le_two_thirds_of_twoRemainingRows
     (p q : Nat) (δ : Fin 3 → Int) (left : Fin 3 → Fin 3)
     {ell m : Nat}
@@ -3029,64 +2743,6 @@ theorem mixedThreeRowParams_k3RealEigenvalue_le_two_thirds_of_completion
   mixedThreeRowParams_k3RealEigenvalue_le_two_thirds_of_twoRemainingRows
     p q δ left hNonScalar
     (hasMixedTwoRemainingRowsDomination_of_completion p q δ left hDom)
-    hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
-
-theorem mixedThreeRowParams_k3RealEigenvalue_le_two_thirds_of_left_remaining
-    (p q : Nat) (δ : Fin 3 → Int) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hleft : ∀ i : Fin 3, left i ∈ remainingRows i)
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    {v : Fin 3 × Nat → ℝ} {mu M epsilon lambdaS lambdaK : ℝ}
-    {row0 : Fin 3 × Nat}
-    (hEpsilon : epsilon = 1 ∨ epsilon = -1)
-    (hrow0 : row0 ∈ (mixedThreeRowParams p q δ left).activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈
-          (mixedThreeRowParams p q δ left).activeCounts ell m j,
-        ((mixedThreeRowParams p q δ left).coeffMatrixEntry ell m row0 (j, t) : ℝ) *
-          v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈
-        (mixedThreeRowParams p q δ left).activeCounts ell m j,
-        |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    lambdaK ≤ (2 : ℝ) / 3 :=
-  mixedThreeRowParams_k3RealEigenvalue_le_two_thirds_of_completion
-    p q δ left hNonScalar
-    (hasMixedCompletionDomination_of_left_remaining
-      p q δ left hp hleft)
-    hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
-
-theorem linearThreeRowParams_k3Eigenvalue_le_two_thirds_of_countPairDomination
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : (linearThreeRowParams p q d left).HasCountPairDomination ell m)
-    {v : Fin 3 × Nat → Rat} {mu M epsilon lambdaS lambdaK : Rat}
-    {row0 : Fin 3 × Nat}
-    (hEpsilon : epsilon = 1 ∨ epsilon = -1)
-    (hrow0 : row0 ∈ (linearThreeRowParams p q d left).activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈
-          (linearThreeRowParams p q d left).activeCounts ell m j,
-        (linearThreeRowParams p q d left).coeffMatrixEntry ell m row0 (j, t) *
-          v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈
-        (linearThreeRowParams p q d left).activeCounts ell m j,
-        |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    lambdaK ≤ (2 : Rat) / 3 :=
-  k3Eigenvalue_le_two_thirds_of_countPairDomination
-    (θ := linearThreeRowParams p q d left) hNonScalar hDom
-    (fun row _ => linearThreeRowParams_normalizer_nonneg p q d left row)
     hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
 
 theorem linearThreeRowParams_k3Eigenvalue_le_two_thirds_of_twoRemainingRows
@@ -3203,34 +2859,6 @@ theorem linearThreeRowParams_k3Eigenvalue_le_two_thirds_of_next_remaining
     p q d next hNonScalar
     (hasLinearCompletionDomination_of_next_remaining
       p q d next hp hnext)
-    hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
-
-theorem linearThreeRowParams_k3RealEigenvalue_le_two_thirds_of_countPairDomination
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3)
-    {ell m : Nat}
-    (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (hDom : (linearThreeRowParams p q d left).HasCountPairDomination ell m)
-    {v : Fin 3 × Nat → ℝ} {mu M epsilon lambdaS lambdaK : ℝ}
-    {row0 : Fin 3 × Nat}
-    (hEpsilon : epsilon = 1 ∨ epsilon = -1)
-    (hrow0 : row0 ∈ (linearThreeRowParams p q d left).activeIndexFinset ell m)
-    (hEig :
-      (∑ j : Fin 3, ∑ t ∈
-          (linearThreeRowParams p q d left).activeCounts ell m j,
-        ((linearThreeRowParams p q d left).coeffMatrixEntry ell m row0 (j, t) : ℝ) *
-          v (j, t)) =
-          mu * v row0)
-    (hMax :
-      ∀ j : Fin 3, ∀ t ∈
-        (linearThreeRowParams p q d left).activeCounts ell m j,
-        |v (j, t)| ≤ M)
-    (hAt : |v row0| = M) (hMpos : 0 < M)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    lambdaK ≤ (2 : ℝ) / 3 :=
-  k3RealEigenvalue_le_two_thirds_of_countPairDomination
-    (θ := linearThreeRowParams p q d left) hNonScalar hDom
-    (fun row _ => linearThreeRowParams_normalizer_nonneg p q d left row)
     hEpsilon hrow0 hEig hMax hAt hMpos hLambdaS hLambdaK
 
 theorem linearThreeRowParams_k3RealEigenvalue_le_two_thirds_of_twoRemainingRows
@@ -3411,35 +3039,6 @@ theorem transitionProb_mul_productAverage_lift_compl_eq_signedProjectionCoeff_of
     (P := P) (Q := Q) θ (ell := ell) (m := m) (i := i) (j := j)
     (s := s) (t := t) (h := h) hh (g := g) hg A B hCardP hCardQ
     hAcard hBcard hEll hM hAvail.1 hAvail.2
-
-theorem sum_transitionProb_mul_productAverage_lift_compl_eq_sum_signedProjectionCoeff
-    {P Q : Type*} [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} {i j : Fin 3} {t : Nat}
-    {h : Slice P ell → Rat} (hh : LowerShadowZero (E := P) ell h)
-    {g : Slice Q m → Rat} (hg : LowerShadowZero (E := Q) m g)
-    (AOf : Nat → Finset P) (BOf : Nat → Finset Q)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hAcard : ∀ s ∈ θ.activeCounts ell m i, (AOf s).card = θ.aSize i s)
-    (hBcard : ∀ s ∈ θ.activeCounts ell m i, (BOf s).card = s)
-    (hEll : ell ≤ θ.aSize j t) (hM : m ≤ t)
-    (hAvailA : ∀ s ∈ θ.activeCounts ell m i, θ.aSize j t ≤ (AOf s)ᶜ.card)
-    (hAvailB : ∀ s ∈ θ.activeCounts ell m i, t ≤ (BOf s)ᶜ.card) :
-    (∑ s ∈ θ.activeCounts ell m i,
-      θ.transitionProb i s j t *
-        productPowersetCardAverage (P := P) (Q := Q) (θ.aSize j t) t
-          (AOf s)ᶜ (BOf s)ᶜ
-          (fun A' B' => lift ell h A' * lift m g B')) =
-      ∑ s ∈ θ.activeCounts ell m i,
-        θ.signedProjectionCoeff ell m i s j t *
-          (lift ell h (AOf s) * lift m g (BOf s)) := by
-  apply Finset.sum_congr rfl
-  intro s hs
-  exact transitionProb_mul_productAverage_lift_compl_eq_signedProjectionCoeff
-    (P := P) (Q := Q) θ (ell := ell) (m := m) (i := i) (j := j)
-    (s := s) (t := t) (h := h) hh (g := g) hg (AOf s) (BOf s)
-    hCardP hCardQ (hAcard s hs) (hBcard s hs) hEll hM
-    (hAvailA s hs) (hAvailB s hs)
 
 end SectorParams
 

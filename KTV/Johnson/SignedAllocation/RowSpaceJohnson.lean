@@ -180,40 +180,6 @@ theorem harmonicSector_rowProjection_blockGenerator_self
   compatible_finiteCondExp_rowSigmaKey_blockGenerator_self
     (P := P) (Q := Q) θ h g j t
 
-/-- Section 5.3.2, off-diagonal product-average form of Formula (4), specialized
-to the concrete linear three-row model. -/
-theorem linearThreeRowParams_harmonicSector_offDiagonal_product_average
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    {i j : Fin 3} {t : Nat}
-    (hij : i ≠ j)
-    (hTargetActive :
-      t ∈ (linearThreeRowParams p q d next).activeCounts ell m j) :
-    finiteCondExp
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-        (compatibleBlockGenerator (linearThreeRowParams p q d next) h g j t) x =
-      (linearThreeRowParams p q d next).transitionProb
-          i (x.1.rowBCount i) j t *
-        productPowersetCardAverage
-          (P := P) (Q := Q) (linearA d j t) t
-          (x.1.rowA i)ᶜ (x.1.rowB i)ᶜ
-          (fun A' B' => h.lift A' * g.lift B') := by
-  have hOff :=
-    linearThreeRowParams_compatibleOffDiagonalBlockProjectionAgreement
-      (P := P) (Q := Q) p q d next h g hp hCardP hCardQ hnext
-  simpa [compatibleConditionalBlockProjection, conditionalBlockProjection,
-    conditionalBlockAverage, linearThreeRowParams] using
-    hOff x i j t hij hTargetActive
-
-/-- Section 5.3.2, off-diagonal signed-coefficient form of Formula (4): the
-actual conditional expectation equals the active source-block expansion with
-the signed coefficient from Lemma 5.6. -/
 theorem linearThreeRowParams_harmonicSector_intertwining_offDiagonal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -261,45 +227,6 @@ theorem linearThreeRowParams_harmonicSector_intertwining_offDiagonal
             (matchesRow_rowBCount (P := P) (Q := Q) (x.2 i))
             hTargetActive
 
-/-- Section 5.3.2 Formula (4), in the exact diagonal/off-diagonal split used in
-the manuscript, specialized to the linear three-row model. -/
-theorem linearThreeRowParams_harmonicSector_intertwining_formula
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    (i j : Fin 3) (t : Nat)
-    (hTargetActive :
-      t ∈ (linearThreeRowParams p q d next).activeCounts ell m j) :
-    finiteCondExp
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-        (compatibleBlockGenerator (linearThreeRowParams p q d next) h g j t) x =
-      if i = j then
-        compatibleBlockGenerator (linearThreeRowParams p q d next) h g j t x
-      else
-        projectedBlockExpansion
-          (linearThreeRowParams p q d next) i j t h g x.1 := by
-  by_cases hij : i = j
-  · subst i
-    rw [if_pos rfl]
-    exact congrFun
-      (harmonicSector_rowProjection_blockGenerator_self
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)
-        (ell := ell) (m := m) h g j t) x
-  · rw [if_neg hij]
-    exact linearThreeRowParams_harmonicSector_intertwining_offDiagonal
-      (P := P) (Q := Q) p q d next h g
-      hp hCardP hCardQ hnext x hij hTargetActive
-
-/-- Section 5.3.2 orthogonality transport bridge.  If a block on `row,s` is
-orthogonal to every active source block of another harmonic pair on the same
-row, then it is orthogonal to the target block on any row `row',t`.  The
-off-diagonal case is exactly the conditional-expectation/self-adjointness
-argument plus Formula (4). -/
 theorem compatibleBlockGenerator_inner_eq_zero_of_same_row_active_inner_zero_linearThreeRowParams
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
     [Fintype Q] [DecidableEq Q]
@@ -539,61 +466,6 @@ theorem SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.compatibleBlockGenera
           hp hCardP hCardQ (hnext row) hActive
           (by simpa [θ] using hs') hdeg
     rw [hSame, mul_zero]
-
-/-- For a coherent Johnson degree-block package, all residual active-block
-orthogonality required by the row-space projection-resolution route is generated
-internally in the linear three-row model.  Different degree pairs are
-orthogonal by the degree-block Johnson decomposition; the same-degree residual
-part is reduced to the vacuous same-row coherent-support statement above. -/
-theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAllRowProductFineResidualActiveBlockOrthogonal_linearThreeRowParams
-    (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal
-      (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-      P Q (linearThreeRowParams p q d next) := by
-  classical
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal_of_degreeBlockOrthogonal_sameDegreeResidual
-      (G := SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-      (P := P) (Q := Q) (θ := linearThreeRowParams p q d next)
-      (by
-        intro idx idx' hdeg row row'
-        have hActive :
-            row.1.2 ∈
-              (linearThreeRowParams p q d next).activeCounts
-                idx.1 idx.2.1 row.1.1 :=
-          (SectorParams.mem_activeIndexFinset
-            (θ := linearThreeRowParams p q d next)
-            (ell := idx.1) (m := idx.2.1)
-            (i := row.1.1) (s := row.1.2)).mp row.2
-        have hActive' :
-            row'.1.2 ∈
-              (linearThreeRowParams p q d next).activeCounts
-                idx'.1 idx'.2.1 row'.1.1 :=
-          (SectorParams.mem_activeIndexFinset
-            (θ := linearThreeRowParams p q d next)
-            (ell := idx'.1) (m := idx'.2.1)
-            (i := row'.1.1) (s := row'.1.2)).mp row'.2
-        exact
-          SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.compatibleBlockGenerator_inner_eq_zero_of_active_degree_ne_linearThreeRowParams
-            (B := SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toDegreeBlockBasisData C)
-            P Q p q d next
-            idx.2.2.1 idx'.2.2.1 idx.2.2.2 idx'.2.2.2
-            row.1.1 row'.1.1 row.1.2 row'.1.2
-            hp hCardP hCardQ hnext hActive hActive' hdeg)
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal_of_sameRowResidual_linearThreeRowParams
-        (G := SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-        (P := P) (Q := Q)
-        p q d next hp hCardP hCardQ hnext
-        (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAllRowProductFineSameDegreeSameRowResidualActiveBlockOrthogonal_linearThreeRowParams
-          (C := C) (P := P) (Q := Q)
-          p q d next hCardP hCardQ))
 
 theorem compatible_finiteCondExp_rowSigmaKey_blockGenerator_eq_rowProjectionBlockModel_on_state
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -941,79 +813,6 @@ theorem finiteCondExp_rowSigmaKey_blockGenerator_eq_rowProjectionBlockModel
       finiteCondExp_rowSigmaKey_blockGenerator_self (P := P) (Q := Q) h g j t]
   · simp [rowProjectionBlockModel, hij, hOff i j t hij hActive]
 
-theorem finiteCondExp_rowSigmaKey_sectorCombination_eq_sum_rowProjectionBlockModel
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hOff : OffDiagonalBlockProjectionAgreement θ h g)
-    (i : Fin 3) (coeff : Fin 3 → Nat → Rat) :
-    finiteCondExp (rowSigmaKey (P := P) (Q := Q) i)
-        (sectorCombination θ h g coeff) =
-      fun x =>
-        ∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-          coeff j t * rowProjectionBlockModel θ i j t h g x := by
-  funext x
-  calc
-    finiteCondExp (rowSigmaKey (P := P) (Q := Q) i)
-        (sectorCombination θ h g coeff) x =
-      (finiteCondExpLinear (rowSigmaKey (P := P) (Q := Q) i)
-        (sectorCombination θ h g coeff)) x := rfl
-    _ =
-      (finiteCondExpLinear (rowSigmaKey (P := P) (Q := Q) i)
-        (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-          coeff j t • blockGenerator h g j t)) x := by
-        rw [sectorCombination_eq_sum_smul_blockGenerator
-          (P := P) (Q := Q) θ (ell := ell) (m := m) h g coeff]
-    _ =
-      (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        coeff j t •
-          finiteCondExpLinear (rowSigmaKey (P := P) (Q := Q) i)
-            (blockGenerator h g j t)) x := by
-        have hLinear :
-            finiteCondExpLinear (rowSigmaKey (P := P) (Q := Q) i)
-            (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-              coeff j t • blockGenerator h g j t) =
-            (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-              coeff j t •
-                finiteCondExpLinear (rowSigmaKey (P := P) (Q := Q) i)
-                  (blockGenerator h g j t)) := by
-          simp
-        exact congrFun hLinear x
-    _ =
-      (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        coeff j t •
-          finiteCondExp (rowSigmaKey (P := P) (Q := Q) i)
-            (blockGenerator h g j t)) x := rfl
-    _ =
-      ∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-        coeff j t * rowProjectionBlockModel θ i j t h g x := by
-        simp only [Finset.sum_apply, Pi.smul_apply]
-        apply Finset.sum_congr rfl
-        intro j _
-        apply Finset.sum_congr rfl
-        intro t ht
-        rw [finiteCondExp_rowSigmaKey_blockGenerator_eq_rowProjectionBlockModel
-          (P := P) (Q := Q) θ (ell := ell) (m := m) h g hOff i j t ht]
-        simp
-
-theorem sum_rowProjectionBlockModel_eq_threeProjectionBlockOperator
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} (j : Fin 3) (t : Nat)
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (x : SignedAllocationState P Q) :
-    (∑ i : Fin 3, rowProjectionBlockModel θ i j t h g x) =
-      threeProjectionBlockOperator θ j t h g x := by
-  unfold threeProjectionBlockOperator
-  rw [sum_univ_eq_self_add_ne j
-    (fun i : Fin 3 => rowProjectionBlockModel θ i j t h g x)]
-  dsimp [rowProjectionBlockModel]
-  simp only [if_true]
-  apply congrArg (fun z => blockGenerator h g j t x + z)
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hij : ¬i = j := by simpa using hi
-  simp [hij]
-
 theorem conditionalBlockAverage_eq_sum_signedCoeff_blockGenerator
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) {ell m : Nat} {i j : Fin 3} {t : Nat}
@@ -1171,48 +970,6 @@ theorem threeProjectionBlockOperator_eq_sectorCombination_basisAction_on_state_a
   exact threeProjectionBlockExpansion_eq_sectorCombination_basisAction
     (P := P) (Q := Q) θ (ell := ell) (m := m) (j := j) (t := t)
     h g x hTargetActive
-
-theorem threeProjectionBlockOperator_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} {j : Fin 3} {t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hTargetActive : t ∈ θ.activeCounts ell m j)
-    (hCompat :
-      ∀ x : SignedAllocationState P Q, ∀ i : Fin 3,
-        i ≠ j → x.rowCompatible θ i)
-    (hActive :
-      ∀ x : SignedAllocationState P Q, ∀ i : Fin 3,
-        i ≠ j → x.rowBCount i ∈ θ.activeCounts ell m i)
-    (hTrans :
-      ∀ x : SignedAllocationState P Q, ∀ i : Fin 3,
-        i ≠ j → θ.canTransition i (x.rowBCount i) j t) :
-    threeProjectionBlockOperator θ j t h g ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorBasisActionCoeff θ ell m j t, ?_⟩
-  funext x
-  exact (threeProjectionBlockOperator_eq_sectorCombination_basisAction_on_state
-    (P := P) (Q := Q) θ (ell := ell) (m := m) (j := j) (t := t)
-    h g x hCardP hCardQ hTargetActive (hCompat x) (hActive x) (hTrans x)).symm
-
-theorem threeProjectionBlockOperator_mem_harmonicPairSectorSubmodule_all
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} {j : Fin 3} {t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hTargetActive : t ∈ θ.activeCounts ell m j)
-    (hCompat :
-      ∀ x : SignedAllocationState P Q, ∀ i : Fin 3,
-        i ≠ j → x.rowCompatible θ i) :
-    threeProjectionBlockOperator θ j t h g ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorBasisActionCoeff θ ell m j t, ?_⟩
-  funext x
-  exact (threeProjectionBlockOperator_eq_sectorCombination_basisAction_on_state_all
-    (P := P) (Q := Q) θ (ell := ell) (m := m) (j := j) (t := t)
-    h g x hCardP hCardQ hTargetActive (hCompat x)).symm
 
 theorem threeProjectionSectorOperator_eq_sectorCombination_sectorCoeffAction_on_state
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1533,38 +1290,6 @@ theorem threeProjectionSectorOperator_eq_affine_sectorCombination_of_offDiagonal
         intro s _
         ring
 
-theorem threeProjectionSectorOperator_eq_lambda_sectorCombination_of_offDiagonal_eigen
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat)
-    {epsilon mu lambdaS : Rat}
-    (hParity : (-1 : Rat) ^ (ell + m) = epsilon)
-    (hOffEig :
-      ∀ i : Fin 3, ∀ s ∈ θ.activeCounts ell m i,
-        (∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
-          θ.offDiagonalCoeff ell m i s j t * coeff j t) =
-            mu * coeff i s)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (x : SignedAllocationState P Q)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hCompat :
-      ∀ j : Fin 3, ∀ i : Fin 3, i ≠ j → x.rowCompatible θ i)
-    (hActive :
-      ∀ j : Fin 3, ∀ i : Fin 3,
-        i ≠ j → x.rowBCount i ∈ θ.activeCounts ell m i)
-    (hTrans :
-      ∀ j : Fin 3, ∀ t ∈ θ.activeCounts ell m j,
-        ∀ i : Fin 3, i ≠ j →
-          θ.canTransition i (x.rowBCount i) j t) :
-    threeProjectionSectorOperator θ h g coeff x =
-      lambdaS * sectorCombination θ h g coeff x := by
-  rw [threeProjectionSectorOperator_eq_affine_sectorCombination_of_offDiagonal_eigen
-    (P := P) (Q := Q) θ (ell := ell) (m := m) h g coeff
-    hParity hOffEig x hCardP hCardQ hCompat hActive hTrans]
-  rw [hLambdaS]
-
 theorem threeProjectionSectorOperator_eq_lambda_sectorCombination_of_offDiagonal_eigen_all
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) {ell m : Nat}
@@ -1589,51 +1314,6 @@ theorem threeProjectionSectorOperator_eq_lambda_sectorCombination_of_offDiagonal
     (P := P) (Q := Q) θ (ell := ell) (m := m) h g coeff
     hParity hOffEig x hCardP hCardQ hCompat]
   rw [hLambdaS]
-
-theorem threeProjectionSectorOperator_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hCompat :
-      ∀ x : SignedAllocationState P Q,
-        ∀ j : Fin 3, ∀ i : Fin 3, i ≠ j → x.rowCompatible θ i)
-    (hActive :
-      ∀ x : SignedAllocationState P Q,
-        ∀ j : Fin 3, ∀ i : Fin 3,
-          i ≠ j → x.rowBCount i ∈ θ.activeCounts ell m i)
-    (hTrans :
-      ∀ x : SignedAllocationState P Q,
-        ∀ j : Fin 3, ∀ t ∈ θ.activeCounts ell m j,
-          ∀ i : Fin 3, i ≠ j →
-            θ.canTransition i (x.rowBCount i) j t) :
-    threeProjectionSectorOperator θ h g coeff ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorCoeffAction θ ell m coeff, ?_⟩
-  funext x
-  exact (threeProjectionSectorOperator_eq_sectorCombination_sectorCoeffAction_on_state
-    (P := P) (Q := Q) θ (ell := ell) (m := m) h g coeff x
-    hCardP hCardQ (hCompat x) (hActive x) (hTrans x)).symm
-
-theorem threeProjectionSectorOperator_mem_harmonicPairSectorSubmodule_all
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hCompat :
-      ∀ x : SignedAllocationState P Q,
-        ∀ j : Fin 3, ∀ i : Fin 3, i ≠ j → x.rowCompatible θ i) :
-    threeProjectionSectorOperator θ h g coeff ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorCoeffAction θ ell m coeff, ?_⟩
-  funext x
-  exact (threeProjectionSectorOperator_eq_sectorCombination_sectorCoeffAction_on_state_all
-    (P := P) (Q := Q) θ (ell := ell) (m := m) h g coeff x
-    hCardP hCardQ (hCompat x)).symm
 
 theorem compatibleThreeProjectionSectorOperator_mem_harmonicPairSectorSubmodule
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1721,40 +1401,6 @@ theorem compatibleSignedThreeProjectionAverageLinear_sectorCombination_eq_lambda
     _ = lambdaK * compatibleSectorCombination θ h g coeff x := by
         rw [hLambdaK]
         ring
-
-theorem linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_sectorCombination_eq_lambda
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat)
-    {epsilon mu lambdaS lambdaK : Rat}
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hParity : (-1 : Rat) ^ (ell + m) = epsilon)
-    (hOffEig :
-      ∀ i : Fin 3, ∀ s ∈
-          (linearThreeRowParams p q d next).activeCounts ell m i,
-        (∑ j : Fin 3, ∑ t ∈
-          (linearThreeRowParams p q d next).activeCounts ell m j,
-          (linearThreeRowParams p q d next).offDiagonalCoeff ell m i s j t *
-            coeff j t) =
-            mu * coeff i s)
-    (hLambdaS : lambdaS = 1 + epsilon * mu)
-    (hLambdaK : lambdaK = lambdaS / 3) :
-    compatibleSignedThreeProjectionAverageLinear (linearThreeRowParams p q d next)
-        (compatibleSectorCombination (linearThreeRowParams p q d next) h g coeff) =
-      fun x =>
-        lambdaK *
-          compatibleSectorCombination (linearThreeRowParams p q d next) h g coeff x :=
-  compatibleSignedThreeProjectionAverageLinear_sectorCombination_eq_lambda_of_offDiagonal_eigen_all
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (ell := ell) (m := m) h g
-    (linearThreeRowParams_compatibleOffDiagonalBlockProjectionAgreement
-      (P := P) (Q := Q) p q d next h g hp hCardP hCardQ hnext)
-    coeff hParity hOffEig hLambdaS hLambdaK
-    (by simpa [linearThreeRowParams] using hCardP)
-    (by simpa [linearThreeRowParams] using hCardQ)
 
 theorem linearThreeRowParams_compatibleCoefficientEigenvalue_le_two_thirds
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1959,64 +1605,6 @@ theorem compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSecto
     compatibleSignedThreeProjectionAverageLinear_sectorCombination_mem_harmonicPairSectorSubmodule_all
       (P := P) (Q := Q) θ (ell := ell) (m := m) h g hOff coeff
       hCardP hCardQ
-
-theorem compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule_of_fiberCounting
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hCount : CompatibleOffDiagonalFiberCountingOnActive θ h g)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hActive :
-      ∀ x : CompatibleSignedAllocationState P Q θ,
-        ∀ i : Fin 3, x.1.rowBCount i ∈ θ.activeCounts ell m i)
-    (hTrans :
-      ∀ x : CompatibleSignedAllocationState P Q θ,
-        ∀ i j : Fin 3, ∀ t ∈ θ.activeCounts ell m j,
-          θ.canTransition i (x.1.rowBCount i) j t)
-    (f : CompatibleSignedAllocationState P Q θ → Rat)
-    (hf : f ∈ compatibleHarmonicPairSectorSubmodule θ h g) :
-    compatibleSignedThreeProjectionAverageLinear θ f ∈
-      compatibleHarmonicPairSectorSubmodule θ h g :=
-  compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule
-    (P := P) (Q := Q) θ (ell := ell) (m := m) h g
-    (CompatibleOffDiagonalBlockProjectionAgreementOnActive_of_fiberCounting
-      (P := P) (Q := Q) θ (ell := ell) (m := m) h g hCount)
-    hCardP hCardQ hActive hTrans f hf
-
-theorem linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hActive :
-      ∀ x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next),
-        ∀ i : Fin 3,
-          x.1.rowBCount i ∈
-            (linearThreeRowParams p q d next).activeCounts ell m i)
-    (hTrans :
-      ∀ x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next),
-        ∀ i j : Fin 3, ∀ t ∈
-          (linearThreeRowParams p q d next).activeCounts ell m j,
-          (linearThreeRowParams p q d next).canTransition
-            i (x.1.rowBCount i) j t)
-    (f : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next) → Rat)
-    (hf : f ∈ compatibleHarmonicPairSectorSubmodule
-      (linearThreeRowParams p q d next) h g) :
-    compatibleSignedThreeProjectionAverageLinear
-        (linearThreeRowParams p q d next) f ∈
-      compatibleHarmonicPairSectorSubmodule
-        (linearThreeRowParams p q d next) h g :=
-  compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (ell := ell) (m := m) h g
-    (linearThreeRowParams_compatibleOffDiagonalBlockProjectionAgreementOnActive
-      (P := P) (Q := Q) p q d next h g hp hCardP hCardQ hnext)
-    (by simpa [linearThreeRowParams] using hCardP)
-    (by simpa [linearThreeRowParams] using hCardQ)
-    hActive hTrans f hf
 
 theorem linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule_all
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -2697,62 +2285,6 @@ theorem FineSectorRowSpaceInvariantProjectionResolution.project_mean_zero_of_lin
         (label a) hNonScalar
         (hSector_le a (R.project_mem a f))
 
-/-- Degree-bucket analogue of
-`project_mean_zero_of_linearThreeRow_scalarProject`.  Non-scalar degree
-buckets are mean-zero as whole buckets; hence only the `(0,0)` bucket needs a
-separate scalar/count-sector projector input. -/
-theorem FineSectorRowSpaceInvariantProjectionResolution.project_mean_zero_of_linearThreeRow_degreeScalarProject
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairDegreeIndex)
-    (R :
-      FineSectorRowSpaceInvariantProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairDegreeSector
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) (label a))
-    (hScalarProject :
-      ∀ a : ι,
-        label a = (0, 0) →
-          ∀ f : CompatibleSignedAllocationState P Q
-              (linearThreeRowParams p q d next) → Rat,
-            finiteMeanZero f → finiteMeanZero (R.project a f)) :
-    ∀ a : ι,
-      ∀ f : CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next) → Rat,
-        finiteMeanZero f → finiteMeanZero (R.project a f) := by
-  intro a f hf0
-  by_cases hScalar : label a = (0, 0)
-  · exact hScalarProject a hScalar f hf0
-  · have hNonScalar : (label a).1 ≠ 0 ∨ (label a).2 ≠ 0 := by
-      by_cases hleft : (label a).1 = 0
-      · exact Or.inr (by
-          intro hright
-          exact hScalar (by ext <;> simp [hleft, hright]))
-      · exact Or.inl hleft
-    exact
-      linearThreeRowParams_finiteMeanZero_of_mem_compatibleHarmonicPairDegreeSector_nonScalar
-        (P := P) (Q := Q) p q d next
-        hp hCardP hCardQ hnext
-        (label a) hNonScalar
-        (hSector_le a (R.project_mem a f))
-
-/-- Row-space scoped degree-bucket mean-zero bridge.  This is the scope needed
-by the spectral argument: eigenvectors with nonzero eigenvalue are first moved
-into the compatible row space, and projector mean-zero preservation is only
-used there. -/
 theorem FineSectorRowSpaceInvariantProjectionResolution.project_mean_zero_on_rowSpace_of_linearThreeRow_degreeScalarProject
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {ι : Type*} [Fintype ι]
@@ -3034,215 +2566,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
       (P := P) (Q := Q) support p q d next
       hp hCardP hCardQ hnext R hSector_le
 
-/-- For a row-space invariant projection resolution whose sectors are labelled
-by pairwise-orthogonal harmonic-pair sectors, mean-zero preservation is
-automatic on the compatible row space.  Scalar labels use the linear three-row
-constant/zero classification; non-scalar labels are mean-zero by sector
-membership. -/
-theorem FineSectorRowSpaceInvariantProjectionResolution.project_mean_zero_on_rowSpace_of_linearThreeRow_pairwiseOrthogonal
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairSectorIndex P Q)
-    (hLabelInjective : Function.Injective label)
-    (R :
-      FineSectorRowSpaceInvariantProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairSectorOfIndex
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) (label a))
-    (hOrth :
-      compatibleHarmonicPairSectorsPairwiseOrthogonal
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    ∀ a : ι,
-      ∀ f : CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next) → Rat,
-        f ∈ compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) →
-          finiteMeanZero f → finiteMeanZero (R.project a f) := by
-  classical
-  let θ := linearThreeRowParams p q d next
-  intro a f hfRow hf0
-  rcases harmonicPairSectorIndex_scalar_or_nonScalar
-      (P := P) (Q := Q) (label a) with hScalar | hNonScalar
-  · rcases
-      linearThreeRowParams_compatibleHarmonicPairSectorOfIndex_scalar_constantOrZero
-        (P := P) (Q := Q) p q d next hCardP hCardQ
-        (label a) hScalar with hOne | hZero
-    · let one : CompatibleSignedAllocationState P Q θ → Rat := fun _ => 1
-      have hOne' :
-          one ∈ compatibleHarmonicPairSectorOfIndex
-            (P := P) (Q := Q) θ (label a) := by
-        simpa [one, θ] using hOne
-      have hfInner : finiteInner f one = 0 := by
-        simpa [finiteMeanZero, finiteInner, one, θ] using hf0
-      have hDecompInner :
-          finiteInner f one =
-            ∑ b : ι, finiteInner (R.project b f) one := by
-        calc
-          finiteInner f one =
-              finiteInner (∑ b : ι, R.project b f) one := by
-                rw [R.decomposes_on f hfRow]
-          _ = ∑ b : ι, finiteInner (R.project b f) one := by
-                exact finiteInner_sum_left
-                  (Ω := CompatibleSignedAllocationState P Q θ)
-                  (ι := ι) (fun b => R.project b f) one
-      have hOnly :
-          (∑ b : ι, finiteInner (R.project b f) one) =
-            finiteInner (R.project a f) one := by
-        apply Finset.sum_eq_single a
-        · intro b _ hb
-          have hLabelNe : label b ≠ label a := by
-            intro hEq
-            exact hb (hLabelInjective hEq)
-          exact
-            hOrth (label b) (label a) hLabelNe
-              (R.project b f) (hSector_le b (R.project_mem b f))
-              one hOne'
-        · intro hnot
-          exact (hnot (Finset.mem_univ a)).elim
-      have hTargetInner : finiteInner (R.project a f) one = 0 := by
-        calc
-          finiteInner (R.project a f) one =
-              ∑ b : ι, finiteInner (R.project b f) one := hOnly.symm
-          _ = finiteInner f one := hDecompInner.symm
-          _ = 0 := hfInner
-      simpa [finiteMeanZero, finiteInner, one, θ] using hTargetInner
-    · have hProjZero : R.project a f = 0 :=
-        hZero (R.project a f) (hSector_le a (R.project_mem a f))
-      rw [hProjZero]
-      simp [finiteMeanZero]
-  · exact
-      linearThreeRowParams_finiteMeanZero_of_mem_compatibleHarmonicPairSectorOfIndex_nonScalar
-        (P := P) (Q := Q) p q d next
-        hp hCardP hCardQ hnext
-        (label a) hNonScalar
-        (hSector_le a (R.project_mem a f))
-
-/-- Support-local active-block orthogonality is enough for the row-space
-mean-zero bridge.  This is the finite-support analogue of
-`project_mean_zero_on_rowSpace_of_linearThreeRow_pairwiseOrthogonal`: scalar
-labels are handled by testing the `1` direction against the finitely many
-supported labels, and non-scalar labels are mean-zero from sector membership. -/
-theorem FineSectorRowSpaceInvariantProjectionResolution.project_mean_zero_on_rowSpace_of_linearThreeRow_activeBlockOrthogonal
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairSectorIndex P Q)
-    (hLabelInjective : Function.Injective label)
-    (R :
-      FineSectorRowSpaceInvariantProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairSectorOfIndex
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) (label a))
-    (hBlock :
-      ∀ a b : ι, a ≠ b →
-        ∀ row : ActiveSectorIndex
-            (linearThreeRowParams p q d next) (label a).1 (label a).2.1,
-        ∀ row' : ActiveSectorIndex
-            (linearThreeRowParams p q d next) (label b).1 (label b).2.1,
-          finiteInner
-            (compatibleBlockGenerator
-              (linearThreeRowParams p q d next)
-              (label a).2.2.1 (label a).2.2.2 row.1.1 row.1.2)
-            (compatibleBlockGenerator
-              (linearThreeRowParams p q d next)
-              (label b).2.2.1 (label b).2.2.2 row'.1.1 row'.1.2) = 0) :
-    ∀ a : ι,
-      ∀ f : CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next) → Rat,
-        f ∈ compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) →
-          finiteMeanZero f → finiteMeanZero (R.project a f) := by
-  classical
-  let θ := linearThreeRowParams p q d next
-  intro a f hfRow hf0
-  rcases harmonicPairSectorIndex_scalar_or_nonScalar
-      (P := P) (Q := Q) (label a) with hScalar | hNonScalar
-  · rcases
-      linearThreeRowParams_compatibleHarmonicPairSectorOfIndex_scalar_constantOrZero
-        (P := P) (Q := Q) p q d next hCardP hCardQ
-        (label a) hScalar with hOne | hZero
-    · let one : CompatibleSignedAllocationState P Q θ → Rat := fun _ => 1
-      have hOne' :
-          one ∈ compatibleHarmonicPairSectorOfIndex
-            (P := P) (Q := Q) θ (label a) := by
-        simpa [one, θ] using hOne
-      have hfInner : finiteInner f one = 0 := by
-        simpa [finiteMeanZero, finiteInner, one, θ] using hf0
-      have hDecompInner :
-          finiteInner f one =
-            ∑ b : ι, finiteInner (R.project b f) one := by
-        calc
-          finiteInner f one =
-              finiteInner (∑ b : ι, R.project b f) one := by
-                rw [R.decomposes_on f hfRow]
-          _ = ∑ b : ι, finiteInner (R.project b f) one := by
-                exact finiteInner_sum_left
-                  (Ω := CompatibleSignedAllocationState P Q θ)
-                  (ι := ι) (fun b => R.project b f) one
-      have hOnly :
-          (∑ b : ι, finiteInner (R.project b f) one) =
-            finiteInner (R.project a f) one := by
-        apply Finset.sum_eq_single a
-        · intro b _ hb
-          have hLabelNe : label b ≠ label a := by
-            intro hEq
-            exact hb (hLabelInjective hEq)
-          exact
-            compatibleHarmonicPairSectors_orthogonal_of_activeBlockGenerator_orthogonal
-              (P := P) (Q := Q) θ (label b) (label a) hLabelNe
-              (by
-                intro row row'
-                exact hBlock b a hb row row')
-              (R.project b f) (hSector_le b (R.project_mem b f))
-              one hOne'
-        · intro hnot
-          exact (hnot (Finset.mem_univ a)).elim
-      have hTargetInner : finiteInner (R.project a f) one = 0 := by
-        calc
-          finiteInner (R.project a f) one =
-              ∑ b : ι, finiteInner (R.project b f) one := hOnly.symm
-          _ = finiteInner f one := hDecompInner.symm
-          _ = 0 := hfInner
-      simpa [finiteMeanZero, finiteInner, one, θ] using hTargetInner
-    · have hProjZero : R.project a f = 0 :=
-        hZero (R.project a f) (hSector_le a (R.project_mem a f))
-      rw [hProjZero]
-      simp [finiteMeanZero]
-  · exact
-      linearThreeRowParams_finiteMeanZero_of_mem_compatibleHarmonicPairSectorOfIndex_nonScalar
-        (P := P) (Q := Q) p q d next
-        hp hCardP hCardQ hnext
-        (label a) hNonScalar
-        (hSector_le a (R.project_mem a f))
-
-/-- Pairwise-orthogonal Johnson-support row-space projection-resolution constructor with
-the mean-zero input reduced to scalar labels.  Non-scalar projector
-mean-zero is proved from sector membership. -/
 noncomputable def
     SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupportRowSpaceFineInvariantData_pairwiseOrthogonal_scalarProject_linearThreeRowParams
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})

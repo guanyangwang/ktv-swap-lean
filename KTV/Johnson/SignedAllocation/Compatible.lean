@@ -791,58 +791,6 @@ theorem linearNextFiber_card_eq_normalizer
   exact linearNextCompletionChoices_card_eq_normalizer
     (P := P) (Q := Q) p q d next x i hCardP hCardQ
 
-theorem linearSelfFiber_sum_blockGenerator_eq_normalizer_mul
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (i : Fin 3) (t : Nat)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : next i ∈ remainingRows i) :
-    (∑ y ∈ fiberFinset
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i x),
-      compatibleBlockGenerator (linearThreeRowParams p q d next) h g i t y) =
-      (linearThreeRowParams p q d next).normalizer i (x.1.rowBCount i) *
-        compatibleBlockGenerator (linearThreeRowParams p q d next) h g i t x := by
-  classical
-  let θ := linearThreeRowParams p q d next
-  let fiber := fiberFinset
-    (compatibleRowSigmaKey (P := P) (Q := Q) θ i)
-    (compatibleRowSigmaKey (P := P) (Q := Q) θ i x)
-  have hConst :
-      ∀ y ∈ fiber,
-        compatibleBlockGenerator θ h g i t y =
-          compatibleBlockGenerator θ h g i t x := by
-    intro y hy
-    exact compatibleBlockGenerator_eq_of_compatibleRowSigmaKey_eq
-      (P := P) (Q := Q) θ h g
-      ((mem_fiberFinset
-        (key := compatibleRowSigmaKey (P := P) (Q := Q) θ i)
-        (b := compatibleRowSigmaKey (P := P) (Q := Q) θ i x)
-        (x := y)).mp hy)
-  have hCard :
-      ((fiber.card : Nat) : Rat) = θ.normalizer i (x.1.rowBCount i) := by
-    simpa [θ, fiber] using
-      linearNextFiber_card_eq_normalizer
-        (P := P) (Q := Q) p q d next x i
-        hp hCardP hCardQ hnext
-  calc
-    (∑ y ∈ fiber, compatibleBlockGenerator θ h g i t y)
-        = ∑ _y ∈ fiber, compatibleBlockGenerator θ h g i t x := by
-          apply Finset.sum_congr rfl
-          intro y hy
-          exact hConst y hy
-    _ = ((fiber.card : Nat) : Rat) *
-          compatibleBlockGenerator θ h g i t x := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-    _ = θ.normalizer i (x.1.rowBCount i) *
-          compatibleBlockGenerator θ h g i t x := by
-          rw [hCard]
-
 theorem linearNextChoices_attach_sum_eq_fiber_attach_sum_function
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1331,46 +1279,6 @@ theorem linearNextFiber_sum_blockGenerator_eq_completionWeight_mul_productAverag
   simp [SectorParams.completionWeight, linearThreeRowParams, hAcompl, hBcompl,
     Nat.cast_mul]
 
-theorem linearNext_offDiagonalFiberCounting_nextTarget
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (i : Fin 3) (t : Nat)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : next i ∈ remainingRows i)
-    (hTrans :
-      (linearThreeRowParams p q d next).canTransition
-        i (x.1.rowBCount i) (next i) t) :
-      let fiber :=
-        fiberFinset
-          (compatibleRowSigmaKey
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-          (compatibleRowSigmaKey
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) i x)
-      ((fiber.card : Nat) : Rat) =
-          (linearThreeRowParams p q d next).normalizer i (x.1.rowBCount i) ∧
-        (∑ y ∈ fiber,
-          compatibleBlockGenerator (linearThreeRowParams p q d next) h g
-            (next i) t y) =
-          ((linearThreeRowParams p q d next).completionWeight
-            i (x.1.rowBCount i) (next i) t : Rat) *
-            productPowersetCardAverage
-              (P := P) (Q := Q) (linearA d (next i) t) t
-              (x.1.rowA i)ᶜ (x.1.rowB i)ᶜ
-              (fun A' B' => h.lift A' * g.lift B') := by
-  dsimp
-  constructor
-  · exact linearNextFiber_card_eq_normalizer
-      (P := P) (Q := Q) p q d next x i hp hCardP hCardQ hnext
-  · exact linearNextFiber_sum_blockGenerator_eq_completionWeight_mul_productAverage
-      (P := P) (Q := Q) p q d next x h g i t
-      hp hCardP hCardQ hnext hTrans
-
-/-- Concrete completion choices for an arbitrary target row after row `i` has
-been frozen.  This is the target-row version used to count the second
-off-diagonal row, not only the designated `next i` row. -/
 noncomputable def linearTargetCompletionChoices
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -2196,79 +2104,6 @@ theorem linearTargetFiber_sum_blockGenerator_eq_product_sum_all
           (P := P) (Q := Q) p q d next x h g i target t
           hp hCardP hCardQ htarget
 
-theorem linearTargetFiber_sum_blockGenerator_eq_completionWeight_mul_productAverage
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (x : CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (i target : Fin 3) (t : Nat)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (htarget : target ∈ remainingRows i)
-    (hTrans :
-      (linearThreeRowParams p q d next).canTransition
-        i (x.1.rowBCount i) target t) :
-    (∑ y ∈ fiberFinset
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-        (compatibleRowSigmaKey
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) i x),
-      compatibleBlockGenerator (linearThreeRowParams p q d next) h g
-        target t y) =
-      ((linearThreeRowParams p q d next).completionWeight
-        i (x.1.rowBCount i) target t : Rat) *
-        productPowersetCardAverage
-          (P := P) (Q := Q) (linearA d target t) t
-          (x.1.rowA i)ᶜ (x.1.rowB i)ᶜ
-          (fun A' B' => h.lift A' * g.lift B') := by
-  have htRange : t ∈ Finset.range (q - x.1.rowBCount i + 1) := by
-    rw [Finset.mem_range]
-    have htLe : t ≤ q - x.1.rowBCount i := by
-      simpa [linearThreeRowParams] using hTrans.2
-    omega
-  have hCardPθ :
-      Fintype.card P = (linearThreeRowParams p q d next).pCard := by
-    simpa [linearThreeRowParams] using hCardP
-  have hCardQθ :
-      Fintype.card Q = (linearThreeRowParams p q d next).qCard := by
-    simpa [linearThreeRowParams] using hCardQ
-  have hAcardθ :
-      (x.1.rowA i).card =
-        (linearThreeRowParams p q d next).aSize i (x.1.rowBCount i) := by
-    simpa [rowCompatible] using x.2 i
-  have hBcard : (x.1.rowB i).card = x.1.rowBCount i := rfl
-  have hAvail :=
-    SectorParams.canTransition_availability
-      (P := P) (Q := Q)
-      (θ := linearThreeRowParams p q d next)
-      (i := i) (j := target) (s := x.1.rowBCount i) (t := t)
-      (A := x.1.rowA i) (B := x.1.rowB i)
-      hCardPθ hCardQθ hAcardθ hBcard hTrans
-  have hAvailA : linearA d target t ≤ ((x.1.rowA i)ᶜ).card := by
-    simpa [linearThreeRowParams] using hAvail.1
-  have hAvailB : t ≤ ((x.1.rowB i)ᶜ).card := hAvail.2
-  have hAi :
-      (x.1.rowA i).card = linearA d i (x.1.rowBCount i) := by
-    simpa [rowCompatible, linearThreeRowParams] using x.2 i
-  have hAcompl :
-      ((x.1.rowA i)ᶜ).card = p - linearA d i (x.1.rowBCount i) := by
-    rw [Finset.card_compl, hCardP, hAi]
-  have hBcompl :
-      ((x.1.rowB i)ᶜ).card = q - x.1.rowBCount i := by
-    rw [Finset.card_compl, hCardQ]
-    rfl
-  rw [linearTargetFiber_sum_blockGenerator_eq_product_sum
-    (P := P) (Q := Q) p q d next x h g i target t
-    hp hCardP hCardQ htarget htRange]
-  rw [← completionWeight_mul_productPowersetCardAverage_eq_sum
-    (P := P) (Q := Q)
-    (a := linearA d target t) (b := t)
-    (UP := (x.1.rowA i)ᶜ) (UQ := (x.1.rowB i)ᶜ)
-    hAvailA hAvailB
-    (fun A' B' => h.lift A' * g.lift B')]
-  simp [SectorParams.completionWeight, linearThreeRowParams, hAcompl, hBcompl,
-    Nat.cast_mul]
-
 theorem linearTargetFiber_sum_blockGenerator_eq_completionWeight_mul_productAverage_all
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -2363,17 +2198,6 @@ noncomputable def compatibleActiveSectorCombinationLinear
       (CompatibleSignedAllocationState P Q θ → Rat) :=
   (compatibleSectorCombinationLinear θ h g).comp
     (activeCoeffToFullLinear θ ell m)
-
-@[simp]
-theorem compatibleActiveSectorCombinationLinear_apply
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : ActiveSectorIndex θ ell m → Rat)
-    (x : CompatibleSignedAllocationState P Q θ) :
-    compatibleActiveSectorCombinationLinear θ h g coeff x =
-      compatibleSectorCombination θ h g
-        (activeCoeffToFull θ ell m coeff) x := rfl
 
 theorem compatibleSectorCombination_congr_active
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]

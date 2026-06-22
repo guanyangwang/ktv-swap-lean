@@ -83,17 +83,6 @@ theorem blockGenerator_congr_row
     blockGenerator h g i s x = blockGenerator h g i s y := by
   simp [blockGenerator, hA, hB]
 
-theorem matchesRow_availability
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams} {i j : Fin 3} {s t : Nat}
-    {x : SignedAllocationState P Q}
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hMatch : x.matchesRow θ i s) (hTrans : θ.canTransition i s j t) :
-    θ.aSize j t ≤ (x.rowA i)ᶜ.card ∧ t ≤ (x.rowB i)ᶜ.card :=
-  SectorParams.canTransition_availability (P := P) (Q := Q)
-    hCardP hCardQ hMatch.1 hMatch.2 hTrans
-
 theorem transitionProb_mul_productAverage_eq_signedCoeff_blockGenerator
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) {ell m : Nat} {i j : Fin 3} {s t : Nat}
@@ -375,14 +364,6 @@ noncomputable def sectorCombinationLinear
     intro s _
     ring
 
-@[simp]
-theorem sectorCombinationLinear_apply
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat) (x : SignedAllocationState P Q) :
-    sectorCombinationLinear θ h g coeff x = sectorCombination θ h g coeff x := rfl
-
 abbrev ActiveSectorIndex (θ : SectorParams) (ell m : Nat) :=
   {row : Fin 3 × Nat // row ∈ θ.activeIndexFinset ell m}
 
@@ -492,13 +473,6 @@ noncomputable def activeCoeffToFullLinear
     · simp [activeCoeffToFull, hrow]
     · simp [activeCoeffToFull, hrow]
 
-@[simp]
-theorem activeCoeffToFullLinear_apply
-    (θ : SectorParams) (ell m : Nat)
-    (coeff : ActiveSectorIndex θ ell m → Rat) (i : Fin 3) (s : Nat) :
-    activeCoeffToFullLinear θ ell m coeff i s =
-      activeCoeffToFull θ ell m coeff i s := rfl
-
 noncomputable def activeCoeffRestrictLinear
     (θ : SectorParams) (ell m : Nat) :
     (Fin 3 → Nat → Rat) →ₗ[Rat] (ActiveSectorIndex θ ell m → Rat) where
@@ -509,12 +483,6 @@ noncomputable def activeCoeffRestrictLinear
   map_smul' r coeff := by
     funext row
     rfl
-
-@[simp]
-theorem activeCoeffRestrictLinear_apply
-    (θ : SectorParams) (ell m : Nat)
-    (coeff : Fin 3 → Nat → Rat) (row : ActiveSectorIndex θ ell m) :
-    activeCoeffRestrictLinear θ ell m coeff row = coeff row.1.1 row.1.2 := rfl
 
 theorem sectorCombination_congr_active
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -616,34 +584,6 @@ theorem harmonicPairSectorIndex_scalar_or_nonScalar
     · exact Or.inr (Or.inr hm)
   · exact Or.inr (Or.inl hell)
 
-theorem harmonicPairSectorEigenUpper_of_scalar_nonScalar
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams)
-    (T : (SignedAllocationState P Q → Rat) →ₗ[Rat]
-      (SignedAllocationState P Q → Rat))
-    {bound : Rat}
-    (hScalar :
-      ∀ idx : HarmonicPairSectorIndex P Q,
-        harmonicPairSectorIndexScalar idx →
-          ∀ μ : Rat, ∀ f : SignedAllocationState P Q → Rat,
-            f ∈ harmonicPairSectorOfIndex θ idx →
-              f ≠ 0 → T f = (fun x => μ * f x) → μ ≤ bound)
-    (hNonScalar :
-      ∀ idx : HarmonicPairSectorIndex P Q,
-        harmonicPairSectorIndexNonScalar idx →
-          ∀ μ : Rat, ∀ f : SignedAllocationState P Q → Rat,
-            f ∈ harmonicPairSectorOfIndex θ idx →
-              f ≠ 0 → T f = (fun x => μ * f x) → μ ≤ bound) :
-    harmonicPairSectorEigenUpper (P := P) (Q := Q) θ T bound := by
-  intro idx μ f hf hfnz hEig
-  rcases harmonicPairSectorIndex_scalar_or_nonScalar (P := P) (Q := Q) idx with
-    hidx | hidx
-  · exact hScalar idx hidx μ f hf hfnz hEig
-  · exact hNonScalar idx hidx μ f hf hfnz hEig
-
-/-- A usable orthogonal direct-sum certificate: besides pairwise orthogonality
-and spanning, it provides finite-support linear projections onto the harmonic
-pair sectors and records that these projections commute with the operator. -/
 structure HarmonicPairSectorProjectionResolution
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams)
@@ -735,21 +675,6 @@ theorem signedThreeProjection_eigenvalueUpper_of_harmonicPairSectorResolution
       (P := P) (Q := Q) θ
       (signedThreeProjectionAverageLinear (P := P) (Q := Q))
       R hSector
-
-theorem signedThreeProjection_gap_ge_one_third_of_harmonicPairSectorResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams)
-    (R : HarmonicPairSectorProjectionResolution (P := P) (Q := Q) θ
-      (signedThreeProjectionAverageLinear (P := P) (Q := Q)))
-    (hSector :
-      harmonicPairSectorEigenUpper (P := P) (Q := Q) θ
-        (signedThreeProjectionAverageLinear (P := P) (Q := Q))
-        ((2 : Rat) / 3)) :
-    signedThreeProjectionGapCertificate (P := P) (Q := Q) ((1 : Rat) / 3) :=
-  signedThreeProjection_gap_ge_one_third_of_eigenvalue_bound
-    (P := P) (Q := Q)
-    (signedThreeProjection_eigenvalueUpper_of_harmonicPairSectorResolution
-      (P := P) (Q := Q) θ R hSector)
 
 section FineToCoarseSectors
 
@@ -954,104 +879,6 @@ noncomputable def OrthogonalDecomposition.ofOrthogonalSpan
     exact hfs.symm
   vec_orthogonal := vec_orthogonal
 
-/-- Mean-zero analogue of `OrthogonalDecomposition.ofOrthogonalSpan`.  A finite
-nonzero orthogonal family of mean-zero vectors whose span is exactly the
-mean-zero subspace gives a `MeanZeroOrthogonalDecomposition`. -/
-noncomputable def MeanZeroOrthogonalDecomposition.ofOrthogonalSpan
-    {ι : Type*} [Fintype ι]
-    (vec : ι → Ω → Rat)
-    (vec_mean_zero : ∀ a : ι, finiteMeanZero (vec a))
-    (vec_ne_zero : ∀ a : ι, vec a ≠ 0)
-    (vec_orthogonal :
-      ∀ a b : ι, a ≠ b → finiteInner (vec a) (vec b) = 0)
-    (span_meanZero :
-      Submodule.span Rat (Set.range vec) =
-        finiteMeanZeroSubmodule (Ω := Ω)) :
-    MeanZeroOrthogonalDecomposition (Ω := Ω) ι where
-  vec := vec
-  coeff := fun f a =>
-    finiteInner f (vec a) / finiteInner (vec a) (vec a)
-  vec_mean_zero := vec_mean_zero
-  vec_ne_zero := vec_ne_zero
-  expansion := by
-    intro f hf
-    let coeff : ι → Rat :=
-      fun a => finiteInner f (vec a) / finiteInner (vec a) (vec a)
-    let s : Ω → Rat := ∑ a : ι, coeff a • vec a
-    have hNorm_ne :
-        ∀ a : ι, finiteInner (vec a) (vec a) ≠ 0 := by
-      intro a hzero
-      exact vec_ne_zero a
-        ((finiteInner_self_eq_zero_iff (Ω := Ω) (vec a)).mp hzero)
-    have hs_inner :
-        ∀ a : ι, finiteInner s (vec a) = finiteInner f (vec a) := by
-      intro a
-      dsimp [s]
-      calc
-        finiteInner (∑ b : ι, coeff b • vec b) (vec a)
-            = ∑ b : ι, finiteInner (coeff b • vec b) (vec a) := by
-              rw [finiteInner_sum_left]
-        _ = finiteInner (coeff a • vec a) (vec a) := by
-              apply Finset.sum_eq_single a
-              · intro b _ hb
-                rw [finiteInner_smul_left]
-                have hba : b ≠ a := fun h => hb h
-                rw [vec_orthogonal b a hba]
-                ring
-              · intro hnot
-                exact (hnot (Finset.mem_univ a)).elim
-        _ = finiteInner f (vec a) := by
-              rw [finiteInner_smul_left]
-              dsimp [coeff]
-              field_simp [hNorm_ne a]
-    have hResidual_orth :
-        ∀ a : ι, finiteInner (f - s) (vec a) = 0 := by
-      intro a
-      have hSubZero : (vec a - 0 : Ω → Rat) = vec a := by
-        ext x
-        simp
-      rw [← hSubZero]
-      rw [finiteInner_sub_sub f s (vec a) 0]
-      rw [hs_inner a]
-      simp [finiteInner]
-    have hfSpan : f ∈ Submodule.span Rat (Set.range vec) := by
-      rw [span_meanZero]
-      exact hf
-    have hsSpan : s ∈ Submodule.span Rat (Set.range vec) := by
-      dsimp [s]
-      apply Submodule.sum_mem
-      intro a _
-      exact
-        Submodule.smul_mem (Submodule.span Rat (Set.range vec))
-          (coeff a)
-          (Submodule.subset_span (Set.mem_range_self a))
-    have hResidual_span :
-        f - s ∈ Submodule.span Rat (Set.range vec) :=
-      Submodule.sub_mem (Submodule.span Rat (Set.range vec)) hfSpan hsSpan
-    have hResidual_all :
-        ∀ g : Ω → Rat, g ∈ Submodule.span Rat (Set.range vec) →
-          finiteInner (f - s) g = 0 := by
-      intro g hg
-      refine Submodule.span_induction ?base ?zero ?add ?smul hg
-      · intro y hy
-        rcases hy with ⟨a, rfl⟩
-        exact hResidual_orth a
-      · simp [finiteInner]
-      · intro y z _hy _hz hy0 hz0
-        rw [finiteInner_add_right, hy0, hz0]
-        ring
-      · intro c y _hy hy0
-        rw [finiteInner_smul_right, hy0]
-        ring
-    have hResidual_self : finiteInner (f - s) (f - s) = 0 :=
-      hResidual_all (f - s) hResidual_span
-    have hResidual_zero : f - s = 0 :=
-      (finiteInner_self_eq_zero_iff (Ω := Ω) (f - s)).mp hResidual_self
-    have hfs : f = s := sub_eq_zero.mp hResidual_zero
-    dsimp [s, coeff] at hfs ⊢
-    exact hfs.symm
-  vec_orthogonal := vec_orthogonal
-
 omit [DecidableEq Ω] in
 theorem finiteMeanZero_sub_finiteMean_const
     [Nonempty Ω] (f : Ω → Rat) :
@@ -1232,15 +1059,6 @@ theorem OrthogonalDecomposition.coeff_zero
     D.coeff 0 a = 0 := by
   have h := D.coeff_smul a (0 : Rat) (D.vec a)
   simpa using h
-
-noncomputable def OrthogonalDecomposition.coeffLinearMap
-    {ι : Type*} [Fintype ι]
-    (D : OrthogonalDecomposition (Ω := Ω) ι) (a : ι) :
-    (Ω → Rat) →ₗ[Rat] Rat where
-  toFun f := D.coeff f a
-  map_add' f g := D.coeff_add a f g
-  map_smul' c f := by
-    simpa [smul_eq_mul] using D.coeff_smul a c f
 
 noncomputable def OrthogonalDecomposition.project
     {ι : Type*} [Fintype ι]
@@ -2218,58 +2036,6 @@ def fineSectorEigenUpperOnMeanZero
       f ∈ R.sector a → f ≠ 0 → T f = (fun x => μ * f x) → μ ≤ bound
 
 omit [DecidableEq Ω] in
-theorem eigenvalueUpperOnMeanZero_of_rowSpaceFineSectorBounds
-    {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
-    {rowSpace : Submodule Rat (Ω → Rat)}
-    {bound : Rat}
-    (R : FineSectorRowSpaceProjectionResolution
-      (Ω := Ω) (ι := ι) T rowSpace)
-    (hRange : ∀ f : Ω → Rat, T f ∈ rowSpace)
-    (hZeroBound : (0 : Rat) ≤ bound)
-    (hSector : fineSectorEigenUpper R bound) :
-    EigenvalueUpperOnMeanZero (Ω := Ω) (fun f => T f) bound := by
-  intro μ f _hf0 hfnz hEig
-  classical
-  by_cases hμ : μ = 0
-  · rw [hμ]
-    exact hZeroBound
-  have hEigT : T f = (fun x => μ * f x) := by
-    simpa using hEig
-  have hfRow : f ∈ rowSpace := by
-    have hTfRow : T f ∈ rowSpace := hRange f
-    have hfEq : f = μ⁻¹ • T f := by
-      funext x
-      change f x = μ⁻¹ * T f x
-      rw [hEigT]
-      field_simp [hμ]
-    rw [hfEq]
-    exact rowSpace.smul_mem μ⁻¹ hTfRow
-  have hExists : ∃ a : ι, R.project a f ≠ 0 := by
-    by_contra hnone
-    have hAll : ∀ a : ι, R.project a f = 0 := by
-      intro a
-      by_contra ha
-      exact hnone ⟨a, ha⟩
-    have hSumZero : (∑ a : ι, R.project a f) = 0 := by
-      apply Finset.sum_eq_zero
-      intro a _
-      exact hAll a
-    have hfzero : f = 0 := by
-      rw [← R.decomposes_on f hfRow, hSumZero]
-    exact hfnz hfzero
-  rcases hExists with ⟨a, hproj_ne⟩
-  have hProjEig :
-      T (R.project a f) = (fun x => μ * R.project a f x) := by
-    calc
-      T (R.project a f) = R.project a (T f) := by
-        rw [← R.project_commutes_on a f hfRow]
-      _ = R.project a (fun x => μ * f x) := by
-        rw [hEigT]
-      _ = μ • R.project a f := by
-        change R.project a (μ • f) = μ • R.project a f
-        exact (R.project a).map_smul μ f
-      _ = (fun x => μ * R.project a f x) := rfl
-  exact hSector a μ (R.project a f) (R.project_mem a f) hproj_ne hProjEig
 
 omit [DecidableEq Ω] in
 theorem eigenvalueUpperOnMeanZero_of_rowSpaceFineSectorBounds_sectorMeanZero
@@ -2441,47 +2207,6 @@ noncomputable def OrthogonalDecomposition.toFineSectorInvariantProjectionDecompo
   operator_preserves_sector := hPreserve
 
 omit [DecidableEq Ω] [Fintype κ] [DecidableEq κ] in
-theorem FineSectorInvariantProjectionDecomposition.project_commutes
-    {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
-    (D : FineSectorInvariantProjectionDecomposition
-      (Ω := Ω) (ι := ι) (κ := κ) T)
-    (a : ι) (f : Ω → Rat) :
-    D.project a (T f) = T (D.project a f) := by
-  classical
-  calc
-    D.project a (T f)
-        = D.project a (T (∑ b : ι, D.project b f)) := by
-          rw [D.decomposes f]
-    _ = D.project a (∑ b : ι, T (D.project b f)) := by
-          rw [map_sum]
-    _ = ∑ b : ι, D.project a (T (D.project b f)) := by
-          rw [map_sum]
-    _ = D.project a (T (D.project a f)) := by
-          apply Finset.sum_eq_single a
-          · intro b _ hba
-            exact D.project_zero_on_other a b (fun hab => hba hab.symm)
-              (T (D.project b f))
-              (D.operator_preserves_sector b (D.project b f)
-                (D.project_mem b f))
-          · intro hnot
-            exact (hnot (by simp)).elim
-    _ = T (D.project a f) := by
-          exact D.project_id_on_sector a (T (D.project a f))
-            (D.operator_preserves_sector a (D.project a f)
-              (D.project_mem a f))
-
-noncomputable def FineSectorInvariantProjectionDecomposition.toResolution
-    {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
-    (D : FineSectorInvariantProjectionDecomposition
-      (Ω := Ω) (ι := ι) (κ := κ) T) :
-    FineSectorProjectionResolution (Ω := Ω) (ι := ι) (κ := κ) T where
-  bucket := D.bucket
-  sector := D.sector
-  project := D.project
-  decomposes := D.decomposes
-  project_mem := D.project_mem
-  project_commutes := D.project_commutes
-  project_orthogonal := D.project_orthogonal
 
 noncomputable def coarseSector
     {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
@@ -2586,72 +2311,12 @@ theorem coarseProject_commutes
     _ = T (coarseProject R k f) := by
           rw [coarseProject_apply]
 
-omit [DecidableEq Ω] [Fintype κ] in
-theorem coarseProject_orthogonal
-    {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
-    (R : FineSectorProjectionResolution (Ω := Ω) (ι := ι) (κ := κ) T)
-    {k l : κ} (hkl : k ≠ l) (f g : Ω → Rat) :
-    finiteInner (coarseProject R k f) (coarseProject R l g) = 0 := by
-  rw [coarseProject_apply, coarseProject_apply]
-  rw [finiteInner_sum_left]
-  apply Finset.sum_eq_zero
-  intro a _
-  rw [finiteInner_sum_right]
-  apply Finset.sum_eq_zero
-  intro b _
-  by_cases ha : R.bucket a = k
-  · by_cases hb : R.bucket b = l
-    · have hab : a ≠ b := by
-        intro hEq
-        subst b
-        exact hkl (ha.symm.trans hb)
-      simpa [ha, hb] using R.project_orthogonal a b hab f g
-    · simp [ha, hb, finiteInner]
-  · simp [ha, finiteInner]
-
 def coarseSectorEigenUpper
     {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
     (R : FineSectorProjectionResolution (Ω := Ω) (ι := ι) (κ := κ) T)
     (bound : Rat) : Prop :=
   ∀ k : κ, ∀ μ : Rat, ∀ f : Ω → Rat,
     f ∈ coarseSector R k → f ≠ 0 → T f = (fun x => μ * f x) → μ ≤ bound
-
-omit [DecidableEq Ω] in
-theorem eigenvalueUpperOnMeanZero_of_coarseSectorBounds
-    {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)} {bound : Rat}
-    (R : FineSectorProjectionResolution (Ω := Ω) (ι := ι) (κ := κ) T)
-    (hSector : coarseSectorEigenUpper R bound) :
-    EigenvalueUpperOnMeanZero (Ω := Ω) (fun f => T f) bound := by
-  intro μ f _hf0 hfnz hEig
-  classical
-  have hExists :
-      ∃ k : κ, coarseProject R k f ≠ 0 := by
-    by_contra hnone
-    have hAll : ∀ k : κ, coarseProject R k f = 0 := by
-      intro k
-      by_contra hk
-      exact hnone ⟨k, hk⟩
-    have hSumZero : (∑ k : κ, coarseProject R k f) = 0 := by
-      apply Finset.sum_eq_zero
-      intro k _
-      exact hAll k
-    have hfzero : f = 0 := by
-      rw [← coarseProject_decomposes R f, hSumZero]
-    exact hfnz hfzero
-  rcases hExists with ⟨k, hk_ne⟩
-  have hProjEig :
-      T (coarseProject R k f) = (fun x => μ * coarseProject R k f x) := by
-    change T f = (fun x => μ * f x) at hEig
-    calc
-      T (coarseProject R k f) = coarseProject R k (T f) := by
-        rw [coarseProject_commutes R k f]
-      _ = coarseProject R k (fun x => μ * f x) := by
-        rw [hEig]
-      _ = μ • coarseProject R k f := by
-        change coarseProject R k (μ • f) = μ • coarseProject R k f
-        exact (coarseProject R k).map_smul μ f
-      _ = (fun x => μ * coarseProject R k f x) := rfl
-  exact hSector k μ (coarseProject R k f) (coarseProject_mem R k f) hk_ne hProjEig
 
 end FineToCoarseSectors
 

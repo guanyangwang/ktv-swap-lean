@@ -57,23 +57,6 @@ def fixedMarginRowTripleOutsideKey
     else
       some (X.1 r c)
 
-theorem fixedMarginRowTripleOutsideKey_eq_iff_outside_rows
-    {M : FixedMarginModel Row Col}
-    (t : OrderedDistinctTriple Row) (X Y : FixedMarginState M) :
-    fixedMarginRowTripleOutsideKey (M := M) t Y =
-        fixedMarginRowTripleOutsideKey (M := M) t X ↔
-      ∀ r : Row, r ∉ OrderedDistinctTriple.rowSet t →
-        ∀ c : Col, Y.1 r c = X.1 r c := by
-  constructor
-  · intro h r hr c
-    have hrc := congrFun (congrFun h r) c
-    simpa [fixedMarginRowTripleOutsideKey, hr] using hrc
-  · intro h
-    funext r c
-    by_cases hr : r ∈ OrderedDistinctTriple.rowSet t
-    · simp [fixedMarginRowTripleOutsideKey, hr]
-    · simp [fixedMarginRowTripleOutsideKey, hr, h r hr c]
-
 theorem rowPairOutsideColumnCount_eq_of_fixedMarginRowPairOutsideKey_eq
     {M : FixedMarginModel Row Col}
     (p : OrderedDistinctPair Row) {X Y : FixedMarginState M}
@@ -241,25 +224,6 @@ noncomputable def fixedMarginRowPairFiberTopActiveSubtype
         (M := M) p Y.2
     simpa [hActive] using hcActiveY⟩
 
-theorem fixedMarginRowPairFiberTopActiveSubtype_injective
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X : FixedMarginState M) :
-    Function.Injective
-      (fixedMarginRowPairFiberTopActiveSubtype (M := M) p X) := by
-  intro Y Z hYZ
-  apply Subtype.ext
-  have hTop :
-      fixedMarginRowPairTopActiveColumns Y.1.1 p =
-        fixedMarginRowPairTopActiveColumns Z.1.1 p :=
-    congrArg Subtype.val hYZ
-  have hkey :
-      fixedMarginRowPairOutsideKey (M := M) p Y.1 =
-        fixedMarginRowPairOutsideKey (M := M) p Z.1 := by
-    rw [Y.2, Z.2]
-  exact
-    fixedMarginState_eq_of_outsideKey_eq_and_topActive_eq
-      (M := M) p (X := Z.1) (Y := Y.1) hkey hTop
-
 noncomputable def fixedMarginRowPairFiberTopActiveFixedCardSubtype
     {M : FixedMarginModel Row Col}
     (p : OrderedDistinctPair Row) (X : FixedMarginState M)
@@ -425,22 +389,6 @@ noncomputable def fixedMarginRowPairTopActiveSubtypeCast
       exact S.2.1
     · rw [hTopCard]
       exact S.2.2⟩
-
-@[simp]
-theorem fixedMarginRowPairTopActiveSubtypeCast_val
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X Y : FixedMarginState M)
-    (hActive :
-      fixedMarginRowPairActiveColumns Y.1 p =
-        fixedMarginRowPairActiveColumns X.1 p)
-    (hTopCard :
-      (fixedMarginRowPairTopActiveColumns Y.1 p).card =
-        (fixedMarginRowPairTopActiveColumns X.1 p).card)
-    (S : {S : Finset Col //
-      S ⊆ fixedMarginRowPairActiveColumns X.1 p ∧
-        S.card = (fixedMarginRowPairTopActiveColumns X.1 p).card}) :
-    (fixedMarginRowPairTopActiveSubtypeCast
-      (M := M) p X Y hActive hTopCard S).1 = S.1 := rfl
 
 noncomputable def fixedMarginRowPairTopActiveSubtypeEquiv
     {M : FixedMarginModel Row Col}
@@ -640,12 +588,6 @@ noncomputable def fixedCardSubsetSwapStepList
       fixedCardSubsetSwapStepList A k steps
         (fixedCardSubsetSwapStep A k c S)
 
-def FixedCardSubsetOrderedDistinctSwapStepConnected
-    (A : Finset Col) (k : Nat) : Prop :=
-  ∀ S T : {S : Finset Col // S ⊆ A ∧ S.card = k},
-    ∃ steps : List (OrderedDistinctPair Col),
-      fixedCardSubsetSwapStepList A k steps S = T
-
 omit [Fintype Col] in
 theorem fixedCardSubsetSwapStep_val_of_left_mem_right_not_mem
     (A : Finset Col) (k : Nat) (c : OrderedDistinctPair Col)
@@ -687,15 +629,6 @@ theorem fixedCardSubsetSwapStep_val_of_right_mem_left_not_mem
     hc₁A, hc₂A, hc₁S, hc₂S, hImage]
 
 omit [Fintype Col] in
-theorem fixedCardSubsetSwapStep_val_of_not_crossing
-    (A : Finset Col) (k : Nat) (c : OrderedDistinctPair Col)
-    (S : {S : Finset Col // S ⊆ A ∧ S.card = k})
-    (h :
-      ¬ (c.1.1 ∈ A ∧ c.1.2 ∈ A ∧
-        ((c.1.1 ∈ S.1 ∧ c.1.2 ∉ S.1) ∨
-          (c.1.1 ∉ S.1 ∧ c.1.2 ∈ S.1)))) :
-    (fixedCardSubsetSwapStep A k c S).1 = S.1 := by
-  simp [fixedCardSubsetSwapStep, fixedCardSubsetSwapFinset, h]
 
 omit [Fintype Row] [DecidableEq Row] [Fintype Col] [DecidableEq Col] in
 theorem rowPairColumnCount_eq_one_of_switchable

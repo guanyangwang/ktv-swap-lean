@@ -41,17 +41,6 @@ noncomputable def compatibleSignedThreeProjectionGenerator
     (fun f => compatibleSignedThreeProjectionAverageLinear
       (P := P) (Q := Q) θ f)
 
-theorem compatibleSignedThreeProjectionGenerator_relation
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) :
-    OperatorGeneratorRelation
-      (fun f => compatibleSignedThreeProjectionAverageLinear
-        (P := P) (Q := Q) θ f)
-      (compatibleSignedThreeProjectionGenerator (P := P) (Q := Q) θ) :=
-  operatorDifferenceGenerator_relation
-    (fun f => compatibleSignedThreeProjectionAverageLinear
-      (P := P) (Q := Q) θ f)
-
 theorem fixedMarginDistinctRowPairHeatBathOperator_eq_transport_compatibleSignedThreeProjectionAverageLinear
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -197,57 +186,6 @@ theorem linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_ga
       ((1 : Rat) / 3)
   rw [hEq]
   exact hTransport
-
-theorem fixedMarginDistinctRowPairHeatBathGenerator_eq_transport_compatibleSignedThreeProjectionGenerator
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hD : ∀ i : Fin 3, d i ≤ p) :
-    fixedMarginDistinctRowPairHeatBathGenerator
-        (signedFixedMarginModel P Q p d) =
-      transportOperator
-        (compatibleSignedAllocationFixedMarginEquiv
-          (P := P) (Q := Q) p q d next hCardP hCardQ hD)
-        (compatibleSignedThreeProjectionGenerator
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)) := by
-  let θ := linearThreeRowParams p q d next
-  let M := signedFixedMarginModel P Q p d
-  let e :=
-    compatibleSignedAllocationFixedMarginEquiv
-      (P := P) (Q := Q) p q d next hCardP hCardQ hD
-  calc
-    fixedMarginDistinctRowPairHeatBathGenerator M =
-        operatorDifferenceGenerator
-          (fixedMarginDistinctRowPairHeatBathOperator M) := by
-          unfold fixedMarginDistinctRowPairHeatBathGenerator
-            fixedMarginDistinctRowPairHeatBathOperator
-          exact averageProjectionGenerator_eq_operatorDifferenceGenerator
-            (Ω := FixedMarginState M)
-            (fun p : OrderedDistinctPair (Fin 3) =>
-              fixedMarginRowPairOutsideKey (M := M) p)
-    _ =
-        operatorDifferenceGenerator
-          (transportOperator e
-            (fun f => compatibleSignedThreeProjectionAverageLinear
-              (P := P) (Q := Q) θ f)) := by
-          rw [fixedMarginDistinctRowPairHeatBathOperator_eq_transport_compatibleSignedThreeProjectionAverageLinear
-            (P := P) (Q := Q) p q d next hCardP hCardQ hD]
-    _ =
-        transportOperator e
-          (operatorDifferenceGenerator
-            (fun f => compatibleSignedThreeProjectionAverageLinear
-              (P := P) (Q := Q) θ f)) := by
-          exact (transportOperator_operatorDifferenceGenerator
-            (Ω := CompatibleSignedAllocationState P Q θ)
-            (Ω' := FixedMarginState M)
-            e
-            (fun f => compatibleSignedThreeProjectionAverageLinear
-              (P := P) (Q := Q) θ f)).symm
-    _ =
-        transportOperator e
-          (compatibleSignedThreeProjectionGenerator
-            (P := P) (Q := Q) θ) := by
-          rfl
 
 noncomputable def compatibleThreeProjectionSectorOperator
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -719,49 +657,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVec
         G P Q θ row s := by
   exact Submodule.subset_span ⟨idx, rfl⟩
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFineSpan_orthogonal_of_count_ne
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (row : Fin 3) {s t : Nat} (hst : s ≠ t)
-    {f g : CompatibleSignedAllocationState P Q θ → Rat}
-    (hf :
-      f ∈
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFineSpan
-          G P Q θ row s)
-    (hg :
-      g ∈
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFineSpan
-          G P Q θ row t) :
-    finiteInner f g = 0 := by
-  classical
-  exact
-    finiteInner_span_span_eq_zero
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (S :=
-        {v |
-          ∃ idx : G.Index P (θ.aSize row s) × G.Index Q s,
-            v =
-              SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector
-                G P Q θ row s idx})
-      (T :=
-        {v |
-          ∃ idx : G.Index P (θ.aSize row t) × G.Index Q t,
-            v =
-              SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector
-                G P Q θ row t idx})
-      (by
-        intro v hv w hw
-        rcases hv with ⟨idx, rfl⟩
-        rcases hw with ⟨idx', rfl⟩
-        exact
-          SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector_inner_eq_zero_of_count_ne
-            (G := G) (P := P) (Q := Q) (θ := θ) (row := row) hst
-            idx idx')
-      f hf g hg
-
-/-- The span of all product Johnson fine vectors pulled back from single-row
-slice products. -/
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpan
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -803,34 +698,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFi
     SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector_mem_fineSpan
       (G := G) (P := P) (Q := Q) (θ := θ) (row := row) (s := s)
       (idx := idx)
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpan_eq_iSup_countFineSpan
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpan
-        G P Q θ =
-      ⨆ row : Fin 3, ⨆ s : Nat,
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFineSpan
-          G P Q θ row s := by
-  classical
-  apply le_antisymm
-  · refine Submodule.span_le.mpr ?_
-    intro v hv
-    rcases hv with ⟨row, s, idx, rfl⟩
-    exact
-      Submodule.mem_iSup_of_mem row
-        (Submodule.mem_iSup_of_mem s
-          (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector_mem_countFineSpan
-            (G := G) (P := P) (Q := Q) (θ := θ) (row := row) (s := s)
-            (idx := idx)))
-  · exact
-      iSup_le
-        (fun row =>
-          iSup_le
-            (fun s =>
-              SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductCountFineSpan_le_fineSpan
-                (G := G) (P := P) (Q := Q) (θ := θ) row s))
 
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowKeyLift_mem_productFineSpan
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
@@ -923,19 +790,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpa
     SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector_mem_rowSpace
       (G := G) (P := P) (Q := Q) (θ := θ) (row := row) (s := s)
       (idx := idx)
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowSpaceSubmodule_eq_productFineSpan
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams) :
-    compatibleRowSpaceSubmodule (P := P) (Q := Q) θ =
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpan
-        G P Q θ := by
-  exact le_antisymm
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowSpaceSubmodule_le_productFineSpan
-      (G := G) (P := P) (Q := Q) (θ := θ))
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineSpan_le_rowSpace
-      (G := G) (P := P) (Q := Q) (θ := θ))
 
 end SignedAllocationState
 

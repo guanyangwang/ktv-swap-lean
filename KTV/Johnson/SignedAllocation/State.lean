@@ -35,14 +35,6 @@ theorem mem_rowB [Fintype Q] (x : SignedAllocationState P Q) (i : Fin 3) (q : Q)
     q ∈ x.rowB i ↔ x.minusOwner q = i := by
   simp [rowB]
 
-theorem rowA_self_mem [Fintype P] (x : SignedAllocationState P Q) (p : P) :
-    p ∈ x.rowA (x.plusOwner p) := by
-  simp [rowA]
-
-theorem rowB_self_mem [Fintype Q] (x : SignedAllocationState P Q) (q : Q) :
-    q ∈ x.rowB (x.minusOwner q) := by
-  simp [rowB]
-
 theorem rowA_disjoint_of_ne [Fintype P] (x : SignedAllocationState P Q)
     {i j : Fin 3} (hij : i ≠ j) :
     Disjoint (x.rowA i) (x.rowA j) := by
@@ -114,12 +106,6 @@ theorem sum_rowBCount_eq_card [Fintype Q]
     _ = Fintype.card Q := by
         simp
 
-theorem countTotal_signedCountVector [Fintype Q]
-    (x : SignedAllocationState P Q) :
-    countTotal (signedCountVector x) = Fintype.card Q := by
-  unfold countTotal signedCountVector
-  exact sum_rowBCount_eq_card (P := P) (Q := Q) x
-
 def signedCountSimplexOfCard [Fintype Q]
     (q : Nat) (hCardQ : Fintype.card Q = q)
     (x : SignedAllocationState P Q) : CountSimplex3 q := by
@@ -137,9 +123,6 @@ theorem countCoord_signedCountSimplexOfCard [Fintype Q]
     (x : SignedAllocationState P Q) (i : Fin 3) :
     countCoord i (signedCountSimplexOfCard (P := P) (Q := Q) q hCardQ x) =
       x.rowBCount i := rfl
-
-def countDependent [Fintype Q] (f : SignedAllocationState P Q → Rat) : Prop :=
-  ∃ F : CountVector3 → Rat, ∀ x, f x = F (signedCountVector x)
 
 def rowSigmaKey [Fintype P] [Fintype Q]
     (i : Fin 3) (x : SignedAllocationState P Q) : Finset P × Finset Q :=
@@ -225,10 +208,6 @@ def signedFixedMarginModel
 
 theorem fin3_sum_ite_ne_eq_two (k : Fin 3) :
     (∑ r : Fin 3, if k ≠ r then (1 : Nat) else 0) = 2 := by
-  fin_cases k <;> decide
-
-theorem fin3_sum_ite_eq_eq_one (k : Fin 3) :
-    (∑ r : Fin 3, if k = r then (1 : Nat) else 0) = 1 := by
   fin_cases k <;> decide
 
 theorem fin3_false_owner_pattern_eq (k : Fin 3) :
@@ -393,13 +372,6 @@ noncomputable def signedThreeProjectionAverageLinear
     (SignedAllocationState P Q → Rat) →ₗ[Rat]
       (SignedAllocationState P Q → Rat) :=
   threeProjectionAverageLinear (fun i => rowSigmaKey (P := P) (Q := Q) i)
-
-@[simp]
-theorem signedThreeProjectionAverageLinear_apply
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (f : SignedAllocationState P Q → Rat) (x : SignedAllocationState P Q) :
-    signedThreeProjectionAverageLinear (P := P) (Q := Q) f x =
-      signedThreeProjectionAverage (P := P) (Q := Q) f x := rfl
 
 end SignedAllocationState
 

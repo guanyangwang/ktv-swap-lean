@@ -28,49 +28,8 @@ variable (K : FiniteMarkovKernel Ω)
 noncomputable def apply (f : Ω → Rat) (x : Ω) : Rat :=
   ∑ y : Ω, K.prob x y * f y
 
-noncomputable def toLinearMap : (Ω → Rat) →ₗ[Rat] (Ω → Rat) where
-  toFun f := K.apply f
-  map_add' f g := by
-    funext x
-    unfold apply
-    calc
-      (∑ y : Ω, K.prob x y * (f y + g y)) =
-          ∑ y : Ω, (K.prob x y * f y + K.prob x y * g y) := by
-        apply Finset.sum_congr rfl
-        intro y _
-        ring
-      _ = (∑ y : Ω, K.prob x y * f y) +
-          ∑ y : Ω, K.prob x y * g y := by
-        rw [Finset.sum_add_distrib]
-  map_smul' c f := by
-    funext x
-    unfold apply
-    calc
-      (∑ y : Ω, K.prob x y * (c * f y)) =
-          ∑ y : Ω, c * (K.prob x y * f y) := by
-        apply Finset.sum_congr rfl
-        intro y _
-        ring
-      _ = c * (∑ y : Ω, K.prob x y * f y) := by
-        rw [Finset.mul_sum]
-
-def IsDoublyStochastic : Prop :=
-  ∀ y, (∑ x : Ω, K.prob x y) = 1
-
 def IsReversibleUniform : Prop :=
   ∀ x y, K.prob x y = K.prob y x
-
-noncomputable def dirichlet (f : Ω → Rat) : Rat :=
-  finiteInner f f - finiteInner f (K.apply f)
-
-def HasEigenpair (mu : Rat) (v : Ω → Rat) : Prop :=
-  K.apply v = fun x => mu * v x
-
-omit [DecidableEq Ω] in
-theorem apply_const_one (x : Ω) :
-    K.apply (fun _ => (1 : Rat)) x = 1 := by
-  unfold apply
-  simpa using K.row_sum x
 
 end FiniteMarkovKernel
 

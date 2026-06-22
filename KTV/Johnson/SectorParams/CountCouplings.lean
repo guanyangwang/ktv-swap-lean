@@ -856,19 +856,6 @@ theorem mixedCountHeatBathContractsReal_of_conditionalProjection_coordLipschitzR
     ring
   exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
 
-theorem mixedCountHeatBathContractsReal_of_fiberCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hCouplings : MixedCountFiberCouplings p q δ next hnext) :
-    MixedCountHeatBathContractsReal p q δ next hnext ((2 : ℝ) / 3) :=
-  mixedCountHeatBathContractsReal_of_conditionalProjection_coordLipschitzReal
-    (mixedCountConditionalProjectionReal_coordLipschitz_of_fiberCouplings
-      (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-      hCouplings)
-
-/-- One-dimensional adjacent completion coupling target for the mixed-sign
-count chain.  Proving this from support-filtered CDF interlacing is the
-remaining Sec. 5/6 scalar arithmetic task. -/
 structure MixedAdjacentCompletionWeightCouplingData
     (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
     (i : Fin 3) {a : Nat} (ha : a ≤ q) (ha1 : a + 1 ≤ q) where
@@ -1439,16 +1426,6 @@ theorem mixedCountHeatBathContracts_of_conditionalProjection_coordLipschitz
     ring
   exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
 
-theorem mixedCountHeatBathContracts_of_fiberCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hCouplings : MixedCountFiberCouplings p q δ next hnext) :
-    MixedCountHeatBathContracts p q δ next hnext ((2 : Rat) / 3) :=
-  mixedCountHeatBathContracts_of_conditionalProjection_coordLipschitz
-    (mixedCountConditionalProjection_coordLipschitz_of_fiberCouplings
-      (p := p) (q := q) (δ := δ) (next := next) (hnext := hnext)
-      hCouplings)
-
 theorem linearCountConditionalProjection_coordLipschitz_of_fiberCouplings
     {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
     {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
@@ -1538,20 +1515,6 @@ theorem linearCountHeatBathContracts_of_conditionalProjection_coordLipschitz
     ring
   exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
 
-theorem linearCountHeatBathContracts_of_fiberCouplings
-    {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hp : p = q + fin3Total d)
-    (hCouplings : LinearCountFiberCouplings p q d next hnext) :
-    LinearCountHeatBathContracts p q d next hnext ((2 : Rat) / 3) :=
-  linearCountHeatBathContracts_of_conditionalProjection_coordLipschitz
-    (linearCountConditionalProjection_coordLipschitz_of_fiberCouplings
-      (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
-      hp hCouplings)
-
-/-- Real-coordinate Lipschitz statement for the weighted linear conditional
-projection.  This is the real-coefficient analogue of
-`LinearCountConditionalProjectionCoordLipschitz`. -/
 def LinearCountConditionalProjectionCoordLipschitzReal
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (hnext : ∀ i : Fin 3, next i ∈ remainingRows i) : Prop :=
@@ -1893,17 +1856,6 @@ theorem linearCountHeatBathContractsReal_of_conditionalProjection_coordLipschitz
     norm_num
     ring
   exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
-
-theorem linearCountHeatBathContractsReal_of_fiberCouplings
-    {p q : Nat} {d : Fin 3 → Nat} {next : Fin 3 → Fin 3}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hp : p = q + fin3Total d)
-    (hCouplings : LinearCountFiberCouplings p q d next hnext) :
-    LinearCountHeatBathContractsReal p q d next hnext ((2 : ℝ) / 3) :=
-  linearCountHeatBathContractsReal_of_conditionalProjection_coordLipschitzReal
-    (linearCountConditionalProjectionReal_coordLipschitz_of_fiberCouplings
-      (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
-      hp hCouplings)
 
 noncomputable def linearCountConditionalProjectionAtSource
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)

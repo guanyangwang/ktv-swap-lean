@@ -296,20 +296,6 @@ def johnsonPositiveLiftedDegreeSupport (E : Type*) [Fintype E] (a : Nat) :
     Finset Nat :=
   (johnsonLiftedDegreeSupport E a).erase 0
 
-theorem mem_johnsonPositiveLiftedDegreeSupport
-    {E : Type*} [Fintype E] {a ell : Nat} :
-    ell ∈ johnsonPositiveLiftedDegreeSupport E a ↔
-      0 < ell ∧ ell ≤ Nat.min a (Fintype.card E - a) := by
-  classical
-  by_cases h0 : ell = 0
-  · subst ell
-    simp [johnsonPositiveLiftedDegreeSupport]
-  · have hpos : 0 < ell := Nat.pos_of_ne_zero h0
-    simp [johnsonPositiveLiftedDegreeSupport,
-      mem_johnsonLiftedDegreeSupport, h0, hpos]
-
-/-- Pairwise finite-inner-product orthogonality for a finite family of lifted
-Johnson harmonic degree subspaces on one slice. -/
 def liftedHarmonicSubmodulesPairwiseOrthogonalOn
     (E : Type*) [Fintype E] [DecidableEq E] (a : Nat)
     (support : Finset Nat) : Prop :=
@@ -318,37 +304,6 @@ def liftedHarmonicSubmodulesPairwiseOrthogonalOn
       ∀ g : Slice E a → Rat, g ∈ liftedHarmonicSubmodule E m a →
         finiteInner f g = 0
 
-/-- Pairwise orthogonality of supported lifted harmonic degree subspaces gives
-the directness condition for each summand against the sum of the others. -/
-theorem liftedHarmonicSubmodule_support_direct_of_pairwiseOrthogonalOn
-    {E : Type*} [Fintype E] [DecidableEq E] (a : Nat)
-    (support : Finset Nat)
-    (hOrth :
-      liftedHarmonicSubmodulesPairwiseOrthogonalOn (E := E) a support) :
-    ∀ ell : {ell : Nat // ell ∈ support},
-      liftedHarmonicSubmodule E ell.1 a ⊓
-          (⨆ m : {m : {m : Nat // m ∈ support} // m ≠ ell},
-            liftedHarmonicSubmodule E m.1.1 a) =
-        ⊥ := by
-  classical
-  intro ell
-  exact
-    submodule_inf_iSup_eq_bot_of_finiteInner_orthogonal
-      (Ω := Slice E a)
-      (U := liftedHarmonicSubmodule E ell.1 a)
-      (V := fun m : {m : {m : Nat // m ∈ support} // m ≠ ell} =>
-        liftedHarmonicSubmodule E m.1.1 a)
-      (by
-        intro m f hf g hg
-        have hne : ell.1 ≠ m.1.1 := by
-          intro hEq
-          apply m.2
-          exact Subtype.ext hEq.symm
-        exact hOrth ell.1 m.1.1 ell.2 m.1.2 hne f hf g hg)
-
-/-- Supremum-independence form of supported lifted Johnson harmonic
-orthogonality.  This is the direct-sum bridge needed to turn the degree-wise
-Johnson harmonic orthogonality theorem into mathlib's projector API. -/
 theorem liftedHarmonicSubmodule_support_iSupIndep_of_pairwiseOrthogonalOn
     {E : Type*} [Fintype E] [DecidableEq E] (a : Nat)
     (support : Finset Nat)
@@ -370,39 +325,6 @@ theorem liftedHarmonicSubmodule_support_iSupIndep_of_pairwiseOrthogonalOn
           exact hne (Subtype.ext hEq)
         exact hOrth ell.1 m.1 ell.2 m.2 hneDegree f hf g hg)
 
-/-- Internal direct-sum form of supported lifted Johnson harmonic
-orthogonality.  The family is viewed inside its supported span, so coverage of
-the ambient full slice space is not included here; that is the separate
-spanning half of projection-resolution. -/
-theorem liftedHarmonicSubmodule_support_isInternalSubmodule_of_pairwiseOrthogonalOn
-    {E : Type*} [Fintype E] [DecidableEq E] (a : Nat)
-    (support : Finset Nat)
-    (hOrth :
-      liftedHarmonicSubmodulesPairwiseOrthogonalOn (E := E) a support) :
-    DirectSum.IsInternal
-      (fun ell : {ell : Nat // ell ∈ support} =>
-        (liftedHarmonicSubmodule E ell.1 a).comap
-          (⨆ ell : Nat, ⨆ _ : ell ∈ (support : Set Nat),
-            liftedHarmonicSubmodule E ell a).subtype) := by
-  classical
-  let A : Nat → Submodule Rat (Slice E a → Rat) :=
-    fun ell => liftedHarmonicSubmodule E ell a
-  have hInd :
-      iSupIndep
-        (fun ell : {ell : Nat // ell ∈ (support : Set Nat)} =>
-          A ell.1) := by
-    simpa [A] using
-      liftedHarmonicSubmodule_support_iSupIndep_of_pairwiseOrthogonalOn
-        (E := E) (a := a) support hOrth
-  have hInternal :=
-    DirectSum.isInternal_biSup_submodule_of_iSupIndep
-      (R := Rat) (A := A) (s := (support : Set Nat)) hInd
-  simpa [A] using hInternal
-
-/-- The canonical projector onto one summand of an internal direct sum of
-submodules.  It is defined by decomposing through the inverse of
-`DirectSum.coeLinearMap`, taking the requested component, and including it back
-into the ambient module. -/
 noncomputable def internalDirectSumProjector
     {R ι M : Type*} [Semiring R] [DecidableEq ι]
     [AddCommMonoid M] [Module R M]
@@ -1062,26 +984,6 @@ noncomputable def ProjectionResolutionCompatibleFineProjectionData.toRowSpaceFin
   · intro a f _hfRow
     exact D.project_commutes a f
 
-/-- The invariant fine-block package also restricts to the row-space
-resolution, after deriving commutation from fine-block invariance. -/
-noncomputable def ProjectionResolutionCompatibleFineInvariantProjectionData.toRowSpaceFineResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ) :
-    letI : Fintype D.Index := D.index_fintype
-    FineSectorRowSpaceProjectionResolution
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι := D.Index)
-      (compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ)
-      (compatibleRowSpaceSubmodule (P := P) (Q := Q) θ) :=
-  ProjectionResolutionCompatibleFineProjectionData.toRowSpaceFineResolution
-    (P := P) (Q := Q)
-    (ProjectionResolutionCompatibleFineInvariantProjectionData.toProjectionData D)
-
-/-- A full-space fine-invariant projection-resolution package restricts directly to the
-row-space fine-invariant resolution.  This keeps the row-space interface in the
-structural form: projector commutation is derived later from fine-block
-invariance, not stored as an input. -/
 noncomputable def
     ProjectionResolutionCompatibleFineInvariantProjectionData.toRowSpaceFineInvariantResolution
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1129,8 +1031,6 @@ theorem ProjectionResolutionCompatibleFineInvariantProjectionData.label_mem_supp
   dsimp [ProjectionResolutionCompatibleFineInvariantProjectionData.labelSupport]
   exact Finset.mem_image.mpr ⟨a, Finset.mem_univ a, rfl⟩
 
-/-- Coarse fine sector obtained by summing all fine sectors with a fixed
-harmonic-pair label. -/
 noncomputable def ProjectionResolutionCompatibleFineInvariantProjectionData.coarseSector
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -1139,8 +1039,6 @@ noncomputable def ProjectionResolutionCompatibleFineInvariantProjectionData.coar
     Submodule Rat (CompatibleSignedAllocationState P Q θ → Rat) :=
   ⨆ a : {a : D.Index // D.label a = idx}, D.fineSector a.1
 
-/-- Coarse projection obtained by summing the fine projections with a fixed
-harmonic-pair label. -/
 noncomputable def ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -1256,8 +1154,6 @@ theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_
   · rw [if_neg ha]
     exact Submodule.zero_mem _
 
-/-- The coarse block obtained by grouping fine blocks with label `idx` lies in
-the harmonic-pair sector labelled by `idx`. -/
 theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseSector_le_labelSector
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -1341,39 +1237,6 @@ theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_
     rw [map_add, hf, hg]
     simp
 
-theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_commutes
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
-    (idx : HarmonicPairSectorIndex P Q)
-    (f : CompatibleSignedAllocationState P Q θ → Rat) :
-    D.coarseProject idx (compatibleSignedThreeProjectionAverageLinear θ f) =
-      compatibleSignedThreeProjectionAverageLinear θ (D.coarseProject idx f) := by
-  classical
-  letI : Fintype D.Index := D.index_fintype
-  let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
-  change D.coarseProject idx (T f) = T (D.coarseProject idx f)
-  calc
-    D.coarseProject idx (T f)
-        = ∑ a : D.Index, if D.label a = idx then D.project a (T f) else 0 := by
-          exact D.coarseProject_apply idx (T f)
-    _ = ∑ a : D.Index, if D.label a = idx then T (D.project a f) else 0 := by
-          apply Finset.sum_congr rfl
-          intro a _
-          by_cases ha : D.label a = idx
-          · rw [if_pos ha, if_pos ha]
-            exact ProjectionResolutionCompatibleFineInvariantProjectionData.project_commutes D a f
-          · rw [if_neg ha, if_neg ha]
-    _ = T (∑ a : D.Index, if D.label a = idx then D.project a f else 0) := by
-          rw [map_sum]
-          apply Finset.sum_congr rfl
-          intro a _
-          by_cases ha : D.label a = idx
-          · rw [if_pos ha, if_pos ha]
-          · rw [if_neg ha, if_neg ha, map_zero]
-    _ = T (D.coarseProject idx f) := by
-          exact congrArg T (D.coarseProject_apply idx f).symm
-
 theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_orthogonal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -1406,10 +1269,107 @@ theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_
   · rw [if_neg ha]
     simp [finiteInner]
 
-/-- Pairwise orthogonality of compatible harmonic-pair sectors.  This is the
-compatible-state analogue of `harmonicPairSectorsPairwiseOrthogonal`, and is
-the natural Johnson-theoretic input needed to turn sector orthogonality into the
-lattice directness hypotheses used by the coarsening bridge. -/
+theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_mean_zero
+    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
+    {θ : SectorParams}
+    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
+    (idx : HarmonicPairSectorIndex P Q)
+    (f : CompatibleSignedAllocationState P Q θ → Rat)
+    (hf0 : finiteMeanZero f) :
+    finiteMeanZero (D.coarseProject idx f) := by
+  classical
+  letI : Fintype D.Index := D.index_fintype
+  rw [D.coarseProject_apply idx f]
+  change
+    (∑ a : D.Index, if D.label a = idx then D.project a f else 0) ∈
+      finiteMeanZeroSubmodule
+        (Ω := CompatibleSignedAllocationState P Q θ)
+  apply Submodule.sum_mem
+  intro a _
+  by_cases ha : D.label a = idx
+  · simp [ha]
+    exact D.project_mean_zero a f hf0
+  · rw [if_neg ha]
+    exact Submodule.zero_mem (finiteMeanZeroSubmodule
+      (Ω := CompatibleSignedAllocationState P Q θ))
+
+theorem ProjectionResolutionCompatibleFineInvariantProjectionData.sector_le_coarse_of_direct
+    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
+    {θ : SectorParams}
+    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
+    (hSector_le_rowSpace :
+      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
+        compatibleHarmonicPairSectorOfIndex θ idx.1 ≤
+          compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
+    (hDirect :
+      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
+        compatibleHarmonicPairSectorOfIndex θ idx.1 ⊓
+            (⨆ idx' :
+              {idx' : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} //
+                idx' ≠ idx},
+              compatibleHarmonicPairSectorOfIndex θ idx'.1.1) =
+          ⊥) :
+    ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
+      compatibleHarmonicPairSectorOfIndex θ idx.1 ≤ D.coarseSector idx.1 := by
+  classical
+  exact
+    submodule_le_projectTarget_of_direct_decomposition
+      (rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
+      (V := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
+        compatibleHarmonicPairSectorOfIndex θ idx.1)
+      (W := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
+        D.coarseSector idx.1)
+      (project := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
+        D.coarseProject idx.1)
+      (by
+        intro f _hf
+        exact D.coarseProject_decomposes_on_labelSupport f)
+      (by
+        intro idx f
+        exact D.coarseProject_mem_coarseSector idx.1 f)
+      (by
+        intro idx
+        exact D.coarseSector_le_labelSector idx.1)
+      (by
+        intro idx
+        exact hSector_le_rowSpace idx)
+      hDirect
+
+theorem ProjectionResolutionCompatibleFineInvariantProjectionData.sector_zero_of_not_label_of_direct
+    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
+    {θ : SectorParams}
+    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
+    (hAbsentDirect :
+      ∀ idx : HarmonicPairSectorIndex P Q,
+        idx ∉ D.labelSupport →
+          compatibleHarmonicPairSectorOfIndex θ idx ⊓
+              (⨆ idx' :
+                {idx' : HarmonicPairSectorIndex P Q // idx' ∈ D.labelSupport},
+                compatibleHarmonicPairSectorOfIndex θ idx'.1) =
+            ⊥) :
+    ∀ idx : HarmonicPairSectorIndex P Q,
+      idx ∉ D.labelSupport →
+        ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
+          f ∈ compatibleHarmonicPairSectorOfIndex θ idx → f = 0 := by
+  classical
+  intro idx hnot f hf
+  have hDec := D.coarseProject_decomposes_on_labelSupport f
+  have hfSupport :
+      f ∈
+        ⨆ idx' : {idx' : HarmonicPairSectorIndex P Q // idx' ∈ D.labelSupport},
+          compatibleHarmonicPairSectorOfIndex θ idx'.1 := by
+    rw [← hDec]
+    apply Submodule.sum_mem
+    intro idx' _
+    exact
+      Submodule.mem_iSup_of_mem idx'
+        (D.coarseProject_mem_labelSector idx'.1 f)
+  have hfBot : f ∈ (⊥ : Submodule Rat
+      (CompatibleSignedAllocationState P Q θ → Rat)) := by
+    rw [← hAbsentDirect idx hnot]
+    exact ⟨hf, hfSupport⟩
+  simpa using hfBot
+
 def compatibleHarmonicPairSectorsPairwiseOrthogonal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) : Prop :=
@@ -1679,7 +1639,7 @@ theorem compatibleHarmonicPairSector_direct_of_pairwiseOrthogonal
 /-- Supremum-independence form of
 `compatibleHarmonicPairSector_direct_of_pairwiseOrthogonal`.  For any finite
 support of harmonic-pair labels, pairwise finite-inner-product orthogonality
-makes the supported sector family an internal direct-sum candidate. -/
+makes the supported sector family internally direct. -/
 theorem compatibleHarmonicPairSector_support_iSupIndep_of_pairwiseOrthogonal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -2096,28 +2056,6 @@ noncomputable def compatibleRowSpaceSupportSectorAmbientProjector
           (P := P) (Q := Q) θ support hInternal idx).comp
         (U.projectionOnto C hC))
 
-theorem compatibleRowSpaceSupportSectorAmbientProjector_apply
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (support : Finset (HarmonicPairSectorIndex P Q))
-    (hInternal :
-      DirectSum.IsInternal
-        (compatibleRowSpaceSupportSectorSubmodule
-          (P := P) (Q := Q) θ support))
-    (idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ support})
-    (f : CompatibleSignedAllocationState P Q θ → Rat) :
-    compatibleRowSpaceSupportSectorAmbientProjector
-        (P := P) (Q := Q) θ support hInternal idx f =
-      let U := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ
-      let C := Classical.choose (Submodule.exists_isCompl U)
-      let hC : IsCompl U C := Classical.choose_spec (Submodule.exists_isCompl U)
-      ((compatibleRowSpaceSupportSectorProjector
-          (P := P) (Q := Q) θ support hInternal idx
-          (U.projectionOnto C hC f) : U) :
-        CompatibleSignedAllocationState P Q θ → Rat) := by
-  rfl
-
 theorem compatibleRowSpaceSupportSectorAmbientProjector_mem
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     [DecidableEq (HarmonicPairSectorIndex P Q)]
@@ -2341,47 +2279,6 @@ noncomputable def compatibleRowSpaceSupportSectorInvariantResolution
     intro idx f hf
     exact hPreserve idx f hf
 
-noncomputable def compatibleRowSpaceSupportSectorProjectionResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (T :
-      (CompatibleSignedAllocationState P Q θ → Rat) →ₗ[Rat]
-        (CompatibleSignedAllocationState P Q θ → Rat))
-    (support : Finset (HarmonicPairSectorIndex P Q))
-    (hInternal :
-      DirectSum.IsInternal
-        (compatibleRowSpaceSupportSectorSubmodule
-          (P := P) (Q := Q) θ support))
-    (hSector_le_rowSpace :
-      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ support},
-        compatibleHarmonicPairSectorOfIndex
-            (P := P) (Q := Q) θ idx.1 ≤
-          compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-    (hPreserve :
-      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ support},
-        ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
-          f ∈ compatibleHarmonicPairSectorOfIndex
-              (P := P) (Q := Q) θ idx.1 →
-            T f ∈ compatibleHarmonicPairSectorOfIndex
-              (P := P) (Q := Q) θ idx.1) :
-    FineSectorRowSpaceProjectionResolution
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι := {idx : HarmonicPairSectorIndex P Q // idx ∈ support})
-      T
-      (compatibleRowSpaceSubmodule (P := P) (Q := Q) θ) :=
-  FineSectorRowSpaceInvariantProjectionResolution.toProjectionResolution
-    (Ω := CompatibleSignedAllocationState P Q θ)
-    (ι := {idx : HarmonicPairSectorIndex P Q // idx ∈ support})
-    (T := T)
-    (rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-    (compatibleRowSpaceSupportSectorInvariantResolution
-      (P := P) (Q := Q) θ T support hInternal
-      hSector_le_rowSpace hPreserve)
-
-/-- Pairwise orthogonality also gives the absent-sector directness used to show
-that a harmonic-pair sector whose label is not present in the chosen support is
-zero after the finite supported decomposition spans the row space. -/
 theorem compatibleHarmonicPairSector_absentDirect_of_pairwiseOrthogonal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -2462,118 +2359,6 @@ theorem compatibleHarmonicPairSector_absentDirect_of_activeBlockGenerator_orthog
             (hBlock idx idx'.1 hnot idx'.2 hne)
             f hf g hg)
 
-/-- Coarse projections preserve mean-zero because they are finite sums of fine
-projections that preserve mean-zero. -/
-theorem ProjectionResolutionCompatibleFineInvariantProjectionData.coarseProject_mean_zero
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
-    (idx : HarmonicPairSectorIndex P Q)
-    (f : CompatibleSignedAllocationState P Q θ → Rat)
-    (hf0 : finiteMeanZero f) :
-    finiteMeanZero (D.coarseProject idx f) := by
-  classical
-  letI : Fintype D.Index := D.index_fintype
-  rw [D.coarseProject_apply idx f]
-  change
-    (∑ a : D.Index, if D.label a = idx then D.project a f else 0) ∈
-      finiteMeanZeroSubmodule
-        (Ω := CompatibleSignedAllocationState P Q θ)
-  apply Submodule.sum_mem
-  intro a _
-  by_cases ha : D.label a = idx
-  · simp [ha]
-    exact D.project_mean_zero a f hf0
-  · rw [if_neg ha]
-    exact Submodule.zero_mem (finiteMeanZeroSubmodule
-      (Ω := CompatibleSignedAllocationState P Q θ))
-
-/-- Directness of the chosen harmonic-pair sectors implies the remaining
-coverage condition for the coarsening bridge: every chosen sector is contained in
-the sum of fine blocks carrying the same label. -/
-theorem ProjectionResolutionCompatibleFineInvariantProjectionData.sector_le_coarse_of_direct
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
-    (hSector_le_rowSpace :
-      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
-        compatibleHarmonicPairSectorOfIndex θ idx.1 ≤
-          compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-    (hDirect :
-      ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
-        compatibleHarmonicPairSectorOfIndex θ idx.1 ⊓
-            (⨆ idx' :
-              {idx' : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} //
-                idx' ≠ idx},
-              compatibleHarmonicPairSectorOfIndex θ idx'.1.1) =
-          ⊥) :
-    ∀ idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport},
-      compatibleHarmonicPairSectorOfIndex θ idx.1 ≤ D.coarseSector idx.1 := by
-  classical
-  exact
-    submodule_le_projectTarget_of_direct_decomposition
-      (rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-      (V := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
-        compatibleHarmonicPairSectorOfIndex θ idx.1)
-      (W := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
-        D.coarseSector idx.1)
-      (project := fun idx : {idx : HarmonicPairSectorIndex P Q // idx ∈ D.labelSupport} =>
-        D.coarseProject idx.1)
-      (by
-        intro f _hf
-        exact D.coarseProject_decomposes_on_labelSupport f)
-      (by
-        intro idx f
-        exact D.coarseProject_mem_coarseSector idx.1 f)
-      (by
-        intro idx
-        exact D.coarseSector_le_labelSector idx.1)
-      (by
-        intro idx
-        exact hSector_le_rowSpace idx)
-      hDirect
-
-/-- Directness also turns full-space decomposition by the chosen coarse labels
-into the absent-label zero condition required by the full projection-resolution core. -/
-theorem ProjectionResolutionCompatibleFineInvariantProjectionData.sector_zero_of_not_label_of_direct
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ)
-    (hAbsentDirect :
-      ∀ idx : HarmonicPairSectorIndex P Q,
-        idx ∉ D.labelSupport →
-          compatibleHarmonicPairSectorOfIndex θ idx ⊓
-              (⨆ idx' :
-                {idx' : HarmonicPairSectorIndex P Q // idx' ∈ D.labelSupport},
-                compatibleHarmonicPairSectorOfIndex θ idx'.1) =
-            ⊥) :
-    ∀ idx : HarmonicPairSectorIndex P Q,
-      idx ∉ D.labelSupport →
-        ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
-          f ∈ compatibleHarmonicPairSectorOfIndex θ idx → f = 0 := by
-  classical
-  intro idx hnot f hf
-  have hDec := D.coarseProject_decomposes_on_labelSupport f
-  have hfSupport :
-      f ∈
-        ⨆ idx' : {idx' : HarmonicPairSectorIndex P Q // idx' ∈ D.labelSupport},
-          compatibleHarmonicPairSectorOfIndex θ idx'.1 := by
-    rw [← hDec]
-    apply Submodule.sum_mem
-    intro idx' _
-    exact
-      Submodule.mem_iSup_of_mem idx'
-        (D.coarseProject_mem_labelSector idx'.1 f)
-  have hfBot : f ∈ (⊥ : Submodule Rat
-      (CompatibleSignedAllocationState P Q θ → Rat)) := by
-    rw [← hAbsentDirect idx hnot]
-    exact ⟨hf, hfSupport⟩
-  simpa using hfBot
-
-/-- Coarsening bridge for projection-resolution.  Equal fine labels are grouped by summing
-their projections.  Thus the remaining support facts are exactly the geometric
-ones: each chosen harmonic-pair sector lies in the coarse span of the fine
-blocks with that label, and sectors whose label never occurs are zero. -/
 noncomputable def
     ProjectionResolutionCompatibleFineInvariantProjectionData.toChosenSectorFullProjectionCoreByCoarsening
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]

@@ -158,124 +158,6 @@ theorem linearThreeRowParams_chosenSectorProjectionCore_project_commutes
           exact D.project_id_on_sector a (T (D.project a f))
             (hPreserve a (D.project a f) (D.project_mem a f))
 
-theorem linearThreeRowParams_chosenSectorFullProjectionCore_project_commutes
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : ProjectionResolutionCompatibleChosenSectorFullProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (a : D.Index)
-    (f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    D.project a
-        (compatibleSignedThreeProjectionAverageLinear
-          (linearThreeRowParams p q d next) f) =
-      compatibleSignedThreeProjectionAverageLinear
-        (linearThreeRowParams p q d next) (D.project a f) := by
-  simpa [ProjectionResolutionCompatibleChosenSectorFullProjectionCore.toCore] using
-    linearThreeRowParams_chosenSectorProjectionCore_project_commutes
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
-      (ProjectionResolutionCompatibleChosenSectorFullProjectionCore.toCore
-        (P := P) (Q := Q) D)
-      a f
-
-noncomputable def linearThreeRowParams_fineInvariantProjectionData_of_chosenSectorCore
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : ProjectionResolutionCompatibleChosenSectorProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (M : ProjectionResolutionCompatibleChosenSectorMeanZeroPrinciples
-      (P := P) (Q := Q) D) :
-    ProjectionResolutionCompatibleFineInvariantProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) where
-  Index := D.Index
-  index_fintype := D.index_fintype
-  label := D.label
-  fineSector := fun a =>
-    compatibleHarmonicPairSectorOfIndex
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) (D.label a)
-  project := D.project
-  decomposes := by
-    intro f
-    letI : Fintype D.Index := D.index_fintype
-    exact D.decomposes f
-  project_mem_fine := by
-    intro a f
-    exact D.project_mem a f
-  project_id_on_fine := by
-    intro a f hf
-    exact D.project_id_on_sector a f hf
-  project_zero_on_other := by
-    intro a b hab f hf
-    exact D.project_zero_on_other a b hab f hf
-  fineSector_le_label := by
-    intro a
-    exact le_rfl
-  project_mean_zero := by
-    intro a f hf0
-    rcases harmonicPairSectorIndex_scalar_or_nonScalar
-        (P := P) (Q := Q) (D.label a) with hScalar | hNonScalar
-    · exact M.scalar_project_mean_zero a hScalar f hf0
-    · exact
-        M.nonScalar_sector_mean_zero a hNonScalar
-          (D.project a f) (D.project_mem a f)
-  operator_preserves_fine := by
-    intro a f hf
-    exact
-      linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule_all
-        (P := P) (Q := Q) p q d next
-        (D.label a).2.2.1 (D.label a).2.2.2
-        hp hCardP hCardQ hnext f hf
-
-noncomputable def linearThreeRowParams_fineInvariantProjectionData_of_chosenSector
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : ProjectionResolutionCompatibleChosenSectorProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    ProjectionResolutionCompatibleFineInvariantProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) where
-  Index := D.Index
-  index_fintype := D.index_fintype
-  label := D.label
-  fineSector := fun a =>
-    compatibleHarmonicPairSectorOfIndex
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) (D.label a)
-  project := D.project
-  decomposes := by
-    intro f
-    letI : Fintype D.Index := D.index_fintype
-    exact D.decomposes f
-  project_mem_fine := by
-    intro a f
-    exact D.project_mem a f
-  project_id_on_fine := by
-    intro a f hf
-    exact D.project_id_on_sector a f hf
-  project_zero_on_other := by
-    intro a b hab f hf
-    exact D.project_zero_on_other a b hab f hf
-  fineSector_le_label := by
-    intro a
-    exact le_rfl
-  project_mean_zero := by
-    intro a f hf
-    exact D.project_mean_zero a f hf
-  operator_preserves_fine := by
-    intro a f hf
-    exact
-      linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule_all
-        (P := P) (Q := Q) p q d next
-        (D.label a).2.2.1 (D.label a).2.2.2
-        hp hCardP hCardQ hnext f hf
-
 noncomputable def linearThreeRowParams_projectionResolutionCompatibleRealProjectionData_of_projectionResolution
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1606,28 +1488,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_
       (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext D hConst)
     SC
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorRealRayleigh_chosenSectorFullProjectionCore_constantOrZero
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : ProjectionResolutionCompatibleChosenSectorFullProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (hConst : D.scalarConstantOrZero)
-    (SC : ScalarCountSectorRealRayleighData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_chosenSectorFullProjectionCore_constantOrZero
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext D hConst
-    (ScalarCountSectorRealRayleighData.toRealEigenData
-      (P := P) (Q := Q) SC)
-
 theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_chosenSectorFullProjectionCore_autoScalar
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1650,31 +1510,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_
       (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext D)
     SC
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorRealRayleigh_chosenSectorFullProjectionCore_autoScalar
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : ProjectionResolutionCompatibleChosenSectorFullProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRealRayleighData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_chosenSectorFullProjectionCore_autoScalar
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext D
-    (ScalarCountSectorRealRayleighData.toRealEigenData
-      (P := P) (Q := Q) SC)
-
-/-- Real eigenvalue reduction through the finite fine-block projection-resolution package.
-This avoids treating every harmonic vector as a mutually exclusive sector label:
-the finite blocks are the actual orthogonal summands, and each block carries a
-label identifying the harmonic-pair sector that contains it. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_realEigenvalueUpper_of_scalarCountSectorReal_fineProjectionResolutionReal
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1834,27 +1669,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenU
   norm_num at hBound ⊢
   exact hBound
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_fineProjectionResolutionReal
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleFineRealProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRealEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  compatibleSignedThreeProjectionAverageLinear_operatorGap_ge_one_third_of_canonicalRealEigenUpper
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_fineProjectionResolutionReal
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR SC)
-
 theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_fineProjectionResolution_data
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1884,27 +1698,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenU
       (P := P) (Q := Q) (linearThreeRowParams p q d next) PR)
     SC
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_fineProjectionResolution_data
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleFineProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRealEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  compatibleSignedThreeProjectionAverageLinear_operatorGap_ge_one_third_of_canonicalRealEigenUpper
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_fineProjectionResolution_data
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR SC)
-
 theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_projectionResolution_data
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -1933,27 +1726,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenU
     (linearThreeRowParams_projectionResolutionCompatibleRealProjectionData_of_projectionResolution
       (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR)
     SC
-
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_projectionResolution_data
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRealEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  compatibleSignedThreeProjectionAverageLinear_operatorGap_ge_one_third_of_canonicalRealEigenUpper
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_projectionResolution_data
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR SC)
 
 theorem linearThreeRowParams_compatibleHarmonicPairSectorEigenUpper_of_coefficientExtraction
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]

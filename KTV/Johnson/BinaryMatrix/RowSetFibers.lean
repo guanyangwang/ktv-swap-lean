@@ -127,28 +127,6 @@ theorem fixedMarginRowSetColumnsWithActiveCount_eq_of_outsideKey_eq
     rowSetColumnCount_eq_of_fixedMarginRowSetOutsideKey_eq
       (M := M) T h c]
 
-theorem fixedMarginRowSetSignedQColumns_eq_of_outsideKey_eq
-    {M : FixedMarginModel Row Col}
-    (T : Finset Row) {X Y : FixedMarginState M}
-    (h :
-      fixedMarginRowSetOutsideKey (M := M) T Y =
-        fixedMarginRowSetOutsideKey (M := M) T X) :
-    fixedMarginRowSetSignedQColumns Y.1 T =
-      fixedMarginRowSetSignedQColumns X.1 T :=
-  fixedMarginRowSetColumnsWithActiveCount_eq_of_outsideKey_eq
-    (M := M) T h 1
-
-theorem fixedMarginRowSetSignedPColumns_eq_of_outsideKey_eq
-    {M : FixedMarginModel Row Col}
-    (T : Finset Row) {X Y : FixedMarginState M}
-    (h :
-      fixedMarginRowSetOutsideKey (M := M) T Y =
-        fixedMarginRowSetOutsideKey (M := M) T X) :
-    fixedMarginRowSetSignedPColumns Y.1 T =
-      fixedMarginRowSetSignedPColumns X.1 T :=
-  fixedMarginRowSetColumnsWithActiveCount_eq_of_outsideKey_eq
-    (M := M) T h 2
-
 theorem fixedMarginRowSetForcedZeroColumns_eq_of_outsideKey_eq
     {M : FixedMarginModel Row Col}
     (T : Finset Row) {X Y : FixedMarginState M}
@@ -190,20 +168,6 @@ abbrev FixedMarginRowSetAllPlusPType
     (M : FixedMarginModel Row Col) (T : Finset Row)
     (X : FixedMarginState M) :=
   {c : Col // c ∈ fixedMarginRowSetDynamicColumns X.1 T}
-
-theorem fixedMarginRowSetSignedPType_card
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (X : FixedMarginState M) :
-    Fintype.card (FixedMarginRowSetSignedPType M T X) =
-      (fixedMarginRowSetSignedPColumns X.1 T).card := by
-  simp [FixedMarginRowSetSignedPType]
-
-theorem fixedMarginRowSetSignedQType_card
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (X : FixedMarginState M) :
-    Fintype.card (FixedMarginRowSetSignedQType M T X) =
-      (fixedMarginRowSetSignedQColumns X.1 T).card := by
-  simp [FixedMarginRowSetSignedQType]
 
 theorem fixedMarginRowSetAllPlusPType_card
     (M : FixedMarginModel Row Col) (T : Finset Row)
@@ -370,24 +334,6 @@ theorem fixedMarginRowSetAllPlusBit_false_sum_base_eq_one
       (fun i : Fin 3 => fixedMarginRowSetAllPlusBit M T X X O i c)
       hTrue
 
-theorem fixedMarginRowSetAllPlusBit_false_sum_eq_one_of_outsideKey_eq
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base Y : FixedMarginState M) (O : FinsetOrder3 T)
-    (hY :
-      fixedMarginRowSetOutsideKey (M := M) T Y =
-        fixedMarginRowSetOutsideKey (M := M) T base)
-    (c : FixedMarginRowSetAllPlusPType M T base) :
-    (∑ i : Fin 3,
-        if fixedMarginRowSetAllPlusBit M T base Y O i c = false then 1 else 0) = 1 := by
-  classical
-  have hTrue :=
-    fixedMarginRowSetAllPlusBit_true_sum_eq_two_of_outsideKey_eq
-      (M := M) T base Y O hY c
-  exact
-    fin3_bool_false_sum_eq_one_of_true_sum_eq_two
-      (fun i : Fin 3 => fixedMarginRowSetAllPlusBit M T base Y O i c)
-      hTrue
-
 theorem fin3Total_fixedMarginRowSetAllPlusD_eq_card
     (M : FixedMarginModel Row Col) (T : Finset Row)
     (X : FixedMarginState M) (O : FinsetOrder3 T) :
@@ -437,14 +383,6 @@ theorem fin3Total_fixedMarginRowSetAllPlusD_eq_card
           simp [fixedMarginRowSetAllPlusPCard,
             fixedMarginRowSetAllPlusPType_card M T X]
 
-theorem fixedMarginRowSetAllPlus_hp
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (X : FixedMarginState M) (O : FinsetOrder3 T) :
-    fixedMarginRowSetAllPlusPCard M T X =
-      0 + fin3Total (fixedMarginRowSetAllPlusD M T X O) := by
-  rw [Nat.zero_add]
-  exact (fin3Total_fixedMarginRowSetAllPlusD_eq_card M T X O).symm
-
 noncomputable def fixedMarginRowSetAllPlusToSignedMatrix
     (M : FixedMarginModel Row Col) (T : Finset Row)
     (base Y : FixedMarginState M) (O : FinsetOrder3 T) :
@@ -478,25 +416,6 @@ noncomputable def fixedMarginRowSetAllPlusOfSignedMatrix
         false
     else
       base.1 r c
-
-theorem fixedMarginRowSetAllPlusToSignedMatrix_apply_inl
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base Y : FixedMarginState M) (O : FinsetOrder3 T)
-    (i : Fin 3) (c : FixedMarginRowSetAllPlusPType M T base) :
-    fixedMarginRowSetAllPlusToSignedMatrix M T base Y O i (Sum.inl c) =
-      fixedMarginRowSetAllPlusBit M T base Y O i c := by
-  rfl
-
-theorem fixedMarginRowSetAllPlusOfSignedMatrix_apply_of_not_mem
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base : FixedMarginState M) (O : FinsetOrder3 T)
-    (Y : BinaryMatrix (Fin 3)
-      (FixedMarginRowSetAllPlusPType M T base ⊕ PEmpty))
-    {r : Row} (hr : r ∉ T) (c : Col) :
-    fixedMarginRowSetAllPlusOfSignedMatrix M T base O Y r c =
-      base.1 r c := by
-  classical
-  simp [fixedMarginRowSetAllPlusOfSignedMatrix, hr]
 
 theorem fixedMarginRowSetSignedD_hp_of_dynamicRowTarget_sum
     (M : FixedMarginModel Row Col) (T : Finset Row)
@@ -537,27 +456,6 @@ noncomputable def fixedMarginRowSetMixedOffset
   fun i =>
     (fixedMarginRowSetSignedPCard M T X : Int) -
       (fixedMarginRowSetDynamicRowTarget M T X O i : Int)
-
-theorem fixedMarginRowSetMixedOffset_nonneg_iff
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (X : FixedMarginState M) (O : FinsetOrder3 T) (i : Fin 3) :
-    0 ≤ fixedMarginRowSetMixedOffset M T X O i ↔
-      fixedMarginRowSetDynamicRowTarget M T X O i ≤
-        fixedMarginRowSetSignedPCard M T X := by
-  simp [fixedMarginRowSetMixedOffset]
-
-theorem fixedMarginRowSetSignedD_cast_eq_mixedOffset_of_le
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (X : FixedMarginState M) (O : FinsetOrder3 T)
-    (hLe :
-      ∀ i : Fin 3,
-        fixedMarginRowSetDynamicRowTarget M T X O i ≤
-          fixedMarginRowSetSignedPCard M T X)
-    (i : Fin 3) :
-    (fixedMarginRowSetSignedD M T X O i : Int) =
-      fixedMarginRowSetMixedOffset M T X O i := by
-  simp [fixedMarginRowSetSignedD, fixedMarginRowSetMixedOffset,
-    Nat.cast_sub (hLe i)]
 
 theorem fixedMarginRowSetMixedOffset_sum_of_dynamicRowTarget_sum
     (M : FixedMarginModel Row Col) (T : Finset Row)

@@ -54,17 +54,6 @@ noncomputable def ActiveSliceJohnsonInteriorGapData.toGapData
         (activeSliceOrderedDistinctSwapOperator (E := E) A k)
         ((1 : Rat) / (colCount.choose 2 : Rat))
 
-/-- The card-normalized active-slice Johnson input, using the actual ambient
-column count. -/
-structure ActiveSliceJohnsonCardGapData
-    (E : Type*) [Fintype E] [DecidableEq E] where
-  active_slice_gap :
-    ∀ A : Finset E, ∀ k : Nat,
-      OperatorSpectralGapAtLeast
-        (Ω := Slice {x : E // x ∈ A} k)
-        (activeSliceOrderedDistinctSwapOperator A k)
-        ((1 : Rat) / ((Fintype.card E).choose 2 : Rat))
-
 /-- Card-normalized active-slice Johnson input restricted to the genuine
 interior case. -/
 structure ActiveSliceJohnsonCardInteriorGapData
@@ -85,20 +74,6 @@ noncomputable def ActiveSliceJohnsonCardInteriorGapData.toInteriorData
   col_pair_pos := choose_two_pos_of_nonempty_orderedDistinctPair E
   interior_active_slice_gap := J.interior_active_slice_gap
 
-noncomputable def ActiveSliceJohnsonCardInteriorGapData.toCardGapData
-    (E : Type*) [Fintype E] [DecidableEq E]
-    [Nonempty (OrderedDistinctPair E)]
-    (J : ActiveSliceJohnsonCardInteriorGapData E) :
-    ActiveSliceJohnsonCardGapData E where
-  active_slice_gap :=
-    (ActiveSliceJohnsonInteriorGapData.toGapData E (Fintype.card E)
-      (ActiveSliceJohnsonCardInteriorGapData.toInteriorData E J)).active_slice_gap
-
-/-- Interior active-slice Johnson input in the standard active-walk form.  This
-is sharper than directly assuming the lazy ordered-distinct active-slice gap:
-one supplies the genuinely moving Johnson operator, its standard gap
-`|A|/(k(|A|-k))`, and the exact Dirichlet scaling from the ambient
-ordered-distinct proposal. -/
 structure ActiveSliceJohnsonInteriorWalkData
     (E : Type*) [Fintype E] [DecidableEq E] (colCount : Nat) where
   col_pair_pos : 0 < (colCount.choose 2 : Rat)
@@ -206,14 +181,6 @@ noncomputable def ActiveSliceJohnsonInteriorMixtureData.toWalkData
         (M.lazy_mixture A k hk0 hkA) f
   active_gap := M.active_gap
 
-noncomputable def ActiveSliceJohnsonInteriorMixtureData.toInteriorGapData
-    (E : Type*) [Fintype E] [DecidableEq E] (colCount : Nat)
-    (M : ActiveSliceJohnsonInteriorMixtureData E colCount) :
-    ActiveSliceJohnsonInteriorGapData E colCount :=
-  ActiveSliceJohnsonInteriorWalkData.toInteriorGapData E colCount
-    (ActiveSliceJohnsonInteriorMixtureData.toWalkData E colCount M)
-
-/-- Card-normalized version of the interior active-walk Johnson input. -/
 structure ActiveSliceJohnsonCardInteriorWalkData
     (E : Type*) [Fintype E] [DecidableEq E] where
   active_operator :
@@ -379,48 +346,6 @@ structure SliceJohnsonMovingGapData where
           (sliceCrossingOrderedDistinctSwapOperator (E := F) k)
           ((Fintype.card F : Rat) /
             ((k : Rat) * ((Fintype.card F : Rat) - (k : Rat))))
-
-theorem downUpMoving_lift_eq_johnsonMovingHarmonicEigenvalue_mul_lift
-    {ell k : Nat} (hk0 : 0 < k) (hkE : k < Fintype.card E)
-    (hEllK : ell ≤ k) (hEllComp : ell ≤ Fintype.card E - k)
-    {h : Slice E ell → Rat} (hh : LowerShadowZero (E := E) ell h)
-    (A : Finset E) (hAcard : A.card = k) :
-    (((∑ B ∈ A.powersetCard (k - 1),
-          ∑ C ∈ Bᶜ.powersetCard 1, lift ell h (B ∪ C)) -
-        (k : Rat) * lift ell h A) /
-        ((k : Rat) * ((Fintype.card E : Rat) - (k : Rat)))) =
-      johnsonMovingHarmonicEigenvalue (Fintype.card E) k ell *
-        lift ell h A := by
-  have hDownUp :=
-    sum_lift_over_downUp_eq_scalar_mul_lift (E := E)
-      (ell := ell) (k := k) hk0 hEllK hEllComp
-      (h := h) hh A hAcard
-  rw [hDownUp]
-  unfold johnsonMovingHarmonicEigenvalue
-  have hkRatPos : 0 < (k : Rat) := by exact_mod_cast hk0
-  have hkERat : (k : Rat) < (Fintype.card E : Rat) := by exact_mod_cast hkE
-  have hDenNe :
-      (k : Rat) * ((Fintype.card E : Rat) - (k : Rat)) ≠ 0 := by
-    exact mul_ne_zero (ne_of_gt hkRatPos)
-      (ne_of_gt (sub_pos.mpr hkERat))
-  have hSubNe : (Fintype.card E : Rat) - (k : Rat) ≠ 0 :=
-    ne_of_gt (sub_pos.mpr hkERat)
-  have hSubNe' : -(k : Rat) + (Fintype.card E : Rat) ≠ 0 := by
-    linarith
-  have hCastK :
-      ((k - ell : Nat) : Rat) = (k : Rat) - (ell : Rat) := by
-    exact Nat.cast_sub hEllK
-  have hCastN :
-      ((Fintype.card E - k + 1 - ell : Nat) : Rat) =
-        (Fintype.card E : Rat) - (k : Rat) + 1 - (ell : Rat) := by
-    have hEllLe : ell ≤ Fintype.card E - k + 1 := by omega
-    rw [Nat.cast_sub hEllLe]
-    rw [Nat.cast_add]
-    rw [Nat.cast_sub (le_of_lt hkE)]
-    ring
-  rw [hCastK, hCastN]
-  field_simp [hDenNe, hSubNe, hSubNe']
-  ring
 
 theorem johnsonMovingHarmonicEigenvalue_le_degreeOneBound
     {n k r : Nat} (hk0 : 0 < k) (hkn : k < n)
@@ -687,12 +612,6 @@ noncomputable def SliceJohnsonMovingRayleighData.toGapData
         (by ring)
         (G.moving_rayleigh F k hk0 hkF)
 
-noncomputable def SliceJohnsonMovingHarmonicSpectralData.toGapData
-    (G : SliceJohnsonMovingHarmonicSpectralData.{uSlice}) :
-    SliceJohnsonMovingGapData.{uSlice} :=
-  SliceJohnsonMovingRayleighData.toGapData
-    (SliceJohnsonMovingHarmonicSpectralData.toRayleighData G)
-
 noncomputable def SliceJohnsonMovingLiftedHarmonicSpectralData.toRayleighData
     (G : SliceJohnsonMovingLiftedHarmonicSpectralData.{uSlice}) :
     SliceJohnsonMovingRayleighData.{uSlice} :=
@@ -882,12 +801,6 @@ structure SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData where
           ell.1 ≤ Fintype.card F - k
 
 set_option linter.unusedVariables false in
-/-- Finrank form of the degree-block Johnson lifted-harmonic decomposition.
-This is the same basis-level package as
-`SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData`, except that the global
-coverage field is generated internally from the proved cross-degree
-orthogonality and the finite-dimensional dimension identity for lifted Johnson
-degree blocks. -/
 structure SliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData where
   BlockIndex : ∀ (F : Type uSlice) (k : Nat), Fin (k + 1) → Type*
   blockIndex_fintype :
@@ -1357,31 +1270,6 @@ noncomputable def canonicalSliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasis
       (canonicalLiftedHarmonicBlockBasisVec_mem F k ell.1 i)
       (canonicalLiftedHarmonicBlockBasisVec_ne_zero F k ell.1 i)
 
-/-- Canonical degree-block basis form of the full Johnson lifted-harmonic
-decomposition. -/
-noncomputable def canonicalSliceJohnsonFullLiftedHarmonicDegreeBlockBasisData :
-    SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.{uSlice} :=
-  SliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData.toDegreeBlockBasisData
-    canonicalSliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData
-
-/-- Canonical orthogonal-basis form of the full Johnson lifted-harmonic
-decomposition. -/
-noncomputable def canonicalSliceJohnsonFullLiftedHarmonicOrthogonalBasisData :
-    SliceJohnsonFullLiftedHarmonicOrthogonalBasisData.{uSlice} :=
-  SliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData.toBasisData
-    canonicalSliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData
-
-/-- Canonical full Johnson lifted-harmonic orthogonal decomposition used by
-the Section 5.3/5.4 harmonic-sector spectral bridge. -/
-noncomputable def canonicalSliceJohnsonFullLiftedHarmonicOrthogonalData :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice} :=
-  SliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData.toFullData
-    canonicalSliceJohnsonFullLiftedHarmonicDegreeBlockFinrankBasisData
-
-/-- Canonical coherent finite-dimensional degree-block form of the full
-Johnson lifted-harmonic decomposition.  The labels are degree-local harmonic
-basis labels, independent of the target slice level `k`; support restriction is
-handled by the coherent degree-block interface. -/
 noncomputable def
     canonicalSliceJohnsonFullLiftedHarmonicCoherentDegreeBlockFinrankBasisData :
     SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockFinrankBasisData.{uSlice} where
@@ -1538,98 +1426,11 @@ def SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDegree
   | none => 0
   | some a => G.degree F k a
 
-/-- Local interior form of the full Johnson `L^2` decomposition obtained from
-the mean-zero projection-resolution package by adjoining the constant direction.  This is
-the mathematically relevant full-space bridge; the global
-`SliceJohnsonFullLiftedHarmonicOrthogonalData` structure additionally needs a
-single type-family for all, including boundary, slices. -/
-noncomputable def SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDecomposition
-    (G : SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice})
-    (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
-    (hk0 : 0 < k) (hkF : k < Fintype.card F) :
-    letI : Fintype (G.Index F k) := G.index_fintype F k
-    OrthogonalDecomposition (Ω := Slice F k) (Option (G.Index F k)) := by
-  classical
-  letI : Fintype (G.Index F k) := G.index_fintype F k
-  letI : Nonempty (Slice F k) :=
-    nonempty_slice_of_le_card (E := F) (k := k) (Nat.le_of_lt hkF)
-  exact
-    MeanZeroOrthogonalDecomposition.toFullWithConstant
-      (Ω := Slice F k) (G.decomposition F k hk0 hkF)
-
-theorem SliceJohnsonLiftedHarmonicOrthogonalData.interiorFull_vec_mem_lifted
-    (G : SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice})
-    (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
-    (hk0 : 0 < k) (hkF : k < Fintype.card F)
-    (a : Option (G.Index F k)) :
-    letI : Fintype (G.Index F k) := G.index_fintype F k
-    (G.interiorFullDecomposition F k hk0 hkF).vec a ∈
-      liftedHarmonicSubmodule F (G.interiorFullDegree F k a) k := by
-  classical
-  letI : Fintype (G.Index F k) := G.index_fintype F k
-  cases a with
-  | none =>
-      change
-        (fun _ : Slice F k => (1 : Rat)) ∈
-          liftedHarmonicSubmodule F 0 k
-      exact
-        constant_mem_liftedHarmonicSubmodule_zero
-          (E := F) (a := k) (g := fun _ : Slice F k => (1 : Rat))
-          (by intro A B; rfl)
-  | some a =>
-      change
-        (G.decomposition F k hk0 hkF).vec a ∈
-          liftedHarmonicSubmodule F (G.degree F k a) k
-      exact G.vec_mem_lifted F k hk0 hkF a
-
-theorem SliceJohnsonLiftedHarmonicOrthogonalData.interiorFull_degree_le_level
-    (G : SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice})
-    (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
-    (hk0 : 0 < k) (hkF : k < Fintype.card F)
-    (a : Option (G.Index F k)) :
-    G.interiorFullDegree F k a ≤ k := by
-  cases a with
-  | none =>
-      simp [SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDegree]
-  | some a =>
-      simpa [SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDegree]
-        using G.degree_le_level F k hk0 hkF a
-
-theorem SliceJohnsonLiftedHarmonicOrthogonalData.interiorFull_degree_le_complement
-    (G : SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice})
-    (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
-    (hk0 : 0 < k) (hkF : k < Fintype.card F)
-    (a : Option (G.Index F k)) :
-    G.interiorFullDegree F k a ≤ Fintype.card F - k := by
-  cases a with
-  | none =>
-      simp [SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDegree]
-  | some a =>
-      simpa [SliceJohnsonLiftedHarmonicOrthogonalData.interiorFullDegree]
-        using G.degree_le_complement F k hk0 hkF a
-
-/-- Boundary full-space decomposition for a non-interior slice.  Such a slice is
-subsingleton, so the coordinate-vector decomposition is already a degree-zero
-lifted harmonic decomposition. -/
 noncomputable def sliceBoundaryFullDecomposition
     (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
     (_hnot : ¬ (0 < k ∧ k < Fintype.card F)) :
     OrthogonalDecomposition (Ω := Slice F k) (Slice F k) :=
   OrthogonalDecomposition.piSingle (Ω := Slice F k)
-
-theorem sliceBoundaryFullDecomposition_vec_mem_lifted
-    (F : Type uSlice) [Fintype F] [DecidableEq F] (k : Nat)
-    (hnot : ¬ (0 < k ∧ k < Fintype.card F))
-    (A : Slice F k) :
-    (sliceBoundaryFullDecomposition F k hnot).vec A ∈
-      liftedHarmonicSubmodule F 0 k := by
-  classical
-  letI : Subsingleton (Slice F k) :=
-    subsingleton_slice_of_not_interior (E := F) k hnot
-  change piSingleRat (Ω := Slice F k) A ∈ liftedHarmonicSubmodule F 0 k
-  exact
-    piSingle_mem_liftedHarmonicSubmodule_zero_of_subsingleton
-      (E := F) (a := k) A
 
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.toMeanZeroData
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice}) :
@@ -1721,12 +1522,6 @@ noncomputable def SliceJohnsonLiftedHarmonicOrthogonalData.toMovingLiftedHarmoni
   degree_le_level := G.degree_le_level
   degree_le_complement := G.degree_le_complement
 
-noncomputable def SliceJohnsonLiftedHarmonicOrthogonalData.toGapData
-    (G : SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice}) :
-    SliceJohnsonMovingGapData.{uSlice} :=
-  SliceJohnsonMovingLiftedHarmonicSpectralData.toGapData
-    (SliceJohnsonLiftedHarmonicOrthogonalData.toMovingLiftedHarmonicSpectralData G)
-
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.toMovingLiftedHarmonicSpectralData
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice}) :
     SliceJohnsonMovingLiftedHarmonicSpectralData.{uSlice} :=
@@ -1739,23 +1534,11 @@ noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.toGapData
   SliceJohnsonMovingLiftedHarmonicSpectralData.toGapData
     (SliceJohnsonFullLiftedHarmonicOrthogonalData.toMovingLiftedHarmonicSpectralData G)
 
-noncomputable def SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toMeanZeroData
-    (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice}) :
-    SliceJohnsonLiftedHarmonicOrthogonalData.{uSlice} :=
-  SliceJohnsonFullLiftedHarmonicOrthogonalData.toMeanZeroData
-    (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-
 noncomputable def
     SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toMovingLiftedHarmonicSpectralData
     (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice}) :
     SliceJohnsonMovingLiftedHarmonicSpectralData.{uSlice} :=
   SliceJohnsonFullLiftedHarmonicOrthogonalData.toMovingLiftedHarmonicSpectralData
-    (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-
-noncomputable def SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toGapData
-    (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice}) :
-    SliceJohnsonMovingGapData.{uSlice} :=
-  SliceJohnsonFullLiftedHarmonicOrthogonalData.toGapData
     (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
 
 end SignedAllocationState

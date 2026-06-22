@@ -25,18 +25,6 @@ noncomputable def mixedBaseCompletionWeight
     (mixedRowNegOffset δ (otherRemainingRow i (next i)))
     r
 
-theorem mixedBaseCompletionWeight_nonneg
-    (q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
-    (i : Fin 3) (b r : Nat) :
-    0 ≤ mixedBaseCompletionWeight q δ next i b r := by
-  unfold mixedBaseCompletionWeight
-  exact twoSidedShiftedHypergeomSupportedWeight_nonneg
-    (mixedBaseTotal q δ - b)
-    (mixedRowPosOffset δ (next i))
-    (mixedRowPosOffset δ (otherRemainingRow i (next i)))
-    (mixedRowNegOffset δ (next i))
-    (mixedRowNegOffset δ (otherRemainingRow i (next i))) r
-
 theorem mixedBaseCompletionWeight_sum_eq_one
     (q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
     (i : Fin 3) {b : Nat} (_hb : b ≤ mixedBaseTotal q δ) :
@@ -1449,29 +1437,6 @@ theorem mixedCompletionWeight_eq_twoSidedShiftedHypergeom_of_normalizer
   rw [mixedRowBaseCount_base_add_negOffset
     (δ := δ) (i := next i) (b := mixedRowBaseCount δ (next i) t)]
   rw [Nat.cast_mul]
-
-theorem mixedCompletionWeight_eq_twoSidedShiftedHypergeom
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {i : Fin 3} (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hnext : next i ∈ remainingRows i)
-    (x : MixedFeasibleCountState p q δ)
-    {t : Nat}
-    (ht : t ∈ mixedCompletionSupport p q δ next i (countCoord i x.1)) :
-    mixedCompletionWeight p q δ next i (countCoord i x.1) t =
-      twoSidedShiftedHypergeomCompletionWeight
-        (mixedBaseTotal q δ -
-          mixedRowBaseCount δ i (countCoord i x.1))
-        (mixedRowPosOffset δ (next i))
-        (mixedRowPosOffset δ (otherRemainingRow i (next i)))
-        (mixedRowNegOffset δ (next i))
-        (mixedRowNegOffset δ (otherRemainingRow i (next i)))
-        (mixedRowBaseCount δ (next i) t) :=
-  mixedCompletionWeight_eq_twoSidedShiftedHypergeom_of_normalizer
-    (p := p) (q := q) (δ := δ) (next := next) (i := i)
-    hp hnext x ht
-    (mixedCompletionNormalizer_eq_twoSidedShiftedHypergeomNormalizer
-      (p := p) (q := q) (δ := δ) (next := next) (i := i)
-      hp hnext x)
 
 end SignedAllocationState
 end KTV.Johnson

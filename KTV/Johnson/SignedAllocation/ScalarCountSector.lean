@@ -1122,20 +1122,6 @@ theorem linearCountKeyFiberChoices_card_eq_fiber
       linearCountKeyChoiceState_fiberStateChoice
         (P := P) (Q := Q) p q d next x hp hCardP hCardQ ⟨y, hy⟩
 
-theorem compatibleCountDependent_simplex
-    [Fintype P] [Fintype Q]
-    (θ : SectorParams) {q : Nat} (hCardQ : Fintype.card Q = q)
-    {f : CompatibleSignedAllocationState P Q θ → Rat}
-    (hf : compatibleCountDependent (P := P) (Q := Q) θ f) :
-    compatibleCountSimplexDependent (P := P) (Q := Q) θ q hCardQ f := by
-  rcases hf with ⟨G, hG⟩
-  refine ⟨fun z => G (fun i => countCoord i z), ?_⟩
-  intro x
-  rw [hG x]
-  apply congrArg G
-  funext i
-  simp [signedCountVector]
-
 theorem compatibleRealCountDependent_simplex
     [Fintype P] [Fintype Q]
     (θ : SectorParams) {q : Nat} (hCardQ : Fintype.card Q = q)
@@ -1181,22 +1167,6 @@ theorem compatibleHarmonicPairRealSectorOfIndex_ratFunctionToReal
     (ratLinearMapRealExtension_cast
       (compatibleActiveSectorCombinationLinear θ idx.2.2.1 idx.2.2.2)
       coeff).symm
-
-theorem compatibleBlockGenerator_zero_zero_countDependent
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) (h : Harmonic P 0) (g : Harmonic Q 0)
-    (i : Fin 3) (s : Nat) :
-    compatibleCountDependent (P := P) (Q := Q) θ
-      (compatibleBlockGenerator θ h g i s) := by
-  refine
-    ⟨fun v =>
-      if v i = s then
-        h.lift (∅ : Finset P) * g.lift (∅ : Finset Q)
-      else 0, ?_⟩
-  intro x
-  simp [compatibleBlockGenerator,
-    blockGenerator_zero_zero_eq_rowBCount_indicator,
-    signedCountVector]
 
 theorem compatibleActiveSectorCombinationLinear_piSingle_zero_zero_apply
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1273,26 +1243,6 @@ theorem compatibleActiveSectorCombinationLinear_zero_zero_countDependent
         intro row _
         rw [compatibleActiveSectorCombinationLinear_piSingle_zero_zero_apply
           (P := P) (Q := Q) θ h g row x]
-
-theorem compatibleHarmonicPairSectorOfIndex_scalar_countDependent
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) (idx : HarmonicPairSectorIndex P Q)
-    (hidx : harmonicPairSectorIndexScalar idx)
-    {f : CompatibleSignedAllocationState P Q θ → Rat}
-    (hf : f ∈ compatibleHarmonicPairSectorOfIndex θ idx) :
-    compatibleCountDependent (P := P) (Q := Q) θ f := by
-  rcases idx with ⟨ell, m, h, g⟩
-  rcases hidx with ⟨hell, hm⟩
-  have hell' : ell = 0 := by simpa using hell
-  have hm' : m = 0 := by simpa using hm
-  subst ell
-  subst m
-  rcases compatibleHarmonicPairSectorOfIndex_mem_active
-      (P := P) (Q := Q) θ ⟨0, 0, h, g⟩ hf with
-    ⟨coeff, hcoeff⟩
-  rw [hcoeff]
-  exact compatibleActiveSectorCombinationLinear_zero_zero_countDependent
-    (P := P) (Q := Q) θ h g coeff
 
 theorem compatibleActiveSectorCombinationLinear_zero_zero_real_countDependent
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1696,18 +1646,6 @@ def compatibleOrthogonalToRowSpaces
       (Ω := CompatibleSignedAllocationState P Q θ)
       (compatibleRowRangeSubmodule (P := P) (Q := Q) θ i) f
 
-theorem compatibleSignedThreeProjectionAverageLinear_eq_zero_of_orthogonalToRowSpaces
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams)
-    {f : CompatibleSignedAllocationState P Q θ → Rat}
-    (hOrth : compatibleOrthogonalToRowSpaces (P := P) (Q := Q) θ f) :
-    compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ f = 0 := by
-  exact
-    threeProjectionAverageLinear_eq_zero_of_orthogonalToRows
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (key := fun i => compatibleRowSigmaKey (P := P) (Q := Q) θ i)
-      hOrth
-
 theorem compatibleSignedThreeProjectionAverageLinear_selfAdjoint
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams)
@@ -1865,17 +1803,6 @@ structure ProjectionResolutionConstantSectorProjectionData
         ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
           finiteMeanZero f → decomposition.project idx f = 0
 
-noncomputable def ProjectionResolutionConstantSectorProjectionData.toCompatibleProjectionData
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (PR : ProjectionResolutionConstantSectorProjectionData (P := P) (Q := Q) θ) :
-    ProjectionResolutionCompatibleProjectionData (P := P) (Q := Q) θ where
-  decomposition := PR.decomposition
-  project_mean_zero := PR.project_mean_zero
-
-/-- Real version of the Section 5.2 scalar/count-sector input.  This is the
-interface needed by the canonical real spectral route, where eigenvectors may
-have irrational coordinates. -/
 structure ScalarCountSectorRealEigenData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) where
@@ -2012,17 +1939,6 @@ theorem linearCountBesselWeightedInnerReal_self_pos_of_ne_zero
       ((linearCountBesselWeightedInnerReal_self_eq_zero_iff d F).mp hZero)
   exact lt_of_le_of_ne hNonneg (Ne.symm hNe)
 
-theorem linearCountBesselWeightedInnerReal_self_pos_iff
-    {q : Nat} (d : Fin 3 → Nat) (F : CountSimplex3 q → ℝ) :
-    0 < linearCountBesselWeightedInnerReal d F F ↔ F ≠ 0 := by
-  constructor
-  · intro hpos hF
-    have hZero :
-        linearCountBesselWeightedInnerReal d F F = 0 :=
-      (linearCountBesselWeightedInnerReal_self_eq_zero_iff d F).mpr hF
-    linarith
-  · exact linearCountBesselWeightedInnerReal_self_pos_of_ne_zero d
-
 theorem linearCountBesselWeightedInnerReal_comm
     {q : Nat} (d : Fin 3 → Nat)
     (F G : CountSimplex3 q → ℝ) :
@@ -2060,17 +1976,6 @@ theorem linearCountBesselWeightedInnerReal_add_left
         linearCountBesselWeightReal d x * G x * H x) := by
         rw [Finset.sum_add_distrib]
 
-theorem linearCountBesselWeightedInnerReal_add_right
-    {q : Nat} (d : Fin 3 → Nat)
-    (F G H : CountSimplex3 q → ℝ) :
-    linearCountBesselWeightedInnerReal d F (G + H) =
-      linearCountBesselWeightedInnerReal d F G +
-        linearCountBesselWeightedInnerReal d F H := by
-  rw [linearCountBesselWeightedInnerReal_comm d F (G + H),
-    linearCountBesselWeightedInnerReal_add_left,
-    linearCountBesselWeightedInnerReal_comm d G F,
-    linearCountBesselWeightedInnerReal_comm d H F]
-
 theorem linearCountBesselWeightedInnerReal_smul_left
     {q : Nat} (d : Fin 3 → Nat)
     (c : ℝ) (F G : CountSimplex3 q → ℝ) :
@@ -2092,15 +1997,6 @@ theorem linearCountBesselWeightedInnerReal_smul_left
       c * ∑ x : CountSimplex3 q,
         linearCountBesselWeightReal d x * F x * G x := by
         rw [Finset.mul_sum]
-
-theorem linearCountBesselWeightedInnerReal_smul_right
-    {q : Nat} (d : Fin 3 → Nat)
-    (c : ℝ) (F G : CountSimplex3 q → ℝ) :
-    linearCountBesselWeightedInnerReal d F (c • G) =
-      c * linearCountBesselWeightedInnerReal d F G := by
-  rw [linearCountBesselWeightedInnerReal_comm d F (c • G),
-    linearCountBesselWeightedInnerReal_smul_left,
-    linearCountBesselWeightedInnerReal_comm d G F]
 
 noncomputable def linearCountBesselWeightedToEuclideanLinear
     {q : Nat} (d : Fin 3 → Nat) :
@@ -3027,35 +2923,6 @@ noncomputable def ScalarCountSectorLinearCountBesselRealRayleighData.of_adjacent
       (p := p) (q := q) (d := d) (next := next) (hnext := hnext)
       hp hWeight)
 
-noncomputable def ScalarCountSectorLinearCountBesselRealRayleighData.of_conjugateRayleighUpper
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hRay :
-      ∀ U : EuclideanSpace ℝ (CountSimplex3 q),
-        linearCountBesselWeightedEuclideanMeanZero d U →
-          finiteInnerEuclidean U
-              (linearCountBesselEuclideanConjugateOperator p q d next hnext U) ≤
-            ((2 : ℝ) / 3) * finiteInnerEuclidean U U) :
-    ScalarCountSectorLinearCountBesselRealRayleighData p q d next hnext where
-  count_bessel_real_rayleigh_upper := by
-    intro G hG
-    let U := linearCountBesselWeightedToEuclideanLinear d G
-    have hU : linearCountBesselWeightedEuclideanMeanZero d U :=
-      (linearCountBesselWeightedEuclideanMeanZero_toEuclidean_iff d G).mpr hG
-    have hRayU := hRay U hU
-    have hAU :
-        linearCountBesselEuclideanConjugateOperator p q d next hnext U =
-          linearCountBesselWeightedToEuclideanLinear d
-            (linearCountHeatBathOperatorReal p q d next hnext G) := by
-      simpa [U] using
-        linearCountBesselEuclideanConjugateOperator_apply_toEuclidean
-          p q d next hnext G
-    rw [hAU] at hRayU
-    simpa [U, linearCountBesselWeightedToEuclidean_inner] using hRayU
-
-/-- Section 5.2 scalar-count in the lower-level count-chain form: the only remaining analytic
-statement is a Rayleigh bound for the linear three-row count heat-bath operator,
-with the exact fiber multiplicities induced by the compatible state space. -/
 structure ScalarCountSectorLinearCountWeightedRealRayleighData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -3127,6 +2994,19 @@ structure ScalarCountSectorCountDependentRealRayleighData
                 (compatibleSignedThreeProjectionAverageLinear θ) F) ≤
             ((2 : ℝ) / 3) * finiteInnerReal F F
 
+noncomputable def ScalarCountSectorCountDependentRealRayleighData.toScalarSectorRealRayleighData
+    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
+    {θ : SectorParams}
+    (SC : ScalarCountSectorCountDependentRealRayleighData
+      (P := P) (Q := Q) θ) :
+    ScalarCountSectorRealRayleighData (P := P) (Q := Q) θ where
+  scalar_real_rayleigh_upper := by
+    intro idx hidxScalar F hF0 hFmem
+    exact
+      SC.count_dependent_real_rayleigh_upper F hF0
+        (compatibleHarmonicPairRealSectorOfIndex_scalar_countDependent
+          (P := P) (Q := Q) θ idx hidxScalar hFmem)
+
 noncomputable def ScalarCountSectorLinearCountWeightedRealRayleighData.toCountDependentRealRayleighData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -3182,19 +3062,6 @@ noncomputable def ScalarCountSectorLinearCountWeightedRealRayleighData.toCountDe
     rw [finiteInnerReal_pullbackLinearReal_eq_fiberWeightedInnerReal
       (Ω := CompatibleSignedAllocationState P Q θ) key G G]
     exact SC.count_weighted_real_rayleigh_upper G hGMean
-
-noncomputable def ScalarCountSectorCountDependentRealRayleighData.toScalarSectorRealRayleighData
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (SC : ScalarCountSectorCountDependentRealRayleighData
-      (P := P) (Q := Q) θ) :
-    ScalarCountSectorRealRayleighData (P := P) (Q := Q) θ where
-  scalar_real_rayleigh_upper := by
-    intro idx hidxScalar F hF0 hFmem
-    exact
-      SC.count_dependent_real_rayleigh_upper F hF0
-        (compatibleHarmonicPairRealSectorOfIndex_scalar_countDependent
-          (P := P) (Q := Q) θ idx hidxScalar hFmem)
 
 noncomputable def ScalarCountSectorLinearCountWeightedRealRayleighData.toScalarSectorRealRayleighData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -3263,21 +3130,35 @@ noncomputable def ScalarCountSectorRealRayleighData.toScalarSectorRayleighData
     exact Rat.cast_le.mp (by
       exact le_of_le_of_eq hRayCastProduct hProductCast)
 
-noncomputable def ScalarCountSectorLinearCountWeightedRealRayleighData.toScalarSectorRayleighData
+noncomputable def ScalarCountSectorRayleighData.toEigenData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (SC : ScalarCountSectorLinearCountWeightedRealRayleighData
-      (P := P) (Q := Q) p q d next hCardQ hnext) :
-    ScalarCountSectorRayleighData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) :=
-  (SC.toScalarSectorRealRayleighData
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext).toScalarSectorRayleighData
+    {θ : SectorParams}
+    (SC : ScalarCountSectorRayleighData (P := P) (Q := Q) θ) :
+    ScalarCountSectorEigenData (P := P) (Q := Q) θ where
+  scalar_eigen_upper := by
+    intro idx hidxScalar lambdaK f hf0 hfmem hFne hEig
+    let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
+    have hRay :
+        finiteInner f (T f) ≤ ((2 : Rat) / 3) * finiteInner f f :=
+      SC.scalar_rayleigh_upper idx hidxScalar f hf0 hfmem
+    have hInnerEig :
+        finiteInner f (T f) = lambdaK * finiteInner f f := by
+      rw [hEig]
+      unfold finiteInner
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro x _
+      ring
+    rw [hInnerEig] at hRay
+    have hNormPos : 0 < finiteInner f f :=
+      lt_of_le_of_ne
+        (finiteInner_self_nonneg
+          (Ω := CompatibleSignedAllocationState P Q θ) f)
+        (fun hzero => hFne
+          ((finiteInner_self_eq_zero_iff
+            (Ω := CompatibleSignedAllocationState P Q θ) f).mp hzero.symm))
+    nlinarith
 
-/-- Closed Section 5.2 scalar-count Bessel Rayleigh package from the proved shifted
-hypergeometric CDF inequalities. -/
 noncomputable def ScalarCountSectorLinearCountBesselRealRayleighData.of_shiftedHypergeomCdfInequalities_all
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (hp : p = q + fin3Total d)
@@ -3335,38 +3216,6 @@ noncomputable def ScalarCountSectorRayleighData.of_shiftedHypergeomCdfInequaliti
   (ScalarCountSectorRealRayleighData.of_shiftedHypergeomCdfInequalities_all
     (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext).toScalarSectorRayleighData
 
-noncomputable def ScalarCountSectorRayleighData.toEigenData
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (SC : ScalarCountSectorRayleighData (P := P) (Q := Q) θ) :
-    ScalarCountSectorEigenData (P := P) (Q := Q) θ where
-  scalar_eigen_upper := by
-    intro idx hidxScalar lambdaK f hf0 hfmem hFne hEig
-    let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
-    have hRay :
-        finiteInner f (T f) ≤ ((2 : Rat) / 3) * finiteInner f f :=
-      SC.scalar_rayleigh_upper idx hidxScalar f hf0 hfmem
-    have hInnerEig :
-        finiteInner f (T f) = lambdaK * finiteInner f f := by
-      rw [hEig]
-      unfold finiteInner
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro x _
-      ring
-    rw [hInnerEig] at hRay
-    have hNormPos : 0 < finiteInner f f :=
-      lt_of_le_of_ne
-        (finiteInner_self_nonneg
-          (Ω := CompatibleSignedAllocationState P Q θ) f)
-        (fun hzero => hFne
-          ((finiteInner_self_eq_zero_iff
-            (Ω := CompatibleSignedAllocationState P Q θ) f).mp hzero.symm))
-    nlinarith
-
-/-- Closed Section 5.2 scalar/count-sector rational eigenvalue package,
-obtained from the proved shifted-hypergeometric CDF inequalities via the
-closed rational Rayleigh package. -/
 noncomputable def ScalarCountSectorEigenData.of_shiftedHypergeomCdfInequalities_all
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)

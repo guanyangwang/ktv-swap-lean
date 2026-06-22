@@ -15,11 +15,6 @@ noncomputable def projectionGenerator {β : Type*} [DecidableEq β]
   finiteCondExp key f x - f x
 
 omit [DecidableEq Ω] in
-theorem projectionGenerator_relation {β : Type*} [DecidableEq β]
-    (key : Ω → β) :
-    OperatorGeneratorRelation (finiteCondExp key) (projectionGenerator key) := by
-  intro f x
-  rfl
 
 noncomputable def averageOperator {ι : Type*} [Fintype ι]
     (T : ι → (Ω → Rat) → (Ω → Rat)) (f : Ω → Rat) (x : Ω) : Rat :=
@@ -202,41 +197,6 @@ theorem transportOperator_deterministicProposalKernel_apply_of_conjugates
   rw [hLeft, hRight]
   exact transportOperator_stepAverage_of_conjugates
     (Ω := Ω) e hStep
-
-theorem transportOperator_lazyDeterministicProposalKernel_apply_of_conjugates
-    [Nonempty ι]
-    (e : Ω ≃ Ω') {step : ι → Ω → Ω} {step' : ι → Ω' → Ω'}
-    (hStep : StepConjugates e step step')
-    (scale : Rat) (hScaleNonneg : 0 ≤ scale) (hScaleLeOne : scale ≤ 1) :
-    transportOperator e
-        ((deterministicProposalKernel step).lazyFromActive
-          scale hScaleNonneg hScaleLeOne).apply =
-      ((deterministicProposalKernel step').lazyFromActive
-          scale hScaleNonneg hScaleLeOne).apply := by
-  have hLazyLeft :
-      ((deterministicProposalKernel step).lazyFromActive
-          scale hScaleNonneg hScaleLeOne).apply =
-        operatorConvexCombination
-          (Ω := Ω) scale (deterministicProposalKernel step).apply := by
-    funext f
-    exact
-      FiniteMarkovKernel.apply_lazyFromActive_eq_operatorConvexCombination
-        (Ω := Ω) scale hScaleNonneg hScaleLeOne
-        (deterministicProposalKernel step) f
-  have hLazyRight :
-      ((deterministicProposalKernel step').lazyFromActive
-          scale hScaleNonneg hScaleLeOne).apply =
-        operatorConvexCombination
-          (Ω := Ω') scale (deterministicProposalKernel step').apply := by
-    funext f
-    exact
-      FiniteMarkovKernel.apply_lazyFromActive_eq_operatorConvexCombination
-        (Ω := Ω') scale hScaleNonneg hScaleLeOne
-        (deterministicProposalKernel step') f
-  rw [hLazyLeft, hLazyRight]
-  rw [transportOperator_operatorConvexCombination]
-  rw [transportOperator_deterministicProposalKernel_apply_of_conjugates
-    (Ω := Ω) e hStep]
 
 end ProposalTransport
 
@@ -1994,24 +1954,6 @@ theorem spectralGapCertificate_to_operatorGap_of_meanZeroSpectralDecomposition
       OperatorSpectralGapAtLeast (Ω := Ω) T gap :=
   operatorSpectralGapAtLeast_of_meanZeroSpectralDecomposition
     (Ω := Ω) E
-
-universe uSelfAdjointBridge
-
-/-- Interface for the finite spectral bridge in the certificate route.
-This is deliberately data, not a theorem proved from self-adjointness alone:
-over the rational function space a self-adjoint matrix can have irrational
-eigenvalues, while `SpectralGapCertificate` only quantifies rational eigenvalues.
-An inhabitant of this structure provides the complete real/splitting
-argument needed to turn the rational certificate into the Poincare/operator
-spectral gap. -/
-structure FiniteSelfAdjointSpectralBridgeData where
-  certificate_to_operator_gap :
-    ∀ {Ω : Type uSelfAdjointBridge} [Fintype Ω],
-      ∀ (T : (Ω → Rat) → (Ω → Rat)),
-        (∀ f g : Ω → Rat, finiteInner f (T g) = finiteInner (T f) g) →
-          ∀ gap : Rat,
-            SpectralGapCertificate (Ω := Ω) T gap →
-              OperatorSpectralGapAtLeast (Ω := Ω) T gap
 
 omit [DecidableEq Ω] in
 theorem spectralGapCertificate_of_eigenvalueUpper

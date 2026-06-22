@@ -177,16 +177,6 @@ noncomputable def countCoordFiber {N : Nat}
     (i : Fin 3) (a : Nat) : Finset (CountSimplex3 N) :=
   fiberFinset (countCoord i) a
 
-theorem countCoordFiber_nonempty_of_le {N : Nat} (i : Fin 3)
-    {a : Nat} (ha : a ≤ N) :
-    (countCoordFiber (N := N) i a).Nonempty := by
-  refine ⟨countSimplex3WithCoord (N := N) i a ha, ?_⟩
-  exact
-    (mem_fiberFinset
-      (key := countCoord (N := N) i) (b := a)
-      (x := countSimplex3WithCoord (N := N) i a ha)).mpr
-      (by simp)
-
 def countFiberLeftRow (i : Fin 3) : Fin 3 :=
   if i = 0 then 1 else 0
 
@@ -549,12 +539,6 @@ noncomputable def countHeatBathOperator {N : Nat}
     (f : CountSimplex3 N → Rat) (x : CountSimplex3 N) : Rat :=
   (∑ i : Fin 3, countConditionalProjection i f x) / 3
 
-theorem countHeatBathOperator_eq_threeProjectionAverage {N : Nat}
-    (f : CountSimplex3 N → Rat) :
-    countHeatBathOperator f =
-      threeProjectionAverage (fun i => countCoord (N := N) i) f := by
-  rfl
-
 def natAbsDiff (a b : Nat) : Nat :=
   if a ≤ b then b - a else a - b
 
@@ -570,10 +554,6 @@ theorem natAbsDiff_eq_zero_iff {a b : Nat} :
     omega
   · simp [h]
     omega
-
-theorem natAbsDiff_pos_of_ne {a b : Nat} (h : a ≠ b) :
-    0 < natAbsDiff a b := by
-  exact Nat.pos_of_ne_zero (fun hzero => h (natAbsDiff_eq_zero_iff.mp hzero))
 
 def countL1Distance {N : Nat} (x y : CountSimplex3 N) : Nat :=
   ∑ i : Fin 3, natAbsDiff (countCoord i x) (countCoord i y)
@@ -626,16 +606,6 @@ theorem countGraphDistance_eq_zero_iff {N : Nat} {x y : CountSimplex3 N} :
   · intro hxy
     rw [hxy]
     simp
-
-theorem countGraphDistance_pos_of_ne {N : Nat} {x y : CountSimplex3 N}
-    (hxy : x ≠ y) :
-    0 < countGraphDistance x y := by
-  have hne : countL1Distance x y ≠ 0 := by
-    intro hzero
-    exact hxy (countL1Distance_eq_zero_iff.mp hzero)
-  have hposNat : 0 < countL1Distance x y := Nat.pos_of_ne_zero hne
-  unfold countGraphDistance
-  exact div_pos (by exact_mod_cast hposNat) (by norm_num)
 
 theorem countGraphDistance_nonnegative {N : Nat} :
     DistanceNonnegative (Ω := CountSimplex3 N) (countGraphDistance (N := N)) := by
@@ -1307,12 +1277,6 @@ theorem countHeatBathContracts_of_conditionalProjection_coordLipschitz {N : Nat}
     ring
   exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
 
-theorem countHeatBathContracts_of_fiberCouplings {N : Nat}
-    (hCouplings : CountCoordFiberCouplings N) :
-    CountHeatBathContracts N ((2 : Rat) / 3) :=
-  countHeatBathContracts_of_conditionalProjection_coordLipschitz
-    (countConditionalProjection_coordLipschitz_of_fiberCouplings hCouplings)
-
 theorem countHeatBathContracts_concrete {N : Nat} :
     CountHeatBathContracts N ((2 : Rat) / 3) :=
   countHeatBathContracts_of_conditionalProjection_coordLipschitz
@@ -1322,14 +1286,6 @@ def CountHeatBathExactWitnesses (N : Nat) : Prop :=
   EigenfunctionExactLipschitzWitnesses
     (Ω := CountSimplex3 N) (@countHeatBathOperator N)
     (countGraphDistance (N := N))
-
-theorem countHeatBathExactWitnesses {N : Nat} :
-    CountHeatBathExactWitnesses N := by
-  intro _μ f hf0 hfnz _hEig
-  exact exactLipschitzWitness_of_nonconstant
-    (countGraphDistance_nonnegative (N := N))
-    (countGraphDistance_separates (N := N))
-    (functionNonconstant_of_meanZero_ne_zero hf0 hfnz)
 
 theorem scalarCountSector_eigenvalueUpper_of_contraction {N : Nat}
     (hContract : CountHeatBathContracts N ((2 : Rat) / 3)) :
@@ -1359,12 +1315,6 @@ theorem scalarCountSector_gap_ge_one_third_of_contraction {N : Nat}
       (Ω := CountSimplex3 N) countHeatBathOperator ((1 : Rat) / 3) :=
   scalarCountSector_gap_ge_one_third
     (scalarCountSector_eigenvalueUpper_of_contraction hContract)
-
-theorem scalarCountSector_gap_ge_one_third_concrete {N : Nat} :
-    SpectralGapCertificate
-      (Ω := CountSimplex3 N) countHeatBathOperator ((1 : Rat) / 3) :=
-  scalarCountSector_gap_ge_one_third_of_contraction
-    (countHeatBathContracts_concrete (N := N))
 
 end ScalarCountSector
 

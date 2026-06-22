@@ -78,42 +78,7 @@ def rowSet {α : Type*} [DecidableEq α] (t : OrderedDistinctTriple α) :
     Finset α :=
   Finset.univ.image t.1
 
-@[simp]
-theorem mem_rowSet_apply {α : Type*} [DecidableEq α]
-    (t : OrderedDistinctTriple α) (i : Fin 3) :
-    t.1 i ∈ rowSet t := by
-  unfold rowSet
-  exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩
-
-@[simp]
-theorem rowSet_card {α : Type*} [DecidableEq α]
-    (t : OrderedDistinctTriple α) :
-    (rowSet t).card = 3 := by
-  unfold rowSet
-  have hinj : Function.Injective t.1 := by
-    intro i j hij
-    fin_cases i <;> fin_cases j
-    · rfl
-    · exact (t.2.1 hij).elim
-    · exact (t.2.2.1 hij).elim
-    · exact (t.2.1 hij.symm).elim
-    · rfl
-    · exact (t.2.2.2 hij).elim
-    · exact (t.2.2.1 hij.symm).elim
-    · exact (t.2.2.2 hij.symm).elim
-    · rfl
-  rw [Finset.card_image_of_injective]
-  · simp
-  · exact hinj
-
 end OrderedDistinctTriple
-
-/-- A concrete ordering of a three-element finite row set by `Fin 3`.  This is
-the row-coordinate input needed to identify an arbitrary active three-row fiber
-with the standard signed three-row model. -/
-def orderedPairInTriple {α : Type*} [DecidableEq α]
-    (p : OrderedDistinctPair α) (t : OrderedDistinctTriple α) : Prop :=
-  orderedPairRowSet p ⊆ OrderedDistinctTriple.rowSet t
 
 def sameUnorderedPair {α : Type*} [DecidableEq α]
     (p q : OrderedDistinctPair α) : Prop :=
@@ -196,18 +161,6 @@ theorem fixedMarginRowPairTopActiveColumns_rowPairSetTopActive_of_disjoint_rowSe
   simp [fixedMarginRowPairTopActiveColumns,
     fixedMarginRowPairActiveColumns_rowPairSetTopActive_of_disjoint_rowSet X p q S hpq,
     rowPairSetTopActive_apply_left_of_disjoint_rowSet X p q S hpq c]
-
-theorem fixedMarginRowPairFullColumns_rowPairSetTopActive_of_disjoint_rowSet
-    {Row Col : Type*} [Fintype Row] [DecidableEq Row]
-    [Fintype Col] [DecidableEq Col]
-    (X : BinaryMatrix Row Col) (p q : OrderedDistinctPair Row)
-    (S : Finset Col)
-    (hpq : Disjoint (orderedPairRowSet p) (orderedPairRowSet q)) :
-    fixedMarginRowPairFullColumns (rowPairSetTopActive X p S) q =
-      fixedMarginRowPairFullColumns X q := by
-  ext c
-  simp [fixedMarginRowPairFullColumns,
-    rowPairColumnCount_rowPairSetTopActive_of_disjoint_rowSet X p q S hpq c]
 
 theorem rowPairSetTopActive_commute_of_disjoint_rowSet
     {Row Col : Type*} [Fintype Row] [DecidableEq Row]
@@ -402,46 +355,6 @@ theorem card_orderedPairs_with_rowSet
     exact hxy hxy'
   rw [hFilter]
   simp [hne]
-
-theorem sum_orderedPairRowSet_eq_two_mul_sum_powersetCard_two
-    {α : Type*} [Fintype α] [DecidableEq α]
-    (F : Finset α → Rat) :
-    (∑ p : OrderedDistinctPair α, F (orderedPairRowSet p)) =
-      (2 : Rat) *
-        (((Finset.univ : Finset α).powersetCard 2).sum F) := by
-  classical
-  let U : Finset (OrderedDistinctPair α) := Finset.univ
-  let P : Finset (Finset α) := (Finset.univ : Finset α).powersetCard 2
-  have hMaps : ∀ p ∈ U, orderedPairRowSet p ∈ P := by
-    intro p _hp
-    exact orderedPairRowSet_mem_powersetCard_two p
-  have hFiber :=
-    Finset.sum_fiberwise_of_maps_to'
-      (s := U) (t := P) (g := fun p : OrderedDistinctPair α => orderedPairRowSet p)
-      hMaps F
-  calc
-    (∑ p : OrderedDistinctPair α, F (orderedPairRowSet p)) =
-        U.sum (fun p => F (orderedPairRowSet p)) := by
-          simp [U]
-    _ = P.sum (fun S =>
-          (U.filter (fun p => orderedPairRowSet p = S)).sum (fun _p => F S)) := by
-          simpa using hFiber.symm
-    _ = P.sum (fun S => (2 : Rat) * F S) := by
-          apply Finset.sum_congr rfl
-          intro S hS
-          have hCardNat :
-              (U.filter (fun p => orderedPairRowSet p = S)).card = 2 := by
-            simpa [U, P] using
-              card_orderedPairs_with_rowSet (α := α) (S := S) hS
-          have hCardRat :
-              ((U.filter (fun p => orderedPairRowSet p = S)).card : Rat) = 2 := by
-            exact_mod_cast hCardNat
-          simp [Finset.sum_const, hCardRat]
-    _ = (2 : Rat) * P.sum F := by
-          rw [Finset.mul_sum]
-    _ = (2 : Rat) *
-        (((Finset.univ : Finset α).powersetCard 2).sum F) := by
-          simp [P]
 
 theorem card_unorderedTriples_containing_orderedPair
     (α : Type*) [Fintype α] [DecidableEq α]
@@ -1770,28 +1683,7 @@ theorem kernel_apply_eq_averageOperator [Nonempty ι]
   exact deterministicProposalKernel_apply_eq_averageOperator
     (Ω := FixedMarginState M) D.stepOnState f
 
-theorem lazy_kernel_apply_eq_operatorConvexCombination_averageOperator [Nonempty ι]
-    (D : FixedMarginSwapProposalData (Row := Row) (Col := Col) M ι)
-    (scale : Rat) (hScaleNonneg : 0 ≤ scale) (hScaleLeOne : scale ≤ 1)
-    (f : FixedMarginState M → Rat) :
-    ((D.kernel).lazyFromActive scale hScaleNonneg hScaleLeOne).apply f =
-      operatorConvexCombination
-        (Ω := FixedMarginState M) scale
-        (averageOperator
-          (fun i (g : FixedMarginState M → Rat) x => g (D.stepOnState i x))) f := by
-  classical
-  unfold kernel
-  exact
-    deterministicProposalKernel_lazy_apply_eq_operatorConvexCombination_averageOperator
-      (Ω := FixedMarginState M) D.stepOnState scale hScaleNonneg hScaleLeOne f
-
 end FixedMarginSwapProposalData
-
-theorem fixedMarginAllOrderedRectangles_stepOnState_val
-    {M : FixedMarginModel Row Col}
-    (i : OrderedRectangleIndex Row Col) (X : FixedMarginState M) :
-    ((FixedMarginSwapProposalData.allOrderedRectangles M).stepOnState i X).1 =
-      swapStep X.1 i.1.1 i.1.2 i.2.1 i.2.2 := rfl
 
 theorem fixedMarginAllOrderedDistinctRectangles_stepOnState_val
     {M : FixedMarginModel Row Col}

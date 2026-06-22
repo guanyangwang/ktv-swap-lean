@@ -16,28 +16,6 @@ structure SectorParams where
 
 namespace SectorParams
 
-@[ext]
-theorem ext_fields {θ φ : SectorParams}
-    (hp : θ.pCard = φ.pCard)
-    (hq : θ.qCard = φ.qCard)
-    (ha : ∀ i s, θ.aSize i s = φ.aSize i s)
-    (hn : ∀ i s, θ.normalizer i s = φ.normalizer i s) :
-    θ = φ := by
-  rcases θ with ⟨p, q, a, n⟩
-  rcases φ with ⟨p', q', a', n'⟩
-  simp at hp hq ha hn
-  subst p'
-  subst q'
-  have ha' : a = a' := by
-    funext i s
-    exact ha i s
-  have hn' : n = n' := by
-    funext i s
-    exact hn i s
-  subst a'
-  subst n'
-  rfl
-
 def feasible (θ : SectorParams) (i : Fin 3) (s : Nat) : Prop :=
   θ.aSize i s ≤ θ.pCard ∧ s ≤ θ.qCard
 
@@ -180,12 +158,6 @@ noncomputable def offDiagonalCoeff (θ : SectorParams) (ell m : Nat)
     (i : Fin 3) (s : Nat) (j : Fin 3) (t : Nat) : Rat :=
   if i = j then 0 else θ.sectorCoeff ell m i s j t
 
-@[simp]
-theorem offDiagonalCoeff_self (θ : SectorParams) (ell m : Nat)
-    (i : Fin 3) (s t : Nat) :
-    θ.offDiagonalCoeff ell m i s i t = 0 := by
-  simp [offDiagonalCoeff]
-
 theorem transitionProb_nonneg {θ : SectorParams} {i j : Fin 3} {s t : Nat}
     (hN : 0 ≤ θ.normalizer i s) :
     0 ≤ θ.transitionProb i s j t := by
@@ -238,17 +210,6 @@ noncomputable def offDiagonalRowSum (θ : SectorParams) (ell m : Nat)
     (i : Fin 3) (s : Nat) : Rat :=
   ∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
     θ.offDiagonalCoeff ell m i s j t
-
-theorem offDiagonalRowSum_nonneg {θ : SectorParams} {ell m : Nat}
-    {i : Fin 3} {s : Nat} (hN : 0 ≤ θ.normalizer i s) :
-    0 ≤ θ.offDiagonalRowSum ell m i s := by
-  unfold offDiagonalRowSum
-  apply Finset.sum_nonneg
-  intro j _
-  apply Finset.sum_nonneg
-  intro t _
-  exact offDiagonalCoeff_nonneg (θ := θ) (ell := ell) (m := m)
-    (i := i) (s := s) (j := j) (t := t) hN
 
 def offDiagonalRowSubstochastic (θ : SectorParams) (ell m : Nat) : Prop :=
   ∀ i : Fin 3, ∀ s : Nat,
@@ -320,17 +281,6 @@ theorem coeffMatrixRowSum_eq_offDiagonalRowSum
     (θ : SectorParams) (ell m : Nat) (i : Fin 3) (s : Nat) :
     θ.coeffMatrixRowSum ell m (i, s) = θ.offDiagonalRowSum ell m i s := by
   rfl
-
-theorem coeffMatrixRowSum_nonneg {θ : SectorParams} {ell m : Nat}
-    {row : Fin 3 × Nat} (hN : 0 ≤ θ.normalizer row.1 row.2) :
-    0 ≤ θ.coeffMatrixRowSum ell m row := by
-  unfold coeffMatrixRowSum
-  apply Finset.sum_nonneg
-  intro j _
-  apply Finset.sum_nonneg
-  intro t _
-  exact coeffMatrixEntry_nonneg (θ := θ) (ell := ell) (m := m)
-    (row := row) (col := (j, t)) hN
 
 def coeffMatrixRowSubstochastic (θ : SectorParams) (ell m : Nat) : Prop :=
   ∀ row : Fin 3 × Nat,
@@ -779,13 +729,6 @@ def HasTwoRemainingRowsDomination
   ∀ i : Fin 3, ∀ s : Nat,
     s ∈ θ.activeCounts ell m i →
       TwoRemainingRowsDominationData θ ell m i s
-
-def hasConcreteThreeRowCountPairDomination_of_twoRemainingRows
-    (θ : SectorParams) {ell m : Nat}
-    (hDom : HasTwoRemainingRowsDomination θ ell m) :
-    HasConcreteThreeRowCountPairDomination θ ell m := by
-  intro i s hs
-  exact concreteThreeRowCountPairData_of_twoRemainingRows (θ := θ) (hDom i s hs)
 
 def hasCountPairDomination_of_twoRemainingRows
     (θ : SectorParams) {ell m : Nat}

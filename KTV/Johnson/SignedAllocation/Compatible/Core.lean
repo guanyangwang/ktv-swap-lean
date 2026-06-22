@@ -358,28 +358,6 @@ theorem transportOperator_compatibleSignedOrderedRectangleSwapOperator
     (compatibleSignedOrderedRectangleSwapStep_conjugates_fixedMargin
       (P := P) (Q := Q) p q d next hCardP hCardQ hD)
 
-theorem compatibleSignedOrderedRectangleSwapOperator_eq_transport_symm_fixedMargin
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    [Nonempty (P ⊕ Q)]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hD : ∀ i : Fin 3, d i ≤ p) :
-    compatibleSignedOrderedRectangleSwapOperator
-        (P := P) (Q := Q) p q d next hCardP hCardQ hD =
-      transportOperator
-        (compatibleSignedAllocationFixedMarginEquiv
-          (P := P) (Q := Q) p q d next hCardP hCardQ hD).symm
-        (fixedMarginOrderedRectangleSwapOperator
-          (signedFixedMarginModel P Q p d)) := by
-  let e :=
-    compatibleSignedAllocationFixedMarginEquiv
-      (P := P) (Q := Q) p q d next hCardP hCardQ hD
-  have h :=
-    congrArg (fun T => transportOperator e.symm T)
-      (transportOperator_compatibleSignedOrderedRectangleSwapOperator
-        (P := P) (Q := Q) p q d next hCardP hCardQ hD)
-  simpa [e, transportOperator_symm_transportOperator] using h
-
 def compatibleRowSigmaKey
     [Fintype P] [Fintype Q] (θ : SectorParams) (i : Fin 3)
     (x : CompatibleSignedAllocationState P Q θ) : Finset P × Finset Q :=
@@ -484,47 +462,6 @@ theorem fixedMarginRowPairHeatBathOperator_eq_transport_compatibleRowSigmaKey
           (P := P) (Q := Q) p q d next hCardP hCardQ (e.symm Y) = Y :=
     e.apply_symm_apply Y
   simpa [e, hX, hY] using hBridge
-
-theorem fixedMarginRowPairHeatBathGenerator_eq_transport_compatibleRowSigmaKey
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hD : ∀ i : Fin 3, d i ≤ p)
-    (pair : OrderedDistinctPair (Fin 3)) (i : Fin 3)
-    (hi₁ : i ≠ pair.1.1) (hi₂ : i ≠ pair.1.2) :
-    fixedMarginRowPairHeatBathGenerator
-        (M := signedFixedMarginModel P Q p d) pair =
-      transportOperator
-        (compatibleSignedAllocationFixedMarginEquiv
-          (P := P) (Q := Q) p q d next hCardP hCardQ hD)
-        (projectionGenerator
-          (compatibleRowSigmaKey
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) i)) := by
-  funext f X
-  let e :=
-    compatibleSignedAllocationFixedMarginEquiv
-      (P := P) (Q := Q) p q d next hCardP hCardQ hD
-  have hOp :=
-    congrFun
-      (congrFun
-        (fixedMarginRowPairHeatBathOperator_eq_transport_compatibleRowSigmaKey
-          (P := P) (Q := Q) p q d next hCardP hCardQ hD pair i hi₁ hi₂)
-        f) X
-  have hOp' :
-      finiteCondExp
-          (fixedMarginRowPairOutsideKey
-            (M := signedFixedMarginModel P Q p d) pair) f X =
-        finiteCondExp
-          (compatibleRowSigmaKey
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) i)
-          (pullFunction e f) (e.symm X) := by
-    simpa [fixedMarginRowPairHeatBathOperator, transportOperator,
-      pushFunction, pullFunction, e] using hOp
-  unfold fixedMarginRowPairHeatBathGenerator projectionGenerator
-    transportOperator pushFunction
-  rw [hOp']
-  simp [pullFunction, e]
-
 
 end SignedAllocationState
 

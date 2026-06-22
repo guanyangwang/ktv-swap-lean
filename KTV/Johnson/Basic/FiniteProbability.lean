@@ -22,7 +22,7 @@ This file is intended to be checked inside a Lake project with mathlib
 available, for example:
 
 ```
-lake env lean KtvJohnsonMathlib.lean
+lake env lean KTV.lean
 ```
 
 It formalizes the finite-set objects used in Section 5.3/5.4 harmonic-sector:
@@ -96,10 +96,6 @@ def constantFunctionSubmodule (Ω : Type*) : Submodule Rat (Ω → Rat) where
     intro c f hf x y
     change c * f x = c * f y
     rw [hf x y]
-
-theorem mem_constantFunctionSubmodule_iff {Ω : Type*} {f : Ω → Rat} :
-    f ∈ constantFunctionSubmodule Ω ↔ ∀ x y : Ω, f x = f y :=
-  Iff.rfl
 
 theorem constantFunctionSubmodule_eq_span_one
     {Ω : Type*} [Nonempty Ω] :
@@ -737,16 +733,6 @@ noncomputable def pullbackLinearReal
     rfl
   map_smul' c F := by
     rfl
-
-@[simp]
-theorem pullbackLinearRat_apply
-    {α β : Type*} (key : β → α) (F : α → Rat) (y : β) :
-    pullbackLinearRat key F y = F (key y) := rfl
-
-@[simp]
-theorem pullbackLinearReal_apply
-    {α β : Type*} (key : β → α) (F : α → ℝ) (y : β) :
-    pullbackLinearReal key F y = F (key y) := rfl
 
 theorem ratLinearMapRealExtension_pullbackLinearRat
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
@@ -1598,12 +1584,6 @@ theorem finiteUniformHeatBath_kills_meanZero
   rw [hf0]
   simp
 
-noncomputable def finiteVariance (f : Ω → Rat) : Rat :=
-  ∑ x : Ω, (f x - finiteMean f) ^ 2
-
-def constantOn (S : Finset Ω) (f : Ω → Rat) : Prop :=
-  ∀ x ∈ S, ∀ y ∈ S, f x = f y
-
 noncomputable def finsetAverage (S : Finset Ω) (f : Ω → Rat) : Rat :=
   (∑ x ∈ S, f x) / (S.card : Rat)
 
@@ -1629,22 +1609,6 @@ theorem finsetAverage_eq_of_constantOn {S : Finset Ω} {f : Ω → Rat}
   field_simp [hCardNe]
 
 omit [Fintype Ω] [DecidableEq Ω] in
-theorem finsetAverageReal_eq_of_constantOn {S : Finset Ω} {f : Ω → ℝ}
-    {c : ℝ} (hS : S.Nonempty) (hf : ∀ x ∈ S, f x = c) :
-    finsetAverageReal S f = c := by
-  unfold finsetAverageReal
-  have hSum : (∑ x ∈ S, f x) = S.card * c := by
-    calc
-      (∑ x ∈ S, f x) = ∑ x ∈ S, c := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        exact hf x hx
-      _ = S.card * c := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-  have hCardPosNat : 0 < S.card := Finset.card_pos.mpr hS
-  have hCardNe : (S.card : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hCardPosNat)
-  rw [hSum]
-  field_simp [hCardNe]
 
 noncomputable def fiberFinset {β : Type*} [DecidableEq β]
     (key : Ω → β) (b : β) : Finset Ω :=
@@ -1734,13 +1698,6 @@ theorem finiteCondExpResidualReal_eq_zero_constant_on_fiber
   rw [hSet]
 
 omit [DecidableEq Ω] in
-theorem finiteCondExp_const_eq_finiteUniformHeatBath
-    (f : Ω → Rat) :
-    finiteCondExp (fun _x : Ω => PUnit.unit) f =
-      finiteUniformHeatBath f := by
-  funext x
-  unfold finiteCondExp finiteUniformHeatBath finiteMean finsetAverage fiberFinset
-  simp
 
 noncomputable def finiteCondExpLinear {β : Type*} [DecidableEq β]
     (key : Ω → β) : (Ω → Rat) →ₗ[Rat] (Ω → Rat) where

@@ -839,21 +839,6 @@ theorem mixedThreeRowParams_compatibleOffDiagonalFiberCountingOnActive
         (P := P) (Q := Q) p q δ next x h g i j t
         hp hCardP hCardQ htarget
 
-theorem mixedThreeRowParams_compatibleOffDiagonalBlockProjectionAgreementOnActive
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
-    {ell m : Nat} (h : Harmonic P ell) (g : Harmonic Q m)
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i) :
-    CompatibleOffDiagonalBlockProjectionAgreementOnActive
-      (P := P) (Q := Q) (mixedThreeRowParams p q δ next) h g :=
-  CompatibleOffDiagonalBlockProjectionAgreementOnActive_of_fiberCounting
-    (P := P) (Q := Q) (mixedThreeRowParams p q δ next)
-    (ell := ell) (m := m) h g
-    (mixedThreeRowParams_compatibleOffDiagonalFiberCountingOnActive
-      (P := P) (Q := Q) p q δ next h g hp hCardP hCardQ hnext)
-
 theorem mixedThreeRowParams_compatibleOffDiagonalBlockProjectionAgreement
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)

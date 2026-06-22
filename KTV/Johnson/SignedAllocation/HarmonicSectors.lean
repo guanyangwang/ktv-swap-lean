@@ -111,45 +111,6 @@ noncomputable def NonScalarHarmonicCoefficientSpectralData.toSpectralData
         (by simpa [linearThreeRowParams] using hCardP)
         (by simpa [linearThreeRowParams] using hCardQ)
 
-/-- Section 5.3/5.4 harmonic-sector coefficient spectral data gives genuine function-space
-eigenvectors after applying the compatible active-sector combination map. -/
-theorem NonScalarHarmonicCoefficientSpectralData.function_eigen
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (S : NonScalarHarmonicCoefficientSpectralData
-      (P := P) (Q := Q) p q d next)
-    (idx : HarmonicPairSectorIndex P Q)
-    (hidx : harmonicPairSectorIndexNonScalar idx)
-    (a : S.Index idx) :
-    letI : Fintype (S.Index idx) := S.index_fintype idx
-    compatibleSignedThreeProjectionAverageLinear
-        (linearThreeRowParams p q d next)
-        (compatibleActiveSectorCombinationLinear
-          (linearThreeRowParams p q d next)
-          idx.2.2.1 idx.2.2.2
-          ((S.decomposition idx hidx).coeffVec a)) =
-      fun x =>
-        (S.decomposition idx hidx).eigenvalue a *
-          compatibleActiveSectorCombinationLinear
-            (linearThreeRowParams p q d next)
-            idx.2.2.1 idx.2.2.2
-            ((S.decomposition idx hidx).coeffVec a) x := by
-  classical
-  letI : Fintype (S.Index idx) := S.index_fintype idx
-  exact
-    CompatibleHarmonicPairSectorCoefficientSpectralDecomposition.function_eigen
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)
-      (S.decomposition idx hidx)
-      (linearThreeRowParams_compatibleOffDiagonalBlockProjectionAgreement
-        (P := P) (Q := Q) p q d next idx.2.2.1 idx.2.2.2
-        hp hCardP hCardQ hnext)
-      (by simpa [linearThreeRowParams] using hCardP)
-      (by simpa [linearThreeRowParams] using hCardQ)
-      a
-
 noncomputable def NonScalarHarmonicSpectralData.toRayleighData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -180,20 +141,6 @@ noncomputable def NonScalarHarmonicSpectralData.toRayleighData
               idx hidx μ g hgmem hgne hEig)
         f hf0 hfmem
 
-noncomputable def NonScalarHarmonicCoefficientSpectralData.toRayleighData
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (S : NonScalarHarmonicCoefficientSpectralData
-      (P := P) (Q := Q) p q d next) :
-    NonScalarHarmonicRayleighData (P := P) (Q := Q) p q d next :=
-  NonScalarHarmonicSpectralData.toRayleighData
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
-    (NonScalarHarmonicCoefficientSpectralData.toSpectralData
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext S)
-
 noncomputable def NonScalarHarmonicCoefficientOrthogonalSpectralData.toSpectralData
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -206,20 +153,6 @@ noncomputable def NonScalarHarmonicCoefficientOrthogonalSpectralData.toSpectralD
   NonScalarHarmonicCoefficientSpectralData.toSpectralData
     (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
     (NonScalarHarmonicCoefficientOrthogonalSpectralData.toCoefficientSpectralData
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext S)
-
-noncomputable def NonScalarHarmonicCoefficientOrthogonalSpectralData.toRayleighData
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (S : NonScalarHarmonicCoefficientOrthogonalSpectralData
-      (P := P) (Q := Q) p q d next) :
-    NonScalarHarmonicRayleighData (P := P) (Q := Q) p q d next :=
-  NonScalarHarmonicSpectralData.toRayleighData
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
-    (NonScalarHarmonicCoefficientOrthogonalSpectralData.toSpectralData
       (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext S)
 
 theorem eigenvalueUpperOnMeanZero_of_compatibleHarmonicPairSectorProjectionResolution
@@ -487,46 +420,6 @@ theorem compatibleSignedThreeProjection_gap_ge_one_third_of_harmonicPairSectorRe
       (compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ)
       R hProjectMeanZero hSector)
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (D : CompatibleHarmonicPairSectorProjectionDecomposition
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (hScalar :
-      ∀ idx : HarmonicPairSectorIndex P Q,
-        harmonicPairSectorIndexScalar idx →
-          ∀ lambdaK : Rat,
-            ∀ f : CompatibleSignedAllocationState P Q
-                (linearThreeRowParams p q d next) → Rat,
-              f ∈ compatibleHarmonicPairSectorOfIndex
-                (linearThreeRowParams p q d next) idx →
-                f ≠ 0 →
-                  compatibleSignedThreeProjectionAverageLinear
-                      (linearThreeRowParams p q d next) f =
-                    (fun x => lambdaK * f x) →
-                    lambdaK ≤ (2 : Rat) / 3) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  compatibleSignedThreeProjection_gap_ge_one_third_of_harmonicPairSectorResolution
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (linearThreeRowParams_compatibleProjectionResolution_of_decomposition
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext D)
-    (linearThreeRowParams_compatibleHarmonicPairSectorEigenUpper_of_scalar
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext hScalar)
-
-/-- Final Section 5.3/5.4 harmonic-sector closure under the constant-sector assumption.  Instead of
-requiring the scalar sector to have eigenvalue at most `2/3` (which would
-incorrectly exclude constants), this version assumes exactly what the
-mean-zero argument needs: scalar-sector projections of mean-zero functions are
-zero.  All non-scalar sector bounds are then supplied by the coefficient-matrix
-argument proved above. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_scalarMeanZero
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -761,81 +654,6 @@ noncomputable def linearThreeRowParams_rowSpaceFineResolution_of_rowSpaceProject
         (P := P) (Q := Q) p q d next
         hp hCardP hCardQ hnext RPR a f hf
 
-/-- Coarsened `(ell,m)`-degree-bucket row-space resolution obtained from the
-manuscript row-space projection-resolution sector resolution.  The bucket projector is the sum of all
-chosen harmonic-pair projectors whose labels have the same degree pair. -/
-noncomputable def linearThreeRowParams_rowSpaceDegreeResolution_of_rowSpaceProjectionResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (RPR : RowSpaceChosenSectorProjectionResolutionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    letI : Fintype RPR.Index := RPR.index_fintype
-    FineSectorRowSpaceProjectionResolution
-      (Ω := CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next))
-      (ι :=
-        {deg : HarmonicPairDegreeIndex //
-          deg ∈
-            (Finset.univ : Finset RPR.Index).image
-              (fun a : RPR.Index => ((RPR.label a).1, (RPR.label a).2.1))})
-      (compatibleSignedThreeProjectionAverageLinear
-        (P := P) (Q := Q) (linearThreeRowParams p q d next))
-      (compatibleRowSpaceSubmodule
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)) := by
-  classical
-  letI : Fintype RPR.Index := RPR.index_fintype
-  let θ := linearThreeRowParams p q d next
-  let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
-  let rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ
-  let R :
-      FineSectorRowSpaceProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q θ)
-        (ι := RPR.Index) T rowSpace :=
-    linearThreeRowParams_rowSpaceFineResolution_of_rowSpaceProjectionResolution
-      (P := P) (Q := Q) p q d next
-      hp hCardP hCardQ hnext RPR
-  let bucket : RPR.Index → HarmonicPairDegreeIndex :=
-    fun a => ((RPR.label a).1, (RPR.label a).2.1)
-  let C :=
-    FineSectorRowSpaceProjectionResolution.coarsen
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι := RPR.Index) (κ := HarmonicPairDegreeIndex)
-      (T := T) (rowSpace := rowSpace) R bucket
-  exact
-    FineSectorRowSpaceProjectionResolution.widenSector
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι :=
-        {deg : HarmonicPairDegreeIndex //
-          deg ∈
-            (Finset.univ : Finset RPR.Index).image
-              (fun a : RPR.Index => ((RPR.label a).1, (RPR.label a).2.1))})
-      (T := T) (rowSpace := rowSpace)
-      C
-      (fun deg => compatibleHarmonicPairDegreeSector (P := P) (Q := Q) θ deg.1)
-      (by
-        intro deg
-        dsimp [C, FineSectorRowSpaceProjectionResolution.coarsen, R, bucket]
-        refine iSup_le ?_
-        intro a f hf
-        have hle :=
-          compatibleHarmonicPairSectorOfIndex_le_degreeSector
-            (P := P) (Q := Q) θ (RPR.label a.1)
-        have hmem :
-            f ∈
-              compatibleHarmonicPairDegreeSector
-                (P := P) (Q := Q) θ
-                ((RPR.label a.1).1, (RPR.label a.1).2.1) :=
-          hle hf
-        have hdeg :
-            ((RPR.label a.1).1, (RPR.label a.1).2.1) = deg.1 := a.2
-        simpa [hdeg] using hmem)
-
-/-- The chosen-sector row-space projection-resolution package supplies the weaker
-fine-resolution projection-resolution package by forgetting injectivity and the
-sector-projection laws after using them to prove row-space commutation. -/
 noncomputable def ProjectionResolutionLinearThreeRowRowSpaceFineResolutionData.ofRowSpaceProjectionResolution
     {P : Type uPStd} {Q : Type uQStd}
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -863,27 +681,6 @@ noncomputable def ProjectionResolutionLinearThreeRowRowSpaceFineResolutionData.o
     exact RPR.project_mean_zero a f hf0
   johnson := J71
 
-/-- The final row-space projection-resolution package also supplies the weaker
-fine-resolution package. -/
-noncomputable def ProjectionResolutionLinearThreeRowRowSpaceFineResolutionData.ofRowSpaceFinalData
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionLinearThreeRowRowSpaceFinalData
-      (P := P) (Q := Q) p q d next) :
-    ProjectionResolutionLinearThreeRowRowSpaceFineResolutionData
-      (P := P) (Q := Q) p q d next :=
-  ProjectionResolutionLinearThreeRowRowSpaceFineResolutionData.ofRowSpaceProjectionResolution
-    (P := P) (Q := Q) p q d next
-    hp hCardP hCardQ hnext PR.rowSpace PR.johnson
-
-/-- A concrete compatible fine-invariant projection-resolution package supplies the
-row-space fine-invariant package used by the final Section 5.3/5.4 harmonic-sector endpoint.  This is
-the direct route from fine blocks to the final theorem: decomposition is only
-used on row space, while commutation is derived from block invariance. -/
 noncomputable def
     ProjectionResolutionLinearThreeRowRowSpaceFineInvariantData.ofCompatibleFineInvariant
     {P : Type uPStd} {Q : Type uQStd}
@@ -1122,90 +919,6 @@ noncomputable def
       B hProjectOne eigenvalue hEigen)
     J71
 
-/-- Row-space Section 5.3/5.4 harmonic-sector closure from a fine-block projection resolution.  This is
-the lower-level form behind row-space projection-resolution: the fine blocks need not be deduplicated
-as chosen harmonic-pair labels, only assigned to harmonic-pair sectors. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_scalarCountSector_rowSpaceFineResolution_data
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairSectorIndex P Q)
-    (R :
-      FineSectorRowSpaceProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairSectorOfIndex
-            (linearThreeRowParams p q d next) (label a))
-    (hProjectMeanZero :
-      ∀ a : ι,
-        ∀ f : CompatibleSignedAllocationState P Q
-            (linearThreeRowParams p q d next) → Rat,
-          finiteMeanZero f → finiteMeanZero (R.project a f))
-    (SC : ScalarCountSectorEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) := by
-  classical
-  let θ := linearThreeRowParams p q d next
-  let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
-  have hEig :
-      EigenvalueUpperOnMeanZero
-        (Ω := CompatibleSignedAllocationState P Q θ)
-        (fun f => T f) ((2 : Rat) / 3) :=
-    eigenvalueUpperOnMeanZero_of_rowSpaceFineSectorBounds_sectorMeanZero
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι := ι)
-      (T := T)
-      (rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-      R
-      (compatibleSignedThreeProjectionAverageLinear_mem_rowSpace
-        (P := P) (Q := Q) θ)
-      (by norm_num)
-      (by
-        intro a f hf0
-        exact hProjectMeanZero a f hf0)
-      (by
-        intro a lambdaK f hf0 hf hfnz hEigBlock
-        have hfSector :
-            f ∈ compatibleHarmonicPairSectorOfIndex θ (label a) :=
-          hSector_le a hf
-        rcases harmonicPairSectorIndex_scalar_or_nonScalar
-            (P := P) (Q := Q) (label a) with hScalar | hNonScalar
-        · exact
-            SC.scalar_eigen_upper (label a) hScalar
-              lambdaK f hf0 hfSector hfnz hEigBlock
-        · exact
-            linearThreeRowParams_compatibleHarmonicPairSectorEigenUpper_nonScalar
-              (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
-              (label a) hNonScalar lambdaK f hfSector hfnz hEigBlock)
-  exact
-    spectralGapCertificate_of_eigenvalueUpper
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (T := fun f => T f)
-      (bound := (2 : Rat) / 3)
-      (gap := (1 : Rat) / 3)
-      (by norm_num)
-      hEig
-
-/-- Degree-bucket row-space Section 5.3/5.4 harmonic-sector closure.  This is the paper-aligned
-analogue of the fine-sector closure above: the row-space resolution is indexed
-by coarse Johnson degree buckets `(ell,m)`.  The remaining spectral input is
-exactly an eigenvalue upper bound on each such degree bucket. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_degreeRowSpaceFineResolution_data_onRowSpace
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {ι : Type*} [Fintype ι]
@@ -1277,103 +990,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of
       (by norm_num)
       hEig
 
-/-- Full-Johnson degree-support specialization of the degree-bucket row-space
-closure.  This is the corrected projection-resolution row-space route: the row-space
-resolution is produced from the full lifted Johnson decomposition and the
-coarse `(ell,m)` bucket orthogonality, while the spectral proof consumes a
-degree-bucket eigen upper bound. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_onRowSpace
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hOrth :
-      compatibleHarmonicPairDegreeSectorsPairwiseOrthogonal
-        (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (hScalarProjectOnRow :
-      let θ := linearThreeRowParams p q d next
-      let support :=
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupport
-          G P Q θ
-      let R :=
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupportRowSpaceInvariantResolution_pairwiseOrthogonal_linearThreeRowParams
-          (G := G) (P := P) (Q := Q) p q d next
-          hp hCardP hCardQ hnext hOrth
-      ∀ a : {deg : HarmonicPairDegreeIndex // deg ∈ support},
-        a.1 = (0, 0) →
-          ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
-            f ∈ compatibleRowSpaceSubmodule (P := P) (Q := Q) θ →
-            finiteMeanZero f → finiteMeanZero (R.project a f))
-    (hDegreeUpper :
-      compatibleHarmonicPairDegreeSectorEigenUpperOnMeanZero
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        ((2 : Rat) / 3)) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) := by
-  classical
-  let support :=
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupport
-      G P Q (linearThreeRowParams p q d next)
-  let Rinv :=
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupportRowSpaceInvariantResolution_pairwiseOrthogonal_linearThreeRowParams
-      (G := G) (P := P) (Q := Q) p q d next
-      hp hCardP hCardQ hnext hOrth
-  let R :=
-    FineSectorRowSpaceInvariantProjectionResolution.toProjectionResolution
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (ι := {deg : HarmonicPairDegreeIndex // deg ∈ support})
-      (T := compatibleSignedThreeProjectionAverageLinear
-        (P := P) (Q := Q) (linearThreeRowParams p q d next))
-      (rowSpace := compatibleRowSpaceSubmodule
-        (P := P) (Q := Q) (linearThreeRowParams p q d next))
-      Rinv
-  have hSector_le :
-      ∀ a : {deg : HarmonicPairDegreeIndex // deg ∈ support},
-        R.sector a ≤
-          compatibleHarmonicPairDegreeSector
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) a.1 := by
-    intro a f hf
-    simpa [
-      R,
-      Rinv,
-      FineSectorRowSpaceInvariantProjectionResolution.toProjectionResolution,
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupportRowSpaceInvariantResolution_pairwiseOrthogonal_linearThreeRowParams,
-      rowSpaceInternalInvariantResolution] using hf
-  have hProjectMeanZeroOnRow :
-      ∀ a : {deg : HarmonicPairDegreeIndex // deg ∈ support},
-        ∀ f : CompatibleSignedAllocationState P Q
-            (linearThreeRowParams p q d next) → Rat,
-          f ∈ compatibleRowSpaceSubmodule
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) →
-          finiteMeanZero f → finiteMeanZero (R.project a f) := by
-    have hInv :=
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupportRowSpaceInvariantResolution_project_mean_zero_on_rowSpace_of_scalarProject_linearThreeRowParams
-        (G := G) (P := P) (Q := Q) p q d next
-        hp hCardP hCardQ hnext hOrth hScalarProjectOnRow
-    intro a f hfRow hf0
-    change finiteMeanZero (Rinv.project a f)
-    exact hInv a f hfRow hf0
-  exact
-    linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_degreeRowSpaceFineResolution_data_onRowSpace
-      (P := P) (Q := Q) p q d next
-      (fun a : {deg : HarmonicPairDegreeIndex // deg ∈ support} => a.1)
-      R hSector_le hProjectMeanZeroOnRow
-      hDegreeUpper
-
-/-- Full-Johnson degree-support Section 5.3/5.4 harmonic-sector closure with the scalar projector
-closed internally.  Once the full lifted Johnson decomposition supplies the
-degree-support row-space resolution and the degree buckets are orthogonal, no
-separate scalar-projector mean-zero assumption is needed: it follows from the
-row-space decomposition and the non-scalar bucket mean-zero theorem. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_onRowSpace
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice, uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -1447,202 +1063,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of
       R hSector_le hProjectMeanZeroOnRow
       hDegreeUpper
 
-/-- Same degree-support Section 5.3/5.4 harmonic-sector closure as
-`linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_onRowSpace`,
-but with the natural fine-sector orthogonality input.  The coarser `(ell,m)`
-bucket orthogonality is derived internally from the fine block orthogonality. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_of_pairwiseSectors_onRowSpace
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice, uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hOrth :
-      compatibleHarmonicPairSectorsPairwiseOrthogonal
-        (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (hDegreeUpper :
-      compatibleHarmonicPairDegreeSectorEigenUpperOnMeanZero
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        ((2 : Rat) / 3)) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_onRowSpace
-    (G := G) (P := P) (Q := Q) p q d next
-    hp hCardP hCardQ hnext
-    (compatibleHarmonicPairDegreeSectorsPairwiseOrthogonal_of_pairwiseOrthogonal
-      (P := P) (Q := Q) (θ := linearThreeRowParams p q d next) hOrth)
-    hDegreeUpper
-
-/-- Same degree-support Section 5.3/5.4 harmonic-sector closure as
-`linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_onRowSpace`,
-but with different-degree orthogonality checked directly on active block
-generators.  This is the concrete input needed before the remaining
-same-degree Johnson harmonic block analysis. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_of_degreeBlockGenerators_onRowSpace
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice, uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (hDegreeBlock :
-      ∀ idx idx' : HarmonicPairSectorIndex P Q,
-        (idx.1, idx.2.1) ≠ (idx'.1, idx'.2.1) →
-          ∀ row : ActiveSectorIndex
-              (linearThreeRowParams p q d next) idx.1 idx.2.1,
-          ∀ row' : ActiveSectorIndex
-              (linearThreeRowParams p q d next) idx'.1 idx'.2.1,
-            finiteInner
-              (compatibleBlockGenerator
-                (linearThreeRowParams p q d next)
-                idx.2.2.1 idx.2.2.2 row.1.1 row.1.2)
-              (compatibleBlockGenerator
-                (linearThreeRowParams p q d next)
-                idx'.2.2.1 idx'.2.2.2 row'.1.1 row'.1.2) = 0)
-    (hDegreeUpper :
-      compatibleHarmonicPairDegreeSectorEigenUpperOnMeanZero
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        ((2 : Rat) / 3)) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_fullJohnson_degreeRowSpaceFineResolution_autoScalar_onRowSpace
-    (G := G) (P := P) (Q := Q) p q d next
-    hp hCardP hCardQ hnext
-    (compatibleHarmonicPairDegreeSectorsPairwiseOrthogonal_of_activeBlockGenerator_degree_orthogonal
-      (P := P) (Q := Q) (linearThreeRowParams p q d next) hDegreeBlock)
-    hDegreeUpper
-
-/-- Section 5.3/5.4 harmonic-sector closure with the paper-aligned row-space version of
-row-space projection-resolution.  The sector projections are only required to decompose the row
-space `R = L²(F_1)+L²(F_2)+L²(F_3)`.  The generic row-space spectral reduction
-handles the `R^\perp` component using the fact that the three-projection
-operator has range contained in `R`. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_scalarCountSector_rowSpaceProjectionResolution_data
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (RPR : RowSpaceChosenSectorProjectionResolutionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    SpectralGapCertificate
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) := by
-  classical
-  letI : Fintype RPR.Index := RPR.index_fintype
-  let θ := linearThreeRowParams p q d next
-  let T := compatibleSignedThreeProjectionAverageLinear (P := P) (Q := Q) θ
-  have hCommOn :
-      ∀ a : RPR.Index,
-        ∀ f : CompatibleSignedAllocationState P Q θ → Rat,
-          f ∈ compatibleRowSpaceSubmodule (P := P) (Q := Q) θ →
-            RPR.project a (T f) = T (RPR.project a f) := by
-    intro a f hfRow
-    have hPreserve :
-        ∀ b : RPR.Index,
-          ∀ f' : CompatibleSignedAllocationState P Q θ → Rat,
-            f' ∈ compatibleHarmonicPairSectorOfIndex θ (RPR.label b) →
-              T f' ∈ compatibleHarmonicPairSectorOfIndex θ (RPR.label b) := by
-      intro b f' hf'
-      exact
-        linearThreeRowParams_compatibleSignedThreeProjectionAverageLinear_preserves_harmonicPairSectorSubmodule_all
-          (P := P) (Q := Q) p q d next
-          (RPR.label b).2.2.1 (RPR.label b).2.2.2
-          hp hCardP hCardQ hnext f' hf'
-    change RPR.project a (T f) = T (RPR.project a f)
-    calc
-      RPR.project a (T f)
-          = RPR.project a (T (∑ b : RPR.Index, RPR.project b f)) := by
-            rw [RPR.decomposes_on_rowSpace f hfRow]
-      _ = RPR.project a (∑ b : RPR.Index, T (RPR.project b f)) := by
-            rw [map_sum]
-      _ = ∑ b : RPR.Index, RPR.project a (T (RPR.project b f)) := by
-            rw [map_sum]
-      _ = RPR.project a (T (RPR.project a f)) := by
-            apply Finset.sum_eq_single a
-            · intro b _ hba
-              exact RPR.project_zero_on_other a b (fun hab => hba hab.symm)
-                (T (RPR.project b f))
-                (hPreserve b (RPR.project b f) (RPR.project_mem b f))
-            · intro hnot
-              exact (hnot (Finset.mem_univ a)).elim
-      _ = T (RPR.project a f) := by
-            exact RPR.project_id_on_sector a (T (RPR.project a f))
-              (hPreserve a (RPR.project a f) (RPR.project_mem a f))
-  let R :
-      FineSectorRowSpaceProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q θ)
-        (ι := RPR.Index)
-        T
-        (compatibleRowSpaceSubmodule (P := P) (Q := Q) θ) := {
-    sector := fun a => compatibleHarmonicPairSectorOfIndex θ (RPR.label a)
-    project := RPR.project
-    decomposes_on := by
-      intro f hf
-      exact RPR.decomposes_on_rowSpace f hf
-    project_mem := by
-      intro a f
-      exact RPR.project_mem a f
-    project_commutes_on := hCommOn }
-  have hEig :
-      EigenvalueUpperOnMeanZero
-        (Ω := CompatibleSignedAllocationState P Q θ)
-        (fun f => T f) ((2 : Rat) / 3) :=
-    eigenvalueUpperOnMeanZero_of_rowSpaceFineSectorBounds_sectorMeanZero
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (ι := RPR.Index)
-      (T := T)
-      (rowSpace := compatibleRowSpaceSubmodule (P := P) (Q := Q) θ)
-      R
-      (compatibleSignedThreeProjectionAverageLinear_mem_rowSpace
-        (P := P) (Q := Q) θ)
-      (by norm_num)
-      (by
-        intro a f hf0
-        exact RPR.project_mean_zero a f hf0)
-      (by
-        intro a lambdaK f hf0 hf hfnz hEigBlock
-        rcases harmonicPairSectorIndex_scalar_or_nonScalar
-            (P := P) (Q := Q) (RPR.label a) with hScalar | hNonScalar
-        · exact
-            SC.scalar_eigen_upper (RPR.label a) hScalar
-              lambdaK f hf0 hf hfnz hEigBlock
-        · exact
-            linearThreeRowParams_compatibleHarmonicPairSectorEigenUpper_nonScalar
-              (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
-              (RPR.label a) hNonScalar lambdaK f hf hfnz hEigBlock)
-  exact
-    spectralGapCertificate_of_eigenvalueUpper
-      (Ω := CompatibleSignedAllocationState P Q θ)
-      (T := fun f => T f)
-      (bound := (2 : Rat) / 3)
-      (gap := (1 : Rat) / 3)
-      (by norm_num)
-      hEig
-
-/-- Realification of a row-space fine-block decomposition.  This is the generic
-version of the row-space projection-resolution real decomposition lemma, without requiring the fine
-blocks to be deduplicated as chosen harmonic-pair labels. -/
 theorem fineSectorRowSpace_decomposes_real
     {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι]
     {T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)}
@@ -2349,49 +1769,6 @@ theorem linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_ga
       p q d next hp hCardP hCardQ hnext
       label R hSector_le hProjectMeanZero SC)
 
-/-- Same as
-`linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_scalarCountSectorReal_rowSpaceFineResolution`,
-with Section 5.2 scalar-count closed by the proved shifted-hypergeometric CDF
-inequalities. -/
-theorem linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_shiftedHypergeomCdfInequalities_rowSpaceFineResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairSectorIndex P Q)
-    (R :
-      FineSectorRowSpaceProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairSectorOfIndex
-            (linearThreeRowParams p q d next) (label a))
-    (hProjectMeanZero :
-      ∀ a : ι,
-        ∀ f : CompatibleSignedAllocationState P Q
-            (linearThreeRowParams p q d next) → Rat,
-          finiteMeanZero f → finiteMeanZero (R.project a f)) :
-    OperatorSpectralGapAtLeast
-      (Ω := FixedMarginState (signedFixedMarginModel P Q p d))
-      (fixedMarginDistinctRowPairHeatBathOperator
-        (signedFixedMarginModel P Q p d))
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_scalarCountSectorReal_rowSpaceFineResolution
-    (P := P) (Q := Q) (ι := ι)
-    p q d next hp hCardP hCardQ hnext
-    label R hSector_le hProjectMeanZero
-    (ScalarCountSectorRealEigenData.of_shiftedHypergeomCdfInequalities_all
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext)
-
 theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_rowSpaceFineResolution_onRowSpace
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {ι : Type*} [Fintype ι]
@@ -2574,49 +1951,6 @@ theorem linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_ga
       (P := P) (Q := Q) (ι := ι)
       p q d next hp hCardP hCardQ hnext
       label R hSector_le hProjectMeanZeroOnRow SC)
-
-/-- Shifted-hypergeometric closed version of
-`linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_scalarCountSectorReal_rowSpaceFineResolution_onRowSpace`. -/
-theorem linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_shiftedHypergeomCdfInequalities_rowSpaceFineResolution_onRowSpace
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {ι : Type*} [Fintype ι]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (label : ι → HarmonicPairSectorIndex P Q)
-    (R :
-      FineSectorRowSpaceProjectionResolution
-        (Ω := CompatibleSignedAllocationState P Q
-          (linearThreeRowParams p q d next))
-        (ι := ι)
-        (compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next))
-        (compatibleRowSpaceSubmodule
-          (P := P) (Q := Q) (linearThreeRowParams p q d next)))
-    (hSector_le :
-      ∀ a : ι,
-        R.sector a ≤
-          compatibleHarmonicPairSectorOfIndex
-            (linearThreeRowParams p q d next) (label a))
-    (hProjectMeanZeroOnRow :
-      ∀ a : ι,
-        ∀ f : CompatibleSignedAllocationState P Q
-            (linearThreeRowParams p q d next) → Rat,
-          f ∈ compatibleRowSpaceSubmodule
-            (P := P) (Q := Q) (linearThreeRowParams p q d next) →
-          finiteMeanZero f → finiteMeanZero (R.project a f)) :
-    OperatorSpectralGapAtLeast
-      (Ω := FixedMarginState (signedFixedMarginModel P Q p d))
-      (fixedMarginDistinctRowPairHeatBathOperator
-        (signedFixedMarginModel P Q p d))
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_signedFixedMarginDistinctRowPairHeatBathOperator_gap_from_scalarCountSectorReal_rowSpaceFineResolution_onRowSpace
-    (P := P) (Q := Q) (ι := ι)
-    p q d next hp hCardP hCardQ hnext
-    label R hSector_le hProjectMeanZeroOnRow
-    (ScalarCountSectorRealEigenData.of_shiftedHypergeomCdfInequalities_all
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext)
 
 theorem rowSpaceProjectionResolution_decomposes_real
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -3040,30 +2374,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenU
   norm_num at hBound ⊢
   exact hBound
 
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorReal_rowSpaceProjectionResolution
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (RPR : RowSpaceChosenSectorProjectionResolutionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRealEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  compatibleSignedThreeProjectionAverageLinear_operatorGap_ge_one_third_of_canonicalRealEigenUpper
-    (P := P) (Q := Q) (linearThreeRowParams p q d next)
-    (linearThreeRowParams_compatibleSignedThreeProjection_canonicalRealEigenUpper_of_scalarCountSectorReal_rowSpaceProjectionResolution
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext RPR SC)
-
-/-- Packaged constant-sector three-projection theorem.  Under the sharper
-projection-resolution input saying that scalar-sector projections of mean-zero functions
-vanish, Section 5.3/5.4 harmonic-sector needs no scalar eigenvalue input. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_constantSector_projectionResolution_data
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -3082,100 +2392,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of
     (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext
     PR.decomposition PR.scalar_mean_zero
 
-/-- Three-projection operator gap from the packaged Section 5.2 scalar-count and projection-resolution
-inputs, once the finite mean-zero spectral bridge for the same operator is
-provided.  The Section 5.3/5.4 harmonic-sector non-scalar estimate is internal to the certificate
-used here. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSector_projectionResolution_spectralDecomposition
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ι : Type*} [Fintype ι]
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorEigenData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (Edec : MeanZeroSpectralDecomposition
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ι) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  operatorSpectralGapAtLeast_of_meanZeroSpectralDecomposition
-    (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    Edec
-    (linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_scalarCountSector_projectionResolution_data
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR SC)
-
-/-- Three-projection operator gap with Section 5.2 scalar-count closed by the proved
-shifted-hypergeometric CDF inequalities. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_shiftedHypergeomCdfInequalities_projectionResolution_spectralDecomposition
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ι : Type*} [Fintype ι]
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (Edec : MeanZeroSpectralDecomposition
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ι) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  operatorSpectralGapAtLeast_of_meanZeroSpectralDecomposition
-    (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    Edec
-    (linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_shiftedHypergeomCdfInequalities_projectionResolution_data
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR)
-
-/-- Constant-sector version of the three-projection operator-gap bridge.  Under
-the stronger projection-resolution scalar-vanishing package, Section 5.2 scalar-count is not needed. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_constantSector_projectionResolution_spectralDecomposition
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {ι : Type*} [Fintype ι]
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionConstantSectorProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (Edec : MeanZeroSpectralDecomposition
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ι) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  operatorSpectralGapAtLeast_of_meanZeroSpectralDecomposition
-    (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-    Edec
-    (linearThreeRowParams_compatibleSignedThreeProjection_gap_ge_one_third_of_constantSector_projectionResolution_data
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR)
-
-/-- Three-row operator Poincare gap from the projection-resolution
-decomposition and sectorwise Rayleigh bounds.  This is the Rayleigh-form
-replacement for the explicit global `MeanZeroSpectralDecomposition` bridge. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_sectorRayleigh
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -3360,36 +2576,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_
       (NonScalarHarmonicSpectralData.toRayleighData
         (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext NH).rayleigh_upper
 
-/-- Same three-row Rayleigh bridge with Section 5.3/5.4 harmonic-sector supplied in coefficient-space
-spectral form.  The conversion to sector Rayleigh uses only the proved
-intertwining identity and the non-scalar coefficient-matrix eigenvalue bound. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorRayleigh_projectionResolution_nonScalarCoefficientSpectral
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionCompatibleProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (SC : ScalarCountSectorRayleighData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (NH : NonScalarHarmonicCoefficientSpectralData
-      (P := P) (Q := Q) p q d next) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_scalarCountSectorRayleigh_projectionResolution_nonScalarSpectral
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR SC
-    (NonScalarHarmonicCoefficientSpectralData.toSpectralData
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext NH)
-
-/-- Constant-sector version of the preceding bridge.  If projection-resolution identifies
-the scalar sector with the constant/count direction strongly enough to kill
-mean-zero scalar projections, then the three-projection operator gap only needs
-the Section 5.3/5.4 harmonic-sector non-scalar sector spectral data. -/
 theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_constantSector_projectionResolution_nonScalarSpectral
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -3410,29 +2596,6 @@ theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_
       (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR
       (NonScalarHarmonicSpectralData.toRayleighData
         (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext NH).rayleigh_upper
-
-/-- Constant-sector version with Section 5.3/5.4 harmonic-sector supplied in coefficient-space spectral
-form. -/
-theorem linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_constantSector_projectionResolution_nonScalarCoefficientSpectral
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionConstantSectorProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (NH : NonScalarHarmonicCoefficientSpectralData
-      (P := P) (Q := Q) p q d next) :
-    OperatorSpectralGapAtLeast
-      (Ω := CompatibleSignedAllocationState P Q (linearThreeRowParams p q d next))
-      (fun f =>
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f)
-      ((1 : Rat) / 3) :=
-  linearThreeRowParams_compatibleSignedThreeProjection_operatorGap_ge_one_third_of_constantSector_projectionResolution_nonScalarSpectral
-    (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext PR
-    (NonScalarHarmonicCoefficientSpectralData.toSpectralData
-      (P := P) (Q := Q) p q d next hp hCardP hCardQ hnext NH)
 
 end SignedAllocationState
 

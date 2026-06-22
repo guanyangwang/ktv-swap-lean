@@ -17,27 +17,6 @@ noncomputable def fixedMarginRowTripleHeatBathOperator
     (FixedMarginState M → Rat) → (FixedMarginState M → Rat) :=
   finiteCondExp (fixedMarginRowTripleOutsideKey (M := M) t)
 
-theorem fixedMarginRowTripleHeatBathOperator_eq_zero_iff_fiber_sum_eq_zero
-    {M : FixedMarginModel Row Col}
-    (t : OrderedDistinctTriple Row) (g : FixedMarginState M → Rat) :
-    fixedMarginRowTripleHeatBathOperator (M := M) t g = 0 ↔
-      ∀ X : FixedMarginState M,
-        (∑ Y ∈
-          fiberFinset (fixedMarginRowTripleOutsideKey (M := M) t)
-            (fixedMarginRowTripleOutsideKey (M := M) t X),
-          g Y) = 0 := by
-  unfold fixedMarginRowTripleHeatBathOperator
-  exact
-    finiteCondExp_eq_zero_iff_fiber_sum_eq_zero
-      (Ω := FixedMarginState M)
-      (key := fixedMarginRowTripleOutsideKey (M := M) t) g
-
-noncomputable def fixedMarginRowTripleHeatBathGenerator
-    {M : FixedMarginModel Row Col}
-    (t : OrderedDistinctTriple Row) :
-    (FixedMarginState M → Rat) → (FixedMarginState M → Rat) :=
-  projectionGenerator (fixedMarginRowTripleOutsideKey (M := M) t)
-
 noncomputable def fixedMarginDistinctRowPairHeatBathOperator
     [Nonempty (OrderedDistinctPair Row)]
     (M : FixedMarginModel Row Col) :
@@ -80,34 +59,6 @@ theorem fixedMarginDistinctRowPairHeatBathGenerator_relation
     (Ω := FixedMarginState M)
     (fun p : OrderedDistinctPair Row =>
       fixedMarginRowPairOutsideKey (M := M) p)
-
-theorem fixedMarginDistinctRowTripleHeatBathGenerator_relation
-    [Nonempty (OrderedDistinctTriple Row)]
-    (M : FixedMarginModel Row Col) :
-    OperatorGeneratorRelation
-      (fixedMarginDistinctRowTripleHeatBathOperator M)
-      (fixedMarginDistinctRowTripleHeatBathGenerator M) :=
-  averageProjectionGenerator_relation
-    (Ω := FixedMarginState M)
-    (fun t : OrderedDistinctTriple Row =>
-      fixedMarginRowTripleOutsideKey (M := M) t)
-
-theorem finiteGeneratorDirichlet_fixedMarginDistinctRowPairHeatBathGenerator
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col) (f : FixedMarginState M → Rat) :
-    finiteGeneratorDirichlet
-        (fixedMarginDistinctRowPairHeatBathGenerator M) f =
-      (∑ p : OrderedDistinctPair Row,
-          finiteOperatorDirichlet
-            (fixedMarginRowPairHeatBathOperator (M := M) p) f) /
-        (Fintype.card (OrderedDistinctPair Row) : Rat) := by
-  unfold fixedMarginDistinctRowPairHeatBathGenerator
-    fixedMarginRowPairHeatBathOperator
-  exact
-    finiteGeneratorDirichlet_averageProjectionGenerator
-      (Ω := FixedMarginState M)
-      (fun p : OrderedDistinctPair Row =>
-        fixedMarginRowPairOutsideKey (M := M) p) f
 
 theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_scaled_sum_dirichlet_lower
     [Nonempty (OrderedDistinctPair Row)]
@@ -180,84 +131,6 @@ theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_inner_low
     (choose_two_pos_of_nonempty_orderedDistinctPair Row)
     hLower
 
-noncomputable def FiniteTriangleReductionOperatorData.ofFixedMarginRowPairScaledDirichletLower
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col)
-    {L3 : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    {rowPairCount : Rat}
-    (hCountPos : 0 < rowPairCount)
-    (hLower :
-      ∀ f : FixedMarginState M → Rat, finiteMeanZero f →
-        ((Fintype.card (OrderedDistinctPair Row) : Rat) / rowPairCount) *
-            finiteInner f f ≤
-          ∑ p : OrderedDistinctPair Row,
-            finiteOperatorDirichlet
-              (fixedMarginRowPairHeatBathOperator (M := M) p) f) :
-    FiniteTriangleReductionOperatorData
-      (Ω := FixedMarginState M) L3
-      (fixedMarginDistinctRowPairHeatBathGenerator M) :=
-  FiniteTriangleReductionOperatorData.ofHeatBathGeneratorGap
-    (Ω := FixedMarginState M)
-    (L3 := L3)
-    (LH := fixedMarginDistinctRowPairHeatBathGenerator M)
-    hCountPos
-    (fixedMarginDistinctRowPairHeatBathGenerator_gap_of_scaled_sum_dirichlet_lower
-      (M := M) hCountPos hLower)
-
-noncomputable def FiniteTriangleReductionOperatorData.ofFixedMarginRowPairResidualSumLower
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col)
-    {L3 : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    {rowPairCount : Rat}
-    (hCountPos : 0 < rowPairCount)
-    (hLower :
-      ∀ f : FixedMarginState M → Rat, finiteMeanZero f →
-        ((Fintype.card (OrderedDistinctPair Row) : Rat) / rowPairCount) *
-            finiteInner f f ≤
-          finiteInner f (fixedMarginRowPairHeatBathResidualSum M f)) :
-    FiniteTriangleReductionOperatorData
-      (Ω := FixedMarginState M) L3
-      (fixedMarginDistinctRowPairHeatBathGenerator M) :=
-  FiniteTriangleReductionOperatorData.ofHeatBathGeneratorGap
-    (Ω := FixedMarginState M)
-    (L3 := L3)
-    (LH := fixedMarginDistinctRowPairHeatBathGenerator M)
-    hCountPos
-    (fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_inner_lower
-      (M := M) hCountPos hLower)
-
-/-- Card-normalized Section 4 operator data from a residual-sum Poincare
-inequality.  This is the direct target for the all-row three-row reduction:
-after proving the residual-sum lower bound with row-pair count
-`choose |Row| 2`, the generic assembly can consume this certificate. -/
-noncomputable def FiniteTriangleReductionOperatorData.ofFixedMarginRowPairResidualSumLower_card
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col)
-    {L3 : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    (hLower :
-      ∀ f : FixedMarginState M → Rat, finiteMeanZero f →
-        ((Fintype.card (OrderedDistinctPair Row) : Rat) /
-            ((Fintype.card Row).choose 2 : Rat)) *
-            finiteInner f f ≤
-          finiteInner f (fixedMarginRowPairHeatBathResidualSum M f)) :
-    FiniteTriangleReductionOperatorData
-      (Ω := FixedMarginState M) L3
-      (fixedMarginDistinctRowPairHeatBathGenerator M) :=
-  FiniteTriangleReductionOperatorData.ofHeatBathGeneratorGap
-    (Ω := FixedMarginState M)
-    (L3 := L3)
-    (LH := fixedMarginDistinctRowPairHeatBathGenerator M)
-    (choose_two_pos_of_nonempty_orderedDistinctPair Row)
-    (fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_inner_lower_card
-      (M := M) hLower)
-
-/-- Card-normalized row-pair heat-bath generator gap from the real scaled
-quadratic form for the ordered residual sum `Q = ∑_p (Id - E_p)`.
-
-The ordered normalization is explicit: the real spectral bridge gives
-`2 * ||f||^2 <= <f,Qf>`, and
-`card (OrderedDistinctPair Row) / choose |Row| 2 = 2` rewrites this to the
-Poincare inequality consumed by the heat-bath generator. -/
 theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scaled_quadratic_card
     [Nonempty (OrderedDistinctPair Row)]
     (M : FixedMarginModel Row Col)
@@ -318,54 +191,6 @@ theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scal
   rw [orderedDistinctPair_card_rat_div_choose_eq_two Row]
   exact hRay
 
-noncomputable def FiniteTriangleReductionOperatorData.ofFixedMarginRowPairResidualSumRealScaledQuadratic_card
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col)
-    {L3 : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    (hQuadratic :
-      ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-        finiteMeanZeroEuclidean F →
-          (2 : ℝ) *
-              finiteInnerEuclidean F
-                (ratLinearMapEuclideanExtension
-                  (Ω := FixedMarginState M)
-                  (fixedMarginRowPairHeatBathResidualSumLinear M) F) ≤
-            finiteInnerEuclidean
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumLinear M) F)
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumLinear M) F))
-    (hNonneg :
-      ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-        finiteMeanZeroEuclidean F →
-          0 ≤ finiteInnerEuclidean F
-            (ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathResidualSumLinear M) F))
-    (hKer :
-      ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-        finiteMeanZeroEuclidean F →
-          ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathResidualSumLinear M) F = 0 →
-            F = 0) :
-    FiniteTriangleReductionOperatorData
-      (Ω := FixedMarginState M) L3
-      (fixedMarginDistinctRowPairHeatBathGenerator M) :=
-  FiniteTriangleReductionOperatorData.ofHeatBathGeneratorGap
-    (Ω := FixedMarginState M)
-    (L3 := L3)
-    (LH := fixedMarginDistinctRowPairHeatBathGenerator M)
-    (choose_two_pos_of_nonempty_orderedDistinctPair Row)
-    (fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scaled_quadratic_card
-      (M := M) hQuadratic hNonneg hKer)
-
-/-- Same card-normalized Section 4 gap wrapper, but with positivity of the
-ordered residual sum supplied by the residual-projection construction itself.
-The remaining analytic inputs are the strong quadratic inequality and kernel
-triviality on the mean-zero Euclidean subspace. -/
 theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scaled_quadratic_kernel_card
     [Nonempty (OrderedDistinctPair Row)]
     (M : FixedMarginModel Row Col)
@@ -401,46 +226,6 @@ theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scal
     (fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_nonneg M)
     hKer
 
-/-- Card-normalized Section 4 operator data from the real residual-sum
-quadratic inequality and kernel triviality.  The nonnegativity input is no
-longer external. -/
-noncomputable def FiniteTriangleReductionOperatorData.ofFixedMarginRowPairResidualSumRealScaledQuadraticKernel_card
-    [Nonempty (OrderedDistinctPair Row)]
-    (M : FixedMarginModel Row Col)
-    {L3 : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    (hQuadratic :
-      ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-        finiteMeanZeroEuclidean F →
-          (2 : ℝ) *
-              finiteInnerEuclidean F
-                (ratLinearMapEuclideanExtension
-                  (Ω := FixedMarginState M)
-                  (fixedMarginRowPairHeatBathResidualSumLinear M) F) ≤
-            finiteInnerEuclidean
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumLinear M) F)
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumLinear M) F))
-    (hKer :
-      ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-        finiteMeanZeroEuclidean F →
-          ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathResidualSumLinear M) F = 0 →
-            F = 0) :
-    FiniteTriangleReductionOperatorData
-      (Ω := FixedMarginState M) L3
-      (fixedMarginDistinctRowPairHeatBathGenerator M) :=
-  FiniteTriangleReductionOperatorData.ofHeatBathGeneratorGap
-    (Ω := FixedMarginState M)
-    (L3 := L3)
-    (LH := fixedMarginDistinctRowPairHeatBathGenerator M)
-    (choose_two_pos_of_nonempty_orderedDistinctPair Row)
-    (fixedMarginDistinctRowPairHeatBathGenerator_gap_of_residualSum_real_scaled_quadratic_kernel_card
-      (M := M) hQuadratic hKer)
-
 theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_triple_local_eigenvalue_eq_zero_or_ge_kernel_card
     [Nonempty (OrderedDistinctPair Row)]
     (M : FixedMarginModel Row Col)
@@ -468,23 +253,6 @@ theorem fixedMarginDistinctRowPairHeatBathGenerator_gap_of_triple_local_eigenval
     (fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_two_mul_inner_le_norm_of_triple_local_eigenvalue_eq_zero_or_ge
       (M := M) hLocalEig)
     hKer
-
-theorem finiteGeneratorDirichlet_fixedMarginDistinctRowTripleHeatBathGenerator
-    [Nonempty (OrderedDistinctTriple Row)]
-    (M : FixedMarginModel Row Col) (f : FixedMarginState M → Rat) :
-    finiteGeneratorDirichlet
-        (fixedMarginDistinctRowTripleHeatBathGenerator M) f =
-      (∑ t : OrderedDistinctTriple Row,
-          finiteOperatorDirichlet
-            (fixedMarginRowTripleHeatBathOperator (M := M) t) f) /
-        (Fintype.card (OrderedDistinctTriple Row) : Rat) := by
-  unfold fixedMarginDistinctRowTripleHeatBathGenerator
-    fixedMarginRowTripleHeatBathOperator
-  exact
-    finiteGeneratorDirichlet_averageProjectionGenerator
-      (Ω := FixedMarginState M)
-      (fun t : OrderedDistinctTriple Row =>
-        fixedMarginRowTripleOutsideKey (M := M) t) f
 
 noncomputable def fixedMarginDistinctRectangleRowPairHeatBathOperator
     {M : FixedMarginModel Row Col}
@@ -803,16 +571,6 @@ noncomputable def fixedMarginRowPairFiberOrderedDistinctColumnSwapStepList
         (M := M) p X steps
         (fixedMarginRowPairFiberOrderedDistinctColumnSwapStep (M := M) p X c Y)
 
-def FixedMarginRowPairFiberOrderedDistinctColumnSwapStepConnected
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X : FixedMarginState M) : Prop :=
-  ∀ Y Z : {Y : FixedMarginState M //
-      fixedMarginRowPairOutsideKey (M := M) p Y =
-        fixedMarginRowPairOutsideKey (M := M) p X},
-    ∃ steps : List (OrderedDistinctPair Col),
-      fixedMarginRowPairFiberOrderedDistinctColumnSwapStepList
-        (M := M) p X steps Y = Z
-
 theorem fixedMarginRowPairFiberTopActiveFixedCardSubtype_step
     {M : FixedMarginModel Row Col}
     (p : OrderedDistinctPair Row) (X : FixedMarginState M)
@@ -839,68 +597,6 @@ theorem fixedMarginRowPairFiberTopActiveFixedCardSubtype_step
     fixedMarginAllOrderedDistinctRectangles_stepOnState_val,
     fixedMarginRowPairTopActiveColumns_swapStep_eq_fixedCardSubsetSwapFinset,
     hActive]
-
-theorem fixedMarginRowPairFiberOrderedDistinctColumnSwapStep_topActive_of_left_mem_right_not_mem
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X : FixedMarginState M)
-    (c : OrderedDistinctPair Col)
-    (Y : {Y : FixedMarginState M //
-      fixedMarginRowPairOutsideKey (M := M) p Y =
-        fixedMarginRowPairOutsideKey (M := M) p X})
-    (hc₁A : c.1.1 ∈ fixedMarginRowPairActiveColumns X.1 p)
-    (hc₂A : c.1.2 ∈ fixedMarginRowPairActiveColumns X.1 p)
-    (hc₁Y : c.1.1 ∈ fixedMarginRowPairTopActiveColumns Y.1.1 p)
-    (hc₂Y : c.1.2 ∉ fixedMarginRowPairTopActiveColumns Y.1.1 p) :
-    fixedMarginRowPairTopActiveColumns
-        (fixedMarginRowPairFiberOrderedDistinctColumnSwapStep
-          (M := M) p X c Y).1.1 p =
-      insert c.1.2
-        ((fixedMarginRowPairTopActiveColumns Y.1.1 p).erase c.1.1) := by
-  have hStep :=
-    congrArg Subtype.val
-      (fixedMarginRowPairFiberTopActiveFixedCardSubtype_step
-        (M := M) p X c Y)
-  have hSubsetStep :=
-    fixedCardSubsetSwapStep_val_of_left_mem_right_not_mem
-      (A := fixedMarginRowPairActiveColumns X.1 p)
-      (k := (fixedMarginRowPairTopActiveColumns X.1 p).card)
-      (c := c)
-      (S := fixedMarginRowPairFiberTopActiveFixedCardSubtype
-        (M := M) p X Y)
-      hc₁A hc₂A hc₁Y hc₂Y
-  simpa [fixedMarginRowPairFiberTopActiveFixedCardSubtype] using
-    hStep.trans hSubsetStep
-
-theorem fixedMarginRowPairFiberOrderedDistinctColumnSwapStep_topActive_of_right_mem_left_not_mem
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X : FixedMarginState M)
-    (c : OrderedDistinctPair Col)
-    (Y : {Y : FixedMarginState M //
-      fixedMarginRowPairOutsideKey (M := M) p Y =
-        fixedMarginRowPairOutsideKey (M := M) p X})
-    (hc₁A : c.1.1 ∈ fixedMarginRowPairActiveColumns X.1 p)
-    (hc₂A : c.1.2 ∈ fixedMarginRowPairActiveColumns X.1 p)
-    (hc₁Y : c.1.1 ∉ fixedMarginRowPairTopActiveColumns Y.1.1 p)
-    (hc₂Y : c.1.2 ∈ fixedMarginRowPairTopActiveColumns Y.1.1 p) :
-    fixedMarginRowPairTopActiveColumns
-        (fixedMarginRowPairFiberOrderedDistinctColumnSwapStep
-          (M := M) p X c Y).1.1 p =
-      insert c.1.1
-        ((fixedMarginRowPairTopActiveColumns Y.1.1 p).erase c.1.2) := by
-  have hStep :=
-    congrArg Subtype.val
-      (fixedMarginRowPairFiberTopActiveFixedCardSubtype_step
-        (M := M) p X c Y)
-  have hSubsetStep :=
-    fixedCardSubsetSwapStep_val_of_right_mem_left_not_mem
-      (A := fixedMarginRowPairActiveColumns X.1 p)
-      (k := (fixedMarginRowPairTopActiveColumns X.1 p).card)
-      (c := c)
-      (S := fixedMarginRowPairFiberTopActiveFixedCardSubtype
-        (M := M) p X Y)
-      hc₁A hc₂A hc₁Y hc₂Y
-  simpa [fixedMarginRowPairFiberTopActiveFixedCardSubtype] using
-    hStep.trans hSubsetStep
 
 theorem fixedMarginRowPairFiberTopActiveFixedCardEquiv_step_conjugates
     {M : FixedMarginModel Row Col}
@@ -964,19 +660,6 @@ theorem transportOperator_fixedMarginRowPairFiberOrderedDistinctColumnSwapOperat
       (fixedMarginRowPairFiberTopActiveFixedCardEquiv (M := M) p X)
       (fixedMarginRowPairFiberTopActiveFixedCardEquiv_step_conjugates
         (M := M) p X)
-
-theorem fixedMarginRowPairOrderedDistinctColumnSwapOperator_eq_fiberOperator
-    [Nonempty (OrderedDistinctPair Col)]
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (X : FixedMarginState M)
-    (g : FixedMarginState M → Rat)
-    (Y : {Y : FixedMarginState M //
-      fixedMarginRowPairOutsideKey (M := M) p Y =
-        fixedMarginRowPairOutsideKey (M := M) p X}) :
-    fixedMarginRowPairOrderedDistinctColumnSwapOperator (M := M) p g Y.1 =
-      fixedMarginRowPairFiberOrderedDistinctColumnSwapOperator
-        (M := M) p X (fun Z => g Z.1) Y := by
-  rfl
 
 theorem fixedMarginRowPair_fiberOperator_dirichlet_eq_sum
     [Nonempty (OrderedDistinctPair Col)]
@@ -1099,19 +782,6 @@ theorem fixedMarginRowPair_fiberwiseCenteredGap_of_fixedCardSubsetGap
       · intro hX
         simp at hX
     simp [hEmpty]
-
-theorem fixedMarginOrderedDistinctRectangleStepOperator_fixes_rowPairFiberFunction
-    {M : FixedMarginModel Row Col}
-    (i : OrderedDistinctRectangleIndex Row Col)
-    (f : FixedMarginState M → Rat)
-    (F : (Row → Col → Option Bool) → Rat)
-    (hf : ∀ X : FixedMarginState M,
-      f X = F (fixedMarginRowPairOutsideKey (M := M) i.1 X)) :
-    fixedMarginOrderedDistinctRectangleStepOperator (M := M) i f = f := by
-  funext X
-  unfold fixedMarginOrderedDistinctRectangleStepOperator
-  rw [hf, hf]
-  rw [fixedMarginRowPairOutsideKey_stepOnState_orderedDistinctRectangle]
 
 theorem fixedMarginOrderedDistinctRectangleStepOperator_fixes_rowPairHeatBath
     {M : FixedMarginModel Row Col}
@@ -1304,37 +974,6 @@ noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrder
   exact C.congr hTHglob.symm
     (fixedMarginOrderedRectangleSwapOperator_eq_average_stepOperator M).symm
 
-noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedRectangleLocalJohnson
-    [Nonempty Row] [Nonempty Col]
-    (M : FixedMarginModel Row Col)
-    (TH : OrderedRectangleIndex Row Col →
-      (FixedMarginState M → Rat) → (FixedMarginState M → Rat))
-    {THglob : (FixedMarginState M → Rat) → (FixedMarginState M → Rat)}
-    {colPairCount : Rat}
-    (hTHglob : THglob = averageOperator TH)
-    (hCol : 0 < colPairCount)
-    (D : ∀ i : OrderedRectangleIndex Row Col,
-      LocalJohnsonHeatBathSwapData
-        (Ω := FixedMarginState M)
-        (TH i)
-        (fixedMarginOrderedRectangleStepOperator (M := M) i))
-    (hColEq : ∀ i : OrderedRectangleIndex Row Col,
-      (D i).colPairCount = colPairCount) :
-    FiniteSwapDirichletComparisonOnMeanZeroData
-      (Ω := FixedMarginState M) THglob (fixedMarginOrderedRectangleSwapOperator M) :=
-  FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedRectangleLocal
-    M TH hTHglob hCol
-    (by
-      intro i f hf0
-      have hLocal :=
-        (D i).toMeanZeroComparison.dirichlet_comparison f hf0
-      change
-        ((1 : Rat) / (D i).colPairCount) *
-            finiteOperatorDirichlet (TH i) f ≤
-          finiteOperatorDirichlet
-            (fixedMarginOrderedRectangleStepOperator (M := M) i) f at hLocal
-      simpa [hColEq i] using hLocal)
-
 noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedDistinctRectangleLocal
     [Nonempty (OrderedDistinctPair Row)]
     [Nonempty (OrderedDistinctPair Col)]
@@ -1397,31 +1036,6 @@ noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrder
             (fixedMarginOrderedDistinctRectangleStepOperator (M := M) i) f at hLocal
       simpa [hColEq i] using hLocal)
 
-noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedDistinctRectangleRowPairHeatBathLocal
-    [Nonempty (OrderedDistinctPair Row)]
-    [Nonempty (OrderedDistinctPair Col)]
-    (M : FixedMarginModel Row Col)
-    {colPairCount : Rat}
-    (hCol : 0 < colPairCount)
-    (hLocal :
-      ∀ i : OrderedDistinctRectangleIndex Row Col,
-        ∀ f : FixedMarginState M → Rat, finiteMeanZero f →
-          ((1 : Rat) / colPairCount) *
-              finiteOperatorDirichlet
-                (fixedMarginDistinctRectangleRowPairHeatBathOperator (M := M) i) f ≤
-            finiteOperatorDirichlet
-              (fixedMarginOrderedDistinctRectangleStepOperator (M := M) i) f) :
-    FiniteSwapDirichletComparisonOnMeanZeroData
-      (Ω := FixedMarginState M)
-      (fixedMarginDistinctRowPairHeatBathOperator M)
-      (fixedMarginOrderedDistinctRectangleSwapOperator M) :=
-  FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedDistinctRectangleLocal
-    M
-    (fun i : OrderedDistinctRectangleIndex Row Col =>
-      fixedMarginDistinctRectangleRowPairHeatBathOperator (M := M) i)
-    (fixedMarginDistinctRectangleRowPairHeatBathAverage_eq_rowPairHeatBath M).symm
-    hCol hLocal
-
 noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedLocal
     [Nonempty (OrderedDistinctPair Row)]
     [Nonempty (OrderedDistinctPair Col)]
@@ -1482,88 +1096,6 @@ noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPa
             (fixedMarginRowPairOrderedDistinctColumnSwapOperator
               (M := M) p) f at hLocal
       simpa [hColEq p] using hLocal)
-
-noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedCenteredLocal
-    [Nonempty (OrderedDistinctPair Row)]
-    [Nonempty (OrderedDistinctPair Col)]
-    (M : FixedMarginModel Row Col)
-    {colPairCount : Rat}
-    (hCol : 0 < colPairCount)
-    (hCentered :
-      ∀ p : OrderedDistinctPair Row,
-        ∀ f : FixedMarginState M → Rat,
-          ((1 : Rat) / colPairCount) *
-              finiteInner
-                (fun X => f X -
-                  fixedMarginRowPairHeatBathOperator (M := M) p f X)
-                (fun X => f X -
-                  fixedMarginRowPairHeatBathOperator (M := M) p f X) ≤
-            finiteOperatorDirichlet
-              (fixedMarginRowPairOrderedDistinctColumnSwapOperator
-                (M := M) p) f) :
-    FiniteSwapDirichletComparisonOnMeanZeroData
-      (Ω := FixedMarginState M)
-      (fixedMarginDistinctRowPairHeatBathOperator M)
-      (fixedMarginOrderedDistinctRectangleSwapOperator M) :=
-  FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedLocal
-    (M := M) hCol
-    (by
-      intro p f _hf0
-      have h := hCentered p f
-      unfold fixedMarginRowPairHeatBathOperator at h ⊢
-      rw [finiteOperatorDirichlet_finiteCondExp_eq_centered_norm]
-      exact h)
-
-noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedCenteredGap
-    [Nonempty (OrderedDistinctPair Row)]
-    [Nonempty (OrderedDistinctPair Col)]
-    (M : FixedMarginModel Row Col)
-    {colPairCount : Rat}
-    (hCol : 0 < colPairCount)
-    (hDirCentered :
-      ∀ p : OrderedDistinctPair Row,
-        ∀ f : FixedMarginState M → Rat,
-          finiteOperatorDirichlet
-              (fixedMarginRowPairOrderedDistinctColumnSwapOperator
-                (M := M) p) f =
-            finiteOperatorDirichlet
-              (fixedMarginRowPairOrderedDistinctColumnSwapOperator
-                (M := M) p)
-              (f - fixedMarginRowPairHeatBathOperator (M := M) p f))
-    (hGap :
-      ∀ p : OrderedDistinctPair Row,
-        ∀ g : FixedMarginState M → Rat,
-          fixedMarginRowPairHeatBathOperator (M := M) p g = 0 →
-            ((1 : Rat) / colPairCount) * finiteInner g g ≤
-              finiteOperatorDirichlet
-                (fixedMarginRowPairOrderedDistinctColumnSwapOperator
-                  (M := M) p) g) :
-    FiniteSwapDirichletComparisonOnMeanZeroData
-      (Ω := FixedMarginState M)
-      (fixedMarginDistinctRowPairHeatBathOperator M)
-      (fixedMarginOrderedDistinctRectangleSwapOperator M) :=
-  FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedComparisonData
-    (M := M) hCol
-    (fun p =>
-      FiniteSwapDirichletComparisonOnMeanZeroData.ofCenteredGap
-        (Ω := FixedMarginState M)
-        (key := fixedMarginRowPairOutsideKey (M := M) p)
-        (Tsw := fixedMarginRowPairOrderedDistinctColumnSwapOperator
-          (M := M) p)
-        hCol
-        (by
-          intro f
-          have h := hDirCentered p f
-          unfold fixedMarginRowPairHeatBathOperator at h
-          exact h)
-        (by
-          intro g hg
-          exact hGap p g (by
-            unfold fixedMarginRowPairHeatBathOperator
-            exact hg)))
-    (by
-      intro p
-      rfl)
 
 noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPairColumnAveragedSelfAdjointCenteredGap
     [Nonempty (OrderedDistinctPair Row)]
@@ -1683,42 +1215,6 @@ noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginRowPa
           (gamma := (1 : Rat) / colPairCount)
           (hFiber p) g hg)
 
-noncomputable def FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedDistinctRectangleRowPairHeatBathLocalJohnson
-    [Nonempty (OrderedDistinctPair Row)]
-    [Nonempty (OrderedDistinctPair Col)]
-    (M : FixedMarginModel Row Col)
-    {colPairCount : Rat}
-    (hCol : 0 < colPairCount)
-    (D : ∀ i : OrderedDistinctRectangleIndex Row Col,
-      LocalJohnsonHeatBathSwapData
-        (Ω := FixedMarginState M)
-        (fixedMarginDistinctRectangleRowPairHeatBathOperator (M := M) i)
-        (fixedMarginOrderedDistinctRectangleStepOperator (M := M) i))
-    (hColEq : ∀ i : OrderedDistinctRectangleIndex Row Col,
-      (D i).colPairCount = colPairCount) :
-    FiniteSwapDirichletComparisonOnMeanZeroData
-      (Ω := FixedMarginState M)
-      (fixedMarginDistinctRowPairHeatBathOperator M)
-      (fixedMarginOrderedDistinctRectangleSwapOperator M) :=
-  FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginOrderedDistinctRectangleLocalJohnson
-    M
-    (fun i : OrderedDistinctRectangleIndex Row Col =>
-      fixedMarginDistinctRectangleRowPairHeatBathOperator (M := M) i)
-    (fixedMarginDistinctRectangleRowPairHeatBathAverage_eq_rowPairHeatBath M).symm
-    hCol D hColEq
-
-theorem fixedMarginOrderedRectangleSwapOperator_eq_kernel_apply
-    [Nonempty Row] [Nonempty Col] (M : FixedMarginModel Row Col) :
-    fixedMarginOrderedRectangleSwapOperator M =
-      (fixedMarginOrderedRectangleSwapKernel M).apply := rfl
-
-theorem fixedMarginOrderedDistinctRectangleSwapOperator_eq_kernel_apply
-    [Nonempty (OrderedDistinctPair Row)]
-    [Nonempty (OrderedDistinctPair Col)]
-    (M : FixedMarginModel Row Col) :
-    fixedMarginOrderedDistinctRectangleSwapOperator M =
-      (fixedMarginOrderedDistinctRectangleSwapKernel M).apply := rfl
-
 noncomputable def fixedMarginOrderedRectangleLazySwapKernel
     [Nonempty Row] [Nonempty Col] (M : FixedMarginModel Row Col)
     (scale : Rat) (hScaleNonneg : 0 ≤ scale) (hScaleLeOne : scale ≤ 1) :
@@ -1742,20 +1238,6 @@ noncomputable def fixedMarginOrderedDistinctRectangleLazySwapOperator
     (FixedMarginState M → Rat) → (FixedMarginState M → Rat) :=
   (fixedMarginOrderedDistinctRectangleLazySwapKernel M ((1 : Rat) / 2)
     (by norm_num) (by norm_num)).apply
-
-theorem fixedMarginOrderedRectangleLazySwapKernel_apply_eq_operatorConvexCombination
-    [Nonempty Row] [Nonempty Col] (M : FixedMarginModel Row Col)
-    (scale : Rat) (hScaleNonneg : 0 ≤ scale) (hScaleLeOne : scale ≤ 1)
-    (f : FixedMarginState M → Rat) :
-    (fixedMarginOrderedRectangleLazySwapKernel M scale hScaleNonneg hScaleLeOne).apply f =
-      operatorConvexCombination
-        (Ω := FixedMarginState M) scale
-        (fixedMarginOrderedRectangleSwapKernel M).apply f := by
-  unfold fixedMarginOrderedRectangleLazySwapKernel
-  exact
-    FiniteMarkovKernel.apply_lazyFromActive_eq_operatorConvexCombination
-      (Ω := FixedMarginState M) scale hScaleNonneg hScaleLeOne
-      (fixedMarginOrderedRectangleSwapKernel M) f
 
 theorem fixedMarginOrderedDistinctRectangleLazySwapKernel_apply_eq_operatorConvexCombination
     [Nonempty (OrderedDistinctPair Row)]

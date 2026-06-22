@@ -661,102 +661,6 @@ theorem mixedFeasibleCountWeightedSumReal_eq_baseBessel
               F (e.symm y)) := by
           rfl
 
-theorem mixedFeasibleCountWeightedInnerReal_eq_baseBessel
-    (p q : Nat) (δ : Fin 3 → Int)
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hneg : mixedNegOffsetTotal δ ≤ q)
-    (F G : MixedFeasibleCountState p q δ → ℝ) :
-    mixedFeasibleCountWeightedInnerReal p q δ F G =
-      (((Nat.factorial p * Nat.factorial q : Nat) : ℝ) *
-        linearCountBesselWeightedInnerReal (mixedRowAbsOffset δ)
-          (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-            F ((mixedFeasibleBaseCountEquiv p q δ hp hneg).symm y))
-          (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-            G ((mixedFeasibleBaseCountEquiv p q δ hp hneg).symm y))) := by
-  classical
-  let e := mixedFeasibleBaseCountEquiv p q δ hp hneg
-  let scale : ℝ := ((Nat.factorial p * Nat.factorial q : Nat) : ℝ)
-  calc
-    mixedFeasibleCountWeightedInnerReal p q δ F G =
-        ∑ y : CountSimplex3 (mixedBaseTotal q δ),
-          scale *
-            linearCountBesselWeightReal (mixedRowAbsOffset δ) y *
-            F (e.symm y) * G (e.symm y) := by
-          unfold mixedFeasibleCountWeightedInnerReal
-          refine Fintype.sum_equiv e
-            (fun x : MixedFeasibleCountState p q δ =>
-              mixedCountFiberWeightReal p q δ x.1 * F x * G x)
-            (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-              scale *
-                linearCountBesselWeightReal (mixedRowAbsOffset δ) y *
-                F (e.symm y) * G (e.symm y)) ?_
-          intro x
-          have hWeight :=
-            mixedCountFiberWeightReal_eq_factorial_besselWeight_base p q δ x
-          calc
-            mixedCountFiberWeightReal p q δ x.1 * F x * G x =
-                (scale *
-                  linearCountBesselWeightReal (mixedRowAbsOffset δ)
-                    (mixedFeasibleBaseCountSimplex p q δ x)) * F x * G x := by
-                  exact congrArg (fun w : ℝ => w * F x * G x) hWeight
-            _ =
-                scale *
-                  linearCountBesselWeightReal (mixedRowAbsOffset δ) (e x) *
-                    F (e.symm (e x)) * G (e.symm (e x)) := by
-                  have hBase :
-                      e x = mixedFeasibleBaseCountSimplex p q δ x := rfl
-                  have hBack : e.symm (e x) = x := e.left_inv x
-                  have hBackBase :
-                      e.symm (mixedFeasibleBaseCountSimplex p q δ x) = x := by
-                    simp [← hBase, hBack]
-                  rw [hBase, hBackBase]
-    _ =
-        scale *
-          (∑ y : CountSimplex3 (mixedBaseTotal q δ),
-            linearCountBesselWeightReal (mixedRowAbsOffset δ) y *
-              F (e.symm y) * G (e.symm y)) := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro y _
-          ring
-    _ =
-        scale *
-          linearCountBesselWeightedInnerReal (mixedRowAbsOffset δ)
-            (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-              F (e.symm y))
-            (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-              G (e.symm y)) := by
-          rfl
-
-theorem mixedFeasibleCountWeightedMeanZeroReal_iff_baseBessel
-    (p q : Nat) (δ : Fin 3 → Int)
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hneg : mixedNegOffsetTotal δ ≤ q)
-    (F : MixedFeasibleCountState p q δ → ℝ) :
-    mixedFeasibleCountWeightedMeanZeroReal p q δ F ↔
-      linearCountBesselWeightedMeanZeroReal (mixedRowAbsOffset δ)
-        (fun y : CountSimplex3 (mixedBaseTotal q δ) =>
-          F ((mixedFeasibleBaseCountEquiv p q δ hp hneg).symm y)) := by
-  classical
-  have hscale :
-      (((Nat.factorial p * Nat.factorial q : Nat) : ℝ) ≠ 0) := by
-    exact ne_of_gt (by
-      exact_mod_cast Nat.mul_pos (Nat.factorial_pos p) (Nat.factorial_pos q))
-  constructor
-  · intro hF
-    unfold mixedFeasibleCountWeightedMeanZeroReal at hF
-    unfold linearCountBesselWeightedMeanZeroReal
-    rw [mixedFeasibleCountWeightedSumReal_eq_baseBessel
-      (p := p) (q := q) (δ := δ) hp hneg F] at hF
-    exact (mul_eq_zero.mp hF).resolve_left hscale
-  · intro hF
-    unfold mixedFeasibleCountWeightedMeanZeroReal
-    rw [mixedFeasibleCountWeightedSumReal_eq_baseBessel
-      (p := p) (q := q) (δ := δ) hp hneg F]
-    unfold linearCountBesselWeightedMeanZeroReal at hF
-    rw [hF]
-    ring
-
 theorem sum_mixedCountFiberWeightReal_eq_feasibleSubtype
     (p q : Nat) (δ : Fin 3 → Int) (F : CountSimplex3 q → ℝ) :
     (∑ x : CountSimplex3 q, mixedCountFiberWeightReal p q δ x * F x) =
@@ -1406,28 +1310,6 @@ theorem mixedCompatibleCountWeightedInnerReal_operator_eq_feasible_extend
     funext x
     simp [mixedFeasibleCountExtendReal, x.2]
   rw [hF, hG]
-
-theorem mixedFeasibleCountWeightedSumReal_ext
-    (p q : Nat) (δ : Fin 3 → Int)
-    {F G : MixedFeasibleCountState p q δ → ℝ}
-    (hFG : ∀ x, F x = G x) :
-    mixedFeasibleCountWeightedSumReal p q δ F =
-      mixedFeasibleCountWeightedSumReal p q δ G := by
-  unfold mixedFeasibleCountWeightedSumReal
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [hFG x]
-
-theorem mixedFeasibleCountWeightedInnerReal_ext
-    (p q : Nat) (δ : Fin 3 → Int)
-    {F F' G G' : MixedFeasibleCountState p q δ → ℝ}
-    (hF : ∀ x, F x = F' x) (hG : ∀ x, G x = G' x) :
-    mixedFeasibleCountWeightedInnerReal p q δ F G =
-      mixedFeasibleCountWeightedInnerReal p q δ F' G' := by
-  unfold mixedFeasibleCountWeightedInnerReal
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [hF x, hG x]
 
 theorem mixedFeasibleCountWeightedInnerReal_comm
     (p q : Nat) (δ : Fin 3 → Int)
@@ -2183,84 +2065,6 @@ theorem mixedFeasibleCountConditionalProjectionReal_coordLipschitz_of_fiberCoupl
     (hp := hp) (hnext := hnext) (i := i) (x := x.1) (y := y.1)
     (x.2 i) (y.2 i) C F L hL hF
 
-theorem mixedFeasibleCountHeatBathContractsReal_of_fiberCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hp : (p : Int) = (q : Int) + fin3IntTotal δ}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hCouplings : MixedCountFiberCouplings p q δ next hnext) :
-    MixedFeasibleCountHeatBathContractsReal
-      p q δ next hp hnext ((2 : ℝ) / 3) := by
-  intro F L hL hF x y
-  let E := mixedFeasibleCountExtendReal p q δ F
-  change
-    |mixedCountHeatBathOperatorReal p q δ next hnext E x.1 -
-      mixedCountHeatBathOperatorReal p q δ next hnext E y.1| ≤
-      (((2 : ℝ) / 3) * L) *
-        (mixedFeasibleCountDistance p q δ x y : ℝ)
-  have hAvg :
-      |mixedCountHeatBathOperatorReal p q δ next hnext E x.1 -
-        mixedCountHeatBathOperatorReal p q δ next hnext E y.1| ≤
-        (∑ i : Fin 3,
-          |mixedCountConditionalProjectionReal p q δ next hnext i E x.1 -
-            mixedCountConditionalProjectionReal p q δ next hnext i E y.1|) / 3 := by
-    rw [mixedCountHeatBathOperatorReal_eq_sum_conditionalProjectionReal
-        (p := p) (q := q) (δ := δ) (next := next) hnext E x.1,
-      mixedCountHeatBathOperatorReal_eq_sum_conditionalProjectionReal
-        (p := p) (q := q) (δ := δ) (next := next) hnext E y.1]
-    have hDiff :
-        (∑ i : Fin 3,
-            mixedCountConditionalProjectionReal p q δ next hnext i E x.1) / 3 -
-            (∑ i : Fin 3,
-              mixedCountConditionalProjectionReal p q δ next hnext i E y.1) / 3 =
-          (∑ i : Fin 3,
-            (mixedCountConditionalProjectionReal p q δ next hnext i E x.1 -
-              mixedCountConditionalProjectionReal p q δ next hnext i E y.1)) / 3 := by
-      have hSumSub :
-          (∑ i : Fin 3,
-            (mixedCountConditionalProjectionReal p q δ next hnext i E x.1 -
-              mixedCountConditionalProjectionReal p q δ next hnext i E y.1)) =
-            (∑ i : Fin 3,
-              mixedCountConditionalProjectionReal p q δ next hnext i E x.1) -
-              (∑ i : Fin 3,
-                mixedCountConditionalProjectionReal p q δ next hnext i E y.1) := by
-        rw [Finset.sum_sub_distrib]
-      rw [hSumSub]
-      ring
-    rw [hDiff, abs_div]
-    have hThree : |(3 : ℝ)| = 3 := by norm_num
-    rw [hThree]
-    exact div_le_div_of_nonneg_right
-      (Finset.abs_sum_le_sum_abs _ _) (by norm_num)
-  have hEach :
-      (∑ i : Fin 3,
-          |mixedCountConditionalProjectionReal p q δ next hnext i E x.1 -
-            mixedCountConditionalProjectionReal p q δ next hnext i E y.1|) ≤
-        ∑ i : Fin 3,
-          L * (natAbsDiff (countCoord i x.1) (countCoord i y.1) : ℝ) := by
-    apply Finset.sum_le_sum
-    intro i _
-    rcases hCouplings i x.1 y.1 with ⟨C⟩
-    exact
-      mixedFeasibleCountConditionalProjectionReal_coordLipschitz_of_fiberCoupling
-        (hp := hp) (hnext := hnext) C F L hL hF
-  have hDiv :
-      (∑ i : Fin 3,
-          |mixedCountConditionalProjectionReal p q δ next hnext i E x.1 -
-            mixedCountConditionalProjectionReal p q δ next hnext i E y.1|) / 3 ≤
-        (∑ i : Fin 3,
-          L * (natAbsDiff (countCoord i x.1) (countCoord i y.1) : ℝ)) / 3 := by
-    exact div_le_div_of_nonneg_right hEach (by norm_num)
-  have hTarget :
-      (∑ i : Fin 3,
-          L * (natAbsDiff (countCoord i x.1) (countCoord i y.1) : ℝ)) / 3 =
-        (((2 : ℝ) / 3) * L) *
-          (mixedFeasibleCountDistance p q δ x y : ℝ) := by
-    unfold mixedFeasibleCountDistance countGraphDistance countL1Distance
-    rw [← Finset.mul_sum]
-    norm_num
-    ring
-  exact le_trans hAvg (le_trans hDiv (le_of_eq hTarget))
-
 theorem mixedFeasibleCountHeatBathContractsReal_of_conditionalProjection_coordLipschitzReal
     {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
     {hp : (p : Int) = (q : Int) + fin3IntTotal δ}
@@ -2658,20 +2462,6 @@ theorem mixedFeasibleCountHeatBathContractsReal_of_adjacentFiberCouplings
       (p := p) (q := q) (δ := δ) (next := next)
       (hp := hp) (hnext := hnext) hAdj)
 
-theorem mixedFeasibleCountHeatBathContractsReal_of_feasibleAdjacentCompletionWeightCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hp : (p : Int) = (q : Int) + fin3IntTotal δ}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hWeight : MixedFeasibleAdjacentCompletionWeightCouplings p q δ next) :
-    MixedFeasibleCountHeatBathContractsReal
-      p q δ next hp hnext ((2 : ℝ) / 3) :=
-  mixedFeasibleCountHeatBathContractsReal_of_adjacentFiberCouplings
-    (p := p) (q := q) (δ := δ) (next := next)
-    (hp := hp) (hnext := hnext)
-    (mixedFeasibleCountAdjacentFiberCouplings_of_completionWeightCouplings
-      (p := p) (q := q) (δ := δ) (next := next)
-      (hnext := hnext) hWeight)
-
 theorem mixedFeasibleCountAdjacentFiberCouplings_of_global
     {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
     {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
@@ -2679,23 +2469,6 @@ theorem mixedFeasibleCountAdjacentFiberCouplings_of_global
     MixedFeasibleCountAdjacentFiberCouplings p q δ next hnext := by
   intro i a ha ha1 _hfa _hfa1
   exact hAdj i a ha ha1
-
-theorem mixedFeasibleCountHeatBathContractsReal_of_adjacentCompletionWeightCouplings
-    {p q : Nat} {δ : Fin 3 → Int} {next : Fin 3 → Fin 3}
-    {hp : (p : Int) = (q : Int) + fin3IntTotal δ}
-    {hnext : ∀ i : Fin 3, next i ∈ remainingRows i}
-    (hWeight : MixedAdjacentCompletionWeightCouplings p q δ next) :
-    MixedFeasibleCountHeatBathContractsReal
-      p q δ next hp hnext ((2 : ℝ) / 3) :=
-  mixedFeasibleCountHeatBathContractsReal_of_adjacentFiberCouplings
-    (p := p) (q := q) (δ := δ) (next := next)
-    (hp := hp) (hnext := hnext)
-    (mixedFeasibleCountAdjacentFiberCouplings_of_global
-      (p := p) (q := q) (δ := δ) (next := next)
-      (hnext := hnext)
-      (mixedCountAdjacentFiberCouplings_of_completionWeightCouplings
-        (p := p) (q := q) (δ := δ) (next := next)
-        (hnext := hnext) hWeight))
 
 def MixedFeasibleCountWeightedRealEigenvalueUpper
     (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)

@@ -19,10 +19,6 @@ so the later triangle-reduction arithmetic is not just a standalone scalar
 lemma.
 -/
 
-noncomputable def finiteOperatorSquareNorm
-    (T : (Ω → Rat) → (Ω → Rat)) (f : Ω → Rat) : Rat :=
-  finiteInner (T f) (T f)
-
 noncomputable def operatorConvexCombination
     (scale : Rat) (T : (Ω → Rat) → (Ω → Rat))
     (f : Ω → Rat) (x : Ω) : Rat :=
@@ -942,16 +938,8 @@ noncomputable def finiteInnerBilinForm :
       simpa using finiteInner_smul_right (Ω := Ω) c f g)
 
 omit [DecidableEq Ω] in
-@[simp]
-theorem finiteInnerBilinForm_apply (f g : Ω → Rat) :
-    finiteInnerBilinForm (Ω := Ω) f g = finiteInner f g := rfl
 
 omit [DecidableEq Ω] in
-theorem finiteInnerBilinForm_isSymm :
-    (finiteInnerBilinForm (Ω := Ω)).IsSymm := by
-  rw [LinearMap.BilinForm.isSymm_def]
-  intro f g
-  exact finiteInner_comm (Ω := Ω) f g
 
 omit [DecidableEq Ω] in
 /-- Restriction of `finiteInner` to a finite-dimensional submodule. -/
@@ -974,11 +962,6 @@ noncomputable def finiteInnerSubmoduleBilinForm
       simpa using finiteInner_smul_right (Ω := Ω) c (f : Ω → Rat) (g : Ω → Rat))
 
 omit [DecidableEq Ω] in
-@[simp]
-theorem finiteInnerSubmoduleBilinForm_apply
-    (U : Submodule Rat (Ω → Rat)) (f g : U) :
-    finiteInnerSubmoduleBilinForm (Ω := Ω) U f g =
-      finiteInner (f : Ω → Rat) (g : Ω → Rat) := rfl
 
 omit [DecidableEq Ω] in
 theorem finiteInnerSubmoduleBilinForm_isSymm
@@ -1185,45 +1168,6 @@ theorem operatorGapDefectBilin_self
   simp only [LinearMap.mk₂_apply]
   ring
 
-theorem linearMap_injective_of_finiteInner_energy_pos
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (A : (α → Rat) →ₗ[Rat] (α → Rat))
-    (B : (α → Rat) →ₗ[Rat] (β → Rat))
-    {c : Rat} (hc : 0 < c)
-    (hEnergy :
-      ∀ f : α → Rat,
-        finiteInner (Ω := α) f (A f) =
-          c * finiteInner (Ω := α) f f +
-            finiteInner (Ω := β) (B f) (B f)) :
-    Function.Injective A := by
-  intro f g hfg
-  let d : α → Rat := f - g
-  have hA0 : A d = 0 := by
-    dsimp [d]
-    rw [map_sub, hfg]
-    simp
-  have hSumZero :
-      c * finiteInner (Ω := α) d d +
-          finiteInner (Ω := β) (B d) (B d) = 0 := by
-    have h := hEnergy d
-    rw [hA0] at h
-    simpa [finiteInner] using h.symm
-  have hNormNonneg : 0 ≤ finiteInner (Ω := α) d d :=
-    finiteInner_self_nonneg (Ω := α) d
-  have hBNormNonneg : 0 ≤ finiteInner (Ω := β) (B d) (B d) :=
-    finiteInner_self_nonneg (Ω := β) (B d)
-  have hCNormNonneg : 0 ≤ c * finiteInner (Ω := α) d d :=
-    mul_nonneg (le_of_lt hc) hNormNonneg
-  have hCNormZero : c * finiteInner (Ω := α) d d = 0 := by
-    linarith
-  have hNormZero : finiteInner (Ω := α) d d = 0 :=
-    (mul_eq_zero.mp hCNormZero).resolve_left (ne_of_gt hc)
-  have hd0 : d = 0 :=
-    (finiteInner_self_eq_zero_iff (Ω := α) d).mp hNormZero
-  funext x
-  have hx := congrFun hd0 x
-  exact sub_eq_zero.mp hx
-
 omit [DecidableEq Ω] in
 theorem finiteInnerReal_self_nonneg (f : Ω → ℝ) :
     0 ≤ finiteInnerReal f f := by
@@ -1347,23 +1291,6 @@ theorem finiteInnerReal_fintype_sum_right
           rw [Finset.sum_comm]
 
 omit [DecidableEq Ω] in
-theorem finiteInnerReal_fintype_sum_left
-    {ι : Type*} [Fintype ι] (F : ι → Ω → ℝ) (g : Ω → ℝ) :
-    finiteInnerReal (∑ a : ι, F a) g =
-      ∑ a : ι, finiteInnerReal (F a) g := by
-  unfold finiteInnerReal
-  calc
-    (∑ x : Ω, (∑ a : ι, F a) x * g x) =
-        ∑ x : Ω, (∑ a : ι, F a x) * g x := by
-          apply Finset.sum_congr rfl
-          intro x _
-          simp
-    _ = ∑ x : Ω, ∑ a : ι, F a x * g x := by
-          apply Finset.sum_congr rfl
-          intro x _
-          rw [Finset.sum_mul]
-    _ = ∑ a : ι, ∑ x : Ω, F a x * g x := by
-          rw [Finset.sum_comm]
 
 noncomputable def ratLinearMapQuadraticDefectBilinReal
     (T : (Ω → Rat) →ₗ[Rat] (Ω → Rat)) (c : Rat) :
@@ -2125,13 +2052,6 @@ theorem finiteCondExp_sum_eq
   simpa [finiteInner, hConst] using h
 
 omit [DecidableEq Ω] in
-theorem finiteCondExp_preserves_finiteMeanZero
-    {β : Type*} [DecidableEq β] (key : Ω → β)
-    {f : Ω → Rat} (hf : finiteMeanZero f) :
-    finiteMeanZero (finiteCondExp key f) := by
-  unfold finiteMeanZero at *
-  rw [finiteCondExp_sum_eq (Ω := Ω) key f]
-  exact hf
 
 noncomputable def finiteCondExpRangeSubmodule
     {β : Type*} [DecidableEq β] (key : Ω → β) :
@@ -2190,11 +2110,6 @@ noncomputable def finiteCondExpResidualLinear
   LinearMap.id - finiteCondExpLinear key
 
 omit [DecidableEq Ω] in
-@[simp]
-theorem finiteCondExpResidualLinear_apply
-    {β : Type*} [DecidableEq β] (key : Ω → β) (f : Ω → Rat) :
-    finiteCondExpResidualLinear key f = finiteCondExpResidual key f := by
-  rfl
 
 omit [DecidableEq Ω] in
 @[simp]
@@ -2475,26 +2390,6 @@ def RayleighUpperOnMeanZero
     finiteInner f (T f) ≤ bound * finiteInner f f
 
 omit [DecidableEq Ω] in
-theorem rayleighUpperOnMeanZero_of_realLinearRayleigh
-    (T : (Ω → Rat) →ₗ[Rat] (Ω → Rat))
-    (TReal : (Ω → ℝ) →ₗ[ℝ] (Ω → ℝ))
-    {bound : Rat}
-    (hCast :
-      ∀ f : Ω → Rat,
-        TReal (ratFunctionToReal f) = ratFunctionToReal (T f))
-    (hReal :
-      ∀ F : Ω → ℝ, finiteMeanZeroReal F →
-        finiteInnerReal F (TReal F) ≤
-          (bound : ℝ) * finiteInnerReal F F) :
-    RayleighUpperOnMeanZero (Ω := Ω) (fun f => T f) bound := by
-  intro f hf0
-  have h :=
-    hReal (ratFunctionToReal f)
-      (finiteMeanZeroReal_ratFunctionToReal (Ω := Ω) hf0)
-  rw [hCast f] at h
-  rw [finiteInnerReal_ratFunctionToReal (Ω := Ω) f (T f),
-    finiteInnerReal_ratFunctionToReal (Ω := Ω) f f] at h
-  exact_mod_cast h
 
 omit [DecidableEq Ω] in
 theorem rayleighUpperOnMeanZero_of_euclideanRayleigh
@@ -2628,28 +2523,12 @@ theorem pull_pushFunction (e : Ω ≃ Ω') (f : Ω → Rat) :
   simp [pullFunction, pushFunction]
 
 omit [Fintype Ω] [DecidableEq Ω] [Fintype Ω'] [DecidableEq Ω'] in
-theorem push_pullFunction (e : Ω ≃ Ω') (g : Ω' → Rat) :
-    pushFunction e (pullFunction e g) = g := by
-  funext y
-  simp [pullFunction, pushFunction]
-
-omit [Fintype Ω] [DecidableEq Ω] [Fintype Ω'] [DecidableEq Ω'] in
 theorem transportOperator_symm_transportOperator
     (e : Ω ≃ Ω') (T : (Ω → Rat) → (Ω → Rat)) :
     transportOperator e.symm (transportOperator e T) = T := by
   funext f x
   have hpull : pullFunction e (pullFunction e.symm f) = f := by
     funext x
-    simp [pullFunction]
-  simp [transportOperator, pushFunction, hpull]
-
-omit [Fintype Ω] [DecidableEq Ω] [Fintype Ω'] [DecidableEq Ω'] in
-theorem transportOperator_transportOperator_symm
-    (e : Ω ≃ Ω') (T : (Ω' → Rat) → (Ω' → Rat)) :
-    transportOperator e (transportOperator e.symm T) = T := by
-  funext f y
-  have hpull : pullFunction e.symm (pullFunction e f) = f := by
-    funext y
     simp [pullFunction]
   simp [transportOperator, pushFunction, hpull]
 

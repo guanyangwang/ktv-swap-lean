@@ -12,4 +12,4 @@ echo "building KTV"
 "$LAKE" build KTV
 
 echo "checking compatibility entry"
-"$LAKE" env lean -D maxErrors=1 "$ROOT/KtvJohnsonMathlib.lean"
+"$LAKE" env lean -D maxErrors=1 "$ROOT/KTV.lean"

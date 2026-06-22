@@ -197,33 +197,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFi
       (G := G) (P := P) (Q := Q) (θ := θ) (row := row) (s := a.1)
       (idx := a.2)
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFiniteFineSpan_eq_iSup_fineBlockSpan
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (row : Fin 3) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFiniteFineSpan
-        G P Q θ row =
-      ⨆ a : Sigma fun s : Fin (Fintype.card Q + 1) =>
-          G.Index P (θ.aSize row s.1) × G.Index Q s.1,
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan
-          G P Q θ row a := by
-  classical
-  apply le_antisymm
-  · refine Submodule.span_le.mpr ?_
-    intro v hv
-    rcases hv with ⟨s, idx, rfl⟩
-    exact
-      Submodule.mem_iSup_of_mem (Sigma.mk s idx)
-        (Submodule.subset_span
-          (by
-            simp))
-  · exact
-      iSup_le
-        (fun a =>
-          SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan_le_fixedRowFiniteFineSpan
-            (G := G) (P := P) (Q := Q) (θ := θ) (row := row) a)
-
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan_orthogonal_of_sigma_ne_linearThreeRowParams
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -623,91 +596,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFi
         · simp [compatibleRowSliceLift, hB]
         · simp [compatibleRowSliceLift, hB]
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_id_on_blockSpan_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (row : Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : next row ∈ remainingRows row)
-    (a : Sigma fun s : Fin (Fintype.card Q + 1) =>
-      G.Index P ((linearThreeRowParams p q d next).aSize row s.1) ×
-        G.Index Q s.1)
-    {f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat}
-    (hf :
-      f ∈
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan
-          G P Q (linearThreeRowParams p q d next) row a) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject
-        G P Q (linearThreeRowParams p q d next) row a f = f := by
-  classical
-  refine Submodule.span_induction ?base ?zero ?add ?smul hf
-  · intro v hv
-    have hv' :
-        v =
-          SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector
-            G P Q (linearThreeRowParams p q d next) row a.1.1 a.2 := by
-      simpa [
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan]
-        using hv
-    subst v
-    exact
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_apply_self_linearThreeRowParams
-        (G := G) (P := P) (Q := Q) p q d next row
-        hp hCardP hCardQ hnext a
-  · rw [map_zero]
-  · intro y z _hy _hz hy hz
-    rw [map_add, hy, hz]
-  · intro c y _hy hy
-    rw [map_smul, hy]
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_zero_on_other_blockSpan_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (row : Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : next row ∈ remainingRows row)
-    (a b : Sigma fun s : Fin (Fintype.card Q + 1) =>
-      G.Index P ((linearThreeRowParams p q d next).aSize row s.1) ×
-        G.Index Q s.1)
-    (hab : a ≠ b)
-    {f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat}
-    (hf :
-      f ∈
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan
-          G P Q (linearThreeRowParams p q d next) row b) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject
-        G P Q (linearThreeRowParams p q d next) row a f = 0 := by
-  classical
-  refine Submodule.span_induction ?base ?zero ?add ?smul hf
-  · intro v hv
-    have hv' :
-        v =
-          SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleRowProductFineVector
-            G P Q (linearThreeRowParams p q d next) row b.1.1 b.2 := by
-      simpa [
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan]
-        using hv
-    subst v
-    exact
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_apply_generator_ne_linearThreeRowParams
-        (G := G) (P := P) (Q := Q) p q d next row
-        hp hCardP hCardQ hnext a b hab
-  · rw [map_zero]
-  · intro y z _hy _hz hy hz
-    rw [map_add, hy, hz]
-    simp
-  · intro c y _hy hy
-    rw [map_smul, hy]
-    simp
-
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_sum_apply_generator_linearThreeRowParams
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -1063,60 +951,6 @@ noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowP
   SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex
     G P Q (θ.aSize a.1 a.2.1.1) a.2.1.1 a.2.2
 
-@[simp]
-theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAllRowProductFineLabel_harmonic_left
-    (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-        P Q θ) :
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-      (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-      P Q θ a).2.2.1 =
-      C.harmonic P a.2.2.1.1.1 a.2.2.1.2.1 := by
-  classical
-  simpa [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel,
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex,
-    SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData,
-    SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toDegreeBlockBasisData,
-    SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.toFullData,
-    SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.toBasisData,
-    SliceJohnsonFullLiftedHarmonicOrthogonalBasisData.toFullData]
-    using
-      (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.harmonicWitness_toFullData_eq
-        (C := C) (F := P) (k := θ.aSize a.1 a.2.1.1)
-        (ell := a.2.2.1.1) (a := a.2.2.1.2))
-
-@[simp]
-theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAllRowProductFineLabel_harmonic_right
-    (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-        P Q θ) :
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-      (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData C)
-      P Q θ a).2.2.2 =
-      C.harmonic Q a.2.2.2.1.1 a.2.2.2.2.1 := by
-  classical
-  simpa [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel,
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex,
-    SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toFullData,
-    SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.toDegreeBlockBasisData,
-    SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.toFullData,
-    SliceJohnsonFullLiftedHarmonicDegreeBlockBasisData.toBasisData,
-    SliceJohnsonFullLiftedHarmonicOrthogonalBasisData.toFullData]
-    using
-      (SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.harmonicWitness_toFullData_eq
-        (C := C) (F := Q) (k := a.2.1.1)
-        (ell := a.2.2.2.1) (a := a.2.2.2.2))
-
 theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAllRowProductFineLabel_eq
     (C : SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -1457,41 +1291,6 @@ theorem ProjectionResolutionCompatibleFineInvariantProjectionData.label_coverage
     rcases Finset.mem_image.mp hmemD with ⟨a, _haMem, ha⟩
     exact ⟨a, ha.symm⟩
 
-/-- The support identity required by the Johnson coarsening bridge is
-equivalent to the two concrete label-coverage maps. -/
-theorem ProjectionResolutionCompatibleFineInvariantProjectionData.labelSupport_eq_compatibleAllRowProductFineLabelSupport_iff_label_coverage
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (D : ProjectionResolutionCompatibleFineInvariantProjectionData (P := P) (Q := Q) θ) :
-    D.labelSupport =
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-          G P Q θ ↔
-      (∀ a : D.Index,
-          ∃ b :
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-              G P Q θ,
-            D.label a =
-              SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-                G P Q θ b) ∧
-        (∀ b :
-          SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-            G P Q θ,
-          ∃ a : D.Index,
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-                G P Q θ b =
-              D.label a) := by
-  constructor
-  · intro hSupport
-    exact
-      ProjectionResolutionCompatibleFineInvariantProjectionData.label_coverage_of_labelSupport_eq_compatibleAllRowProductFineLabelSupport
-        (G := G) (P := P) (Q := Q) (θ := θ) D hSupport
-  · intro hCoverage
-    exact
-      ProjectionResolutionCompatibleFineInvariantProjectionData.labelSupport_eq_compatibleAllRowProductFineLabelSupport_of_label_coverage
-        (G := G) (P := P) (Q := Q) (θ := θ) D hCoverage.1 hCoverage.2
-
-/-- The raw all-row fine vector underlying a raw all-row fine block. -/
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -1825,89 +1624,6 @@ theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.compatibleAll
             _ = b.1 := hbRow.symm,
         haRow.symm, haCount.symm, hbRow.symm, hbCount.symm⟩
 
-/-- A full support-local active-block orthogonality statement immediately
-implies the same-degree residual version.  This is the narrow bridge used when
-the `(ell,m)` degree split has already discharged the unequal-degree cases. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal_of_activeBlockOrthogonal
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (hBlock :
-      ∀ idx idx' : HarmonicPairSectorIndex P Q,
-        idx ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx' ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx ≠ idx' →
-            ∀ row : ActiveSectorIndex θ idx.1 idx.2.1,
-            ∀ row' : ActiveSectorIndex θ idx'.1 idx'.2.1,
-              finiteInner
-                (compatibleBlockGenerator θ
-                  idx.2.2.1 idx.2.2.2 row.1.1 row.1.2)
-                (compatibleBlockGenerator θ
-                  idx'.2.2.1 idx'.2.2.2 row'.1.1 row'.1.2) = 0) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal
-      G P Q θ := by
-  intro idx idx' hidx hidx' hne _hdeg row row' _hNoWitness
-  exact hBlock idx idx' hidx hidx' hne row row'
-
-/-- Same-degree block orthogonality, without the residual witness guard, implies
-the same-degree residual active-block condition. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal_of_sameDegreeBlockOrthogonal
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (hSameDegreeBlock :
-      ∀ idx idx' : HarmonicPairSectorIndex P Q,
-        idx ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx' ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx ≠ idx' →
-          (idx.1, idx.2.1) = (idx'.1, idx'.2.1) →
-            ∀ row : ActiveSectorIndex θ idx.1 idx.2.1,
-            ∀ row' : ActiveSectorIndex θ idx'.1 idx'.2.1,
-              finiteInner
-                (compatibleBlockGenerator θ
-                  idx.2.2.1 idx.2.2.2 row.1.1 row.1.2)
-                (compatibleBlockGenerator θ
-                  idx'.2.2.1 idx'.2.2.2 row'.1.1 row'.1.2) = 0) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal
-      G P Q θ := by
-  intro idx idx' hidx hidx' hne hdeg row row' _hNoWitness
-  exact hSameDegreeBlock idx idx' hidx hidx' hne hdeg row row'
-
-/-- Global harmonic-pair sector orthogonality implies the same-degree residual
-active-block condition used by the degree-split Section 5.3/5.4 harmonic-sector endpoint. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal_of_pairwiseOrthogonal
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (hOrth :
-      compatibleHarmonicPairSectorsPairwiseOrthogonal
-        (P := P) (Q := Q) θ) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineSameDegreeResidualActiveBlockOrthogonal
-      G P Q θ := by
-  intro idx idx' _hidx _hidx' hne _hdeg row row' _hNoWitness
-  exact
-    compatibleHarmonicPairSectorsPairwiseOrthogonal.blockGenerator_orthogonal
-      (P := P) (Q := Q) (θ := θ) hOrth idx idx' hne row row'
-
-/-- Support-local residual active-block orthogonality after removing every case
-already forced by raw all-row Johnson fine blocks on the same row.  This is the
-smallest block-orthogonality input used by the final support-local endpoint:
-it makes no global claim about harmonic-pair sectors outside the Johnson
-support. -/
 def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -1942,58 +1658,6 @@ def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResi
               (compatibleBlockGenerator θ
                 idx'.2.2.1 idx'.2.2.2 row'.1.1 row'.1.2) = 0
 
-/-- A full support-local active-block orthogonality statement immediately
-implies the residual version.  This bridge lets the final endpoint accept the
-minimal residual input while still being reachable from older, stronger
-projection-resolution packages. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal_of_activeBlockOrthogonal
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (hBlock :
-      ∀ idx idx' : HarmonicPairSectorIndex P Q,
-        idx ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx' ∈
-            SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-              G P Q θ →
-          idx ≠ idx' →
-            ∀ row : ActiveSectorIndex θ idx.1 idx.2.1,
-            ∀ row' : ActiveSectorIndex θ idx'.1 idx'.2.1,
-              finiteInner
-                (compatibleBlockGenerator θ
-                  idx.2.2.1 idx.2.2.2 row.1.1 row.1.2)
-                (compatibleBlockGenerator θ
-                  idx'.2.2.1 idx'.2.2.2 row'.1.1 row'.1.2) = 0) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal
-      G P Q θ := by
-  intro idx idx' hidx hidx' hne row row' _hNoWitness
-  exact hBlock idx idx' hidx hidx' hne row row'
-
-/-- Global harmonic-pair sector orthogonality is stronger than the residual
-support-local block condition used by the weakest Section 5.3/5.4 harmonic-sector endpoint. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal_of_pairwiseOrthogonal
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    [DecidableEq (HarmonicPairSectorIndex P Q)]
-    (θ : SectorParams)
-    (hOrth :
-      compatibleHarmonicPairSectorsPairwiseOrthogonal
-        (P := P) (Q := Q) θ) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal
-      G P Q θ := by
-  intro idx idx' _hidx _hidx' hne row row' _hNoWitness
-  exact
-    compatibleHarmonicPairSectorsPairwiseOrthogonal.blockGenerator_orthogonal
-      (P := P) (Q := Q) (θ := θ) hOrth idx idx' hne row row'
-
-/-- The previous split boundary, consisting of degree-bucket orthogonality plus
-the same-degree residual, is exactly strong enough to imply the single residual
-condition now used by the final support-local endpoint. -/
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineResidualActiveBlockOrthogonal_of_degreeOrthogonal_sameDegreeResidual
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -2117,38 +1781,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
         (G := G) (P := P) (Q := Q) (θ := θ)
         (row := a.1) (s := a.2.1.1) (idx := a.2.2) (x := y) hy]
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector_finiteMeanZero_of_nonScalar_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (hNonScalar :
-      harmonicPairSectorIndexNonScalar (P := P) (Q := Q)
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-          G P Q (linearThreeRowParams p q d next) a)) :
-    finiteMeanZero
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector
-        G P Q (linearThreeRowParams p q d next) a) :=
-  linearThreeRowParams_finiteMeanZero_of_mem_compatibleHarmonicPairSectorOfIndex_nonScalar
-    (P := P) (Q := Q) p q d next
-    hp hCardP hCardQ hnext
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-      G P Q (linearThreeRowParams p q d next) a)
-    hNonScalar
-    (f :=
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector
-        G P Q (linearThreeRowParams p q d next) a)
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector_mem_harmonicPairSectorOfIndex_linearThreeRowParams
-      (G := G) (P := P) (Q := Q) p q d next
-      hp hCardP hCardQ a)
-
-/-- The `(ell,m)` degree bucket carried by a raw all-row product fine block. -/
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -2194,77 +1826,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
     SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupport]
   exact Finset.mem_image.mpr ⟨a, Finset.mem_univ a, rfl⟩
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport_degree_mem_support
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (idx : HarmonicPairSectorIndex P Q)
-    (hidx :
-      idx ∈
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabelSupport
-          G P Q θ) :
-    (idx.1, idx.2.1) ∈
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeSupport
-        G P Q θ := by
-  classical
-  rcases
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.mem_compatibleAllRowProductFineLabelSupport_iff_exists_raw
-      (G := G) (P := P) (Q := Q) (θ := θ) idx).mp hidx with
-    ⟨a, ha⟩
-  have hdeg :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q θ a = (idx.1, idx.2.1) := by
-    dsimp [
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel]
-    rw [ha]
-  rw [← hdeg]
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel_mem_support
-      (G := G) (P := P) (Q := Q) (θ := θ) a
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineBlockGenerator_inner_eq_zero_of_same_row_degree_ne_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (a b :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (hrow : a.1 = b.1)
-    (hdegree :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q (linearThreeRowParams p q d next) a ≠
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q (linearThreeRowParams p q d next) b) :
-    finiteInner
-        (compatibleBlockGenerator
-          (linearThreeRowParams p q d next)
-          (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-            G P Q (linearThreeRowParams p q d next) a).2.2.1
-          (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-            G P Q (linearThreeRowParams p q d next) a).2.2.2
-          a.1 a.2.1.1)
-        (compatibleBlockGenerator
-          (linearThreeRowParams p q d next)
-          (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-            G P Q (linearThreeRowParams p q d next) b).2.2.1
-          (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-            G P Q (linearThreeRowParams p q d next) b).2.2.2
-          b.1 b.2.1.1) = 0 := by
-  classical
-  have hab : a ≠ b := by
-    intro h
-    exact hdegree (by rw [h])
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineBlockGenerator_inner_eq_zero_of_same_row_ne_linearThreeRowParams
-      (G := G) (P := P) (Q := Q)
-      p q d next hp hCardP hCardQ hnext a b hrow hab
-
-/-- The raw all-row fine projector: apply the fixed-row fine-block projector
-on the row selected by the index. -/
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -2341,72 +1902,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
     SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_eq_smul_vector
       (G := G) (P := P) (Q := Q) (θ := θ)
       (row := a.1) (a := a.2) (f := f)
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_countDependent_of_scalar
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (θ : SectorParams)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q θ)
-    (hScalar :
-      harmonicPairSectorIndexScalar
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-          G P Q θ a))
-    (f : CompatibleSignedAllocationState P Q θ → Rat) :
-    compatibleCountDependent (P := P) (Q := Q) θ
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-        G P Q θ a f) := by
-  classical
-  rcases
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_eq_smul_vector
-      (G := G) (P := P) (Q := Q) (θ := θ) (a := a) (f := f) with
-    ⟨c, hc⟩
-  rw [hc]
-  exact
-    compatibleCountDependent_smul (P := P) (Q := Q) (θ := θ) c
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineVector_countDependent_of_scalar
-        (G := G) (P := P) (Q := Q) (θ := θ) (a := a) hScalar)
-
-/-- Raw all-row form of the three-projection expansion.  It is deliberately
-not a direct-sum decomposition of row space: the raw row blocks sum to
-`3 * T`, where `T` is the three-projection average.  The remaining projection-resolution
-work is precisely the global harmonic-pair sector regrouping/projection step
-that turns this raw expansion into chosen sector projections on row space. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_sum_eq_three_smul_compatibleSignedThreeProjectionAverageLinear
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ row : Fin 3, next row ∈ remainingRows row)
-    (f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    (∑ a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next),
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-        G P Q (linearThreeRowParams p q d next) a f) =
-      (3 : Rat) •
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f := by
-  classical
-  change
-    (∑ a : Sigma fun row : Fin 3 =>
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next) row,
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-        G P Q (linearThreeRowParams p q d next) a f) =
-      (3 : Rat) •
-        compatibleSignedThreeProjectionAverageLinear
-          (P := P) (Q := Q) (linearThreeRowParams p q d next) f
-  rw [Fintype.sum_sigma]
-  simpa [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject] using
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_threeRow_sum_eq_three_smul_compatibleSignedThreeProjectionAverageLinear
-      (G := G) (P := P) (Q := Q) p q d next
-      hp hCardP hCardQ hnext f
 
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockSpan_le_harmonicPairSectorOfIndex_linearThreeRowParams
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
@@ -2532,76 +2027,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
       (G := G) (P := P) (Q := Q) p q d next a.1
       hp hCardP hCardQ a.2 f
 
-/-- Degree-bucket version of the raw all-row fine-projector membership.  This
-is the formal "fine block belongs to its `(ell,m)` bucket" statement. -/
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_mem_degreeSector_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-        G P Q (linearThreeRowParams p q d next) a f ∈
-      compatibleHarmonicPairDegreeSector
-        (P := P) (Q := Q) (linearThreeRowParams p q d next)
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q (linearThreeRowParams p q d next) a) := by
-  classical
-  let θ := linearThreeRowParams p q d next
-  let label :=
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-      G P Q θ a
-  have hmem :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-          G P Q θ a f ∈
-        compatibleHarmonicPairSectorOfIndex θ label := by
-    simpa [θ, label] using
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_mem_harmonicPairSectorOfIndex_linearThreeRowParams
-        (G := G) (P := P) (Q := Q) p q d next
-        hp hCardP hCardQ a f
-  have hdeg :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q θ a = (label.1, label.2.1) := by
-    rfl
-  rw [hdeg]
-  exact
-    compatibleHarmonicPairSectorOfIndex_le_degreeSector
-      (P := P) (Q := Q) θ label hmem
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_finiteMeanZero_of_nonScalar_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (a :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (hNonScalar :
-      harmonicPairSectorIndexNonScalar (P := P) (Q := Q)
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-          G P Q (linearThreeRowParams p q d next) a))
-    (f : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    finiteMeanZero
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-        G P Q (linearThreeRowParams p q d next) a f) := by
-  classical
-  simpa [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject,
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel] using
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_finiteMeanZero_of_nonScalar_linearThreeRowParams
-      (G := G) (P := P) (Q := Q) p q d next a.1
-      hp hCardP hCardQ hnext a.2 hNonScalar f
-
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleFixedRowProductFineBlockProject_orthogonal_linearThreeRowParams
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -2673,73 +2098,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFine
           (G := G) (P := P) (Q := Q)
           p q d next row hp hCardP hCardQ (hnext row)
           sigma sigma' hsigma f g
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_orthogonal_of_same_row_label_ne_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (a b :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (hrow : a.1 = b.1)
-    (hlabel :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-          G P Q (linearThreeRowParams p q d next) a ≠
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineLabel
-          G P Q (linearThreeRowParams p q d next) b)
-    (f g : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    finiteInner
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-          G P Q (linearThreeRowParams p q d next) a f)
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-          G P Q (linearThreeRowParams p q d next) b g) = 0 := by
-  classical
-  have hab : a ≠ b := by
-    intro h
-    exact hlabel (by rw [h])
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_orthogonal_of_same_row_ne_linearThreeRowParams
-      (G := G) (P := P) (Q := Q)
-      p q d next hp hCardP hCardQ hnext a b hrow hab f g
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_orthogonal_of_same_row_degree_ne_linearThreeRowParams
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (a b :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineIndex
-        G P Q (linearThreeRowParams p q d next))
-    (hrow : a.1 = b.1)
-    (hdegree :
-      SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q (linearThreeRowParams p q d next) a ≠
-        SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineDegreeLabel
-          G P Q (linearThreeRowParams p q d next) b)
-    (f g : CompatibleSignedAllocationState P Q
-        (linearThreeRowParams p q d next) → Rat) :
-    finiteInner
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-          G P Q (linearThreeRowParams p q d next) a f)
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject
-          G P Q (linearThreeRowParams p q d next) b g) = 0 := by
-  classical
-  have hab : a ≠ b := by
-    intro h
-    exact hdegree (by rw [h])
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.compatibleAllRowProductFineProject_orthogonal_of_same_row_ne_linearThreeRowParams
-      (G := G) (P := P) (Q := Q)
-      p q d next hp hCardP hCardQ hnext a b hrow hab f g
-
 
 end SignedAllocationState
 

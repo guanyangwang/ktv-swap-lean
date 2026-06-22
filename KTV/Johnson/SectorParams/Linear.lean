@@ -161,79 +161,6 @@ theorem shiftedHypergeomNumerator_pred_level_mul
           Nat.choose (B - 1) t) * ((B + α + β) * B) := by
           ring
 
-/-- Adjacent-level normalizer ratio for the shifted hypergeometric
-distribution. -/
-theorem shiftedHypergeomNormalizer_pred_level_mul
-    {B α β : Nat} (hB : 0 < B) :
-    shiftedHypergeomNormalizer B α β * ((B + α) * (B + β)) =
-      shiftedHypergeomNormalizer (B - 1) α β *
-        ((2 * B + α + β) * (2 * B + α + β - 1)) := by
-  let N : Nat := 2 * B + α + β
-  let K : Nat := B + α
-  have hKpos : 0 < K := by
-    dsimp [K]
-    omega
-  have hNpos : 0 < N := by
-    dsimp [N]
-    omega
-  have hN2 : 2 ≤ N := by
-    dsimp [N]
-    omega
-  have hFirst :
-      Nat.choose N K * K =
-        Nat.choose (N - 1) (K - 1) * N := by
-    have hA := Nat.choose_succ_right_eq N (K - 1)
-    have hB' := Nat.choose_mul_succ_eq (N - 1) (K - 1)
-    calc
-      Nat.choose N K * K =
-          Nat.choose N ((K - 1) + 1) * ((K - 1) + 1) := by
-            have hKpred : K - 1 + 1 = K := by omega
-            rw [hKpred]
-      _ = Nat.choose N (K - 1) * (N - (K - 1)) := hA
-      _ = Nat.choose (N - 1) (K - 1) * N := by
-            have hNpred : N - 1 + 1 = N := by omega
-            simpa [hNpred, mul_comm] using hB'.symm
-  have hSecond :
-      Nat.choose (N - 1) (K - 1) * (B + β) =
-        Nat.choose (N - 2) (K - 1) * (N - 1) := by
-    have h := Nat.choose_mul_succ_eq (N - 2) (K - 1)
-    have hNpred : N - 2 + 1 = N - 1 := by omega
-    have hDiff : N - 1 - (K - 1) = B + β := by
-      dsimp [N, K]
-      omega
-    simpa [hNpred, hDiff] using h.symm
-  have hTopOld : N - 2 = 2 * (B - 1) + α + β := by
-    dsimp [N]
-    omega
-  have hKOld : K - 1 = B - 1 + α := by
-    dsimp [K]
-    omega
-  have hNdef : N = 2 * B + α + β := rfl
-  have hNpredDef : N - 1 = 2 * B + α + β - 1 := rfl
-  unfold shiftedHypergeomNormalizer
-  change Nat.choose N K * ((B + α) * (B + β)) =
-    Nat.choose (2 * (B - 1) + α + β) (B - 1 + α) *
-      ((2 * B + α + β) * (2 * B + α + β - 1))
-  rw [← hTopOld, ← hKOld]
-  calc
-    Nat.choose N K * ((B + α) * (B + β))
-        =
-      (Nat.choose N K * K) * (B + β) := by
-        dsimp [K]
-        ring
-    _ = (Nat.choose (N - 1) (K - 1) * N) * (B + β) := by
-        rw [hFirst]
-    _ = N * (Nat.choose (N - 1) (K - 1) * (B + β)) := by
-        ring
-    _ = N * (Nat.choose (N - 2) (K - 1) * (N - 1)) := by
-        rw [hSecond]
-    _ =
-      Nat.choose (N - 2) (K - 1) *
-        ((2 * B + α + β) * (2 * B + α + β - 1)) := by
-        rw [hNdef, hNpredDef]
-        ring
-
-/-- The old adjacent level has no numerator mass at the new right endpoint. -/
 theorem shiftedHypergeomNumerator_pred_level_endpoint_zero
     {B α β : Nat} (hB : 0 < B) :
     shiftedHypergeomNumerator (B - 1) α β B = 0 := by
@@ -478,47 +405,6 @@ theorem shiftedHypergeomCompletionWeight_pred_level_endpoint_zero
   rw [shiftedHypergeomNumerator_pred_level_endpoint_zero
     (B := B) (α := α) (β := β) hB]
   simp
-
-/-- Local adjacent-level conservation for the shifted hypergeometric
-numerators.  It is the binomial arithmetic core behind the Section 5.2 scalar-count
-adjacent CDF interlacing: the two ways of entering an old count `u` from the
-new level have the same combined mass as the corresponding old numerator,
-up to the explicit factor `2 * (B + α + β) * B`. -/
-theorem shiftedHypergeomNumerator_adjacent_local
-    {B α β u : Nat} (hB : 0 < B) (hu : u < B) :
-    shiftedHypergeomNumerator B α β u * ((B + β - u) * (B - u)) +
-      shiftedHypergeomNumerator B α β (u + 1) *
-        ((u + 1 + α) * (u + 1)) =
-      2 * (shiftedHypergeomNumerator (B - 1) α β u *
-        ((B + α + β) * B)) := by
-  have hTermStep :
-      shiftedHypergeomNumerator B α β (u + 1) *
-          ((u + 1 + α) * (u + 1)) =
-        shiftedHypergeomNumerator B α β u *
-          ((B + β - u) * (B - u)) :=
-    shiftedHypergeomNumerator_succ_mul (B := B) (α := α) (β := β) hu
-  have hCommonDown :
-      shiftedHypergeomNumerator B α β u * ((B + β - u) * (B - u)) =
-        shiftedHypergeomNumerator (B - 1) α β u *
-          ((B + α + β) * B) :=
-    shiftedHypergeomNumerator_pred_level_mul
-      (B := B) (α := α) (β := β) hB hu
-  calc
-    shiftedHypergeomNumerator B α β u * ((B + β - u) * (B - u)) +
-        shiftedHypergeomNumerator B α β (u + 1) *
-          ((u + 1 + α) * (u + 1))
-        =
-      shiftedHypergeomNumerator B α β u * ((B + β - u) * (B - u)) +
-        shiftedHypergeomNumerator B α β u * ((B + β - u) * (B - u)) := by
-          rw [hTermStep]
-    _ =
-      2 * (shiftedHypergeomNumerator B α β u *
-        ((B + β - u) * (B - u))) := by
-          ring
-    _ =
-      2 * (shiftedHypergeomNumerator (B - 1) α β u *
-        ((B + α + β) * B)) := by
-          rw [hCommonDown]
 
 theorem shiftedHypergeomCompletionWeight_nonneg
     (B α β t : Nat) :

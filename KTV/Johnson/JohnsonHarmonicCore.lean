@@ -37,15 +37,6 @@ noncomputable def lowerShadowLinear (ell : Nat) (T : Finset E) :
     intro L _
     by_cases hSub : T ⊆ L.1 <;> simp [hSub]
 
-@[simp]
-theorem lowerShadowLinear_apply {ell : Nat} (T : Finset E) (h : Slice E ell → Rat) :
-    lowerShadowLinear (E := E) ell T h = lowerShadowSum ell h T := rfl
-
-/-- The one-step lower-shadow map from level `ell` to level `ell - 1`.
-
-The original harmonic condition is stated against every lower set `T` with
-`T.card < ell`.  This map isolates the adjacent-level shadow used in the
-rank-nullity proof of the Johnson harmonic decomposition. -/
 noncomputable def lowerShadowSliceLinear (ell : Nat) :
     (Slice E ell → Rat) →ₗ[Rat] (Slice E (ell - 1) → Rat) where
   toFun h := fun T => lowerShadowSum ell h T.1
@@ -106,11 +97,6 @@ noncomputable def liftLinear (ell : Nat) (A : Finset E) :
     intro L _
     by_cases hSub : L.1 ⊆ A <;> simp [hSub]
 
-@[simp]
-theorem liftLinear_apply {ell : Nat} (A : Finset E) (h : Slice E ell → Rat) :
-    liftLinear (E := E) ell A h = lift ell h A := rfl
-
-/-- Lifting from the `ell`-slice to the `a`-slice as a linear map. -/
 noncomputable def liftToSliceLinear (ell a : Nat) :
     (Slice E ell → Rat) →ₗ[Rat] (Slice E a → Rat) where
   toFun h := fun A => lift ell h A.1
@@ -188,28 +174,6 @@ theorem lowerShadowSliceLinear_surjective_of_downUp_injective {ell : Nat}
   intro f
   rcases hSurj f with ⟨g, hg⟩
   exact ⟨liftToSliceLinear (E := E) (ell - 1) ell g, hg⟩
-
-theorem liftToSliceLinear_sliceOrderedDistinctSwapStep_eq_lift_insert_erase_of_left
-    {ell k : Nat} (h : Slice E ell → Rat)
-    (c : OrderedDistinctPair E) (L : Slice E k)
-    (hLeft : c.1.1 ∈ L.1 ∧ c.1.2 ∉ L.1) :
-    liftToSliceLinear (E := E) ell k h
-        (sliceOrderedDistinctSwapStep (E := E) k c L) =
-      lift ell h (insert c.1.2 (L.1.erase c.1.1)) := by
-  rw [liftToSliceLinear_apply]
-  rw [sliceOrderedDistinctSwapStep_coe_eq_insert_erase_of_left
-    (E := E) k c L hLeft]
-
-theorem liftToSliceLinear_sliceOrderedDistinctSwapStep_eq_lift_insert_erase_of_right
-    {ell k : Nat} (h : Slice E ell → Rat)
-    (c : OrderedDistinctPair E) (L : Slice E k)
-    (hRight : c.1.1 ∉ L.1 ∧ c.1.2 ∈ L.1) :
-    liftToSliceLinear (E := E) ell k h
-        (sliceOrderedDistinctSwapStep (E := E) k c L) =
-      lift ell h (insert c.1.1 (L.1.erase c.1.2)) := by
-  rw [liftToSliceLinear_apply]
-  rw [sliceOrderedDistinctSwapStep_coe_eq_insert_erase_of_right
-    (E := E) k c L hRight]
 
 noncomputable def sliceUnorderedExchangeLiftSum
     {k : Nat} (ell : Nat) (h : Slice E ell → Rat) (L : Slice E k) : Rat :=
@@ -556,7 +520,6 @@ theorem permuteSliceEquiv_mul {ell : Nat} (σ τ : Equiv.Perm E) :
   ext x
   simp [permuteSliceEquiv]
 
-/-- Pullback action of a ground-set permutation on functions on a Johnson slice. -/
 noncomputable def slicePullLinearEquiv (σ : Equiv.Perm E) (ell : Nat) :
     (Slice E ell → Rat) ≃ₗ[Rat] (Slice E ell → Rat) where
   toFun h := fun L => h ((permuteSliceEquiv (E := E) σ.symm ell) L)
@@ -596,18 +559,6 @@ theorem slicePullLinearEquiv_apply {ell : Nat} (σ : Equiv.Perm E)
     slicePullLinearEquiv (E := E) σ ell h L =
       h ((permuteSliceEquiv (E := E) σ.symm ell) L) := rfl
 
-@[simp]
-theorem slicePullLinearEquiv_one {ell : Nat} :
-    slicePullLinearEquiv (E := E) (1 : Equiv.Perm E) ell =
-      LinearEquiv.refl Rat (Slice E ell → Rat) := by
-  ext h L
-  have hL : (permuteSliceEquiv (E := E) (Equiv.refl E) ell) L = L := by
-    apply Subtype.ext
-    ext x
-    simp [permuteSliceEquiv]
-  change h ((permuteSliceEquiv (E := E) (Equiv.refl E) ell) L) = h L
-  rw [hL]
-
 theorem slicePullLinearEquiv_mul {ell : Nat} (σ τ : Equiv.Perm E) :
     slicePullLinearEquiv (E := E) (σ * τ) ell =
       (slicePullLinearEquiv (E := E) τ ell).trans
@@ -638,14 +589,6 @@ theorem slicePullLinearEquiv_symm_apply_apply {ell : Nat} (σ : Equiv.Perm E)
   change h ((permuteSliceEquiv (E := E) σ.symm ell)
       ((permuteSliceEquiv (E := E) σ ell) L)) = h L
   simp
-
-@[simp]
-theorem slicePullLinearEquiv_apply_symm_apply {ell : Nat} (σ : Equiv.Perm E)
-    (h : Slice E ell → Rat) :
-    slicePullLinearEquiv (E := E) σ ell
-        (slicePullLinearEquiv (E := E) σ.symm ell h) = h := by
-  simpa using
-    (slicePullLinearEquiv_symm_apply_apply (E := E) σ.symm (ell := ell) h)
 
 omit [Fintype E] in
 theorem subset_image_perm_iff (σ : Equiv.Perm E) {s t : Finset E} :
@@ -800,11 +743,6 @@ theorem lift_compl_eq_disjointLiftSum {ell : Nat} (h : Slice E ell → Rat)
   · have hDis : ¬ Disjoint L.1 A := fun hDis =>
       hSub (Finset.subset_compl_iff_disjoint_right.mpr hDis)
     simp [hSub, hDis]
-
-theorem disjointLiftSum_eq_lift_compl {ell : Nat} (h : Slice E ell → Rat)
-    (A : Finset E) :
-    disjointLiftSum (E := E) ell h A = lift ell h Aᶜ :=
-  (lift_compl_eq_disjointLiftSum (E := E) h A).symm
 
 theorem lift_univ_eq_lowerShadowSum_empty {ell : Nat} (h : Slice E ell → Rat) :
     lift ell h (Finset.univ : Finset E) =
@@ -1652,43 +1590,6 @@ theorem lift_eq_sum_lift_over_erase_of_card_succ
   have hPred : ell + 1 - 1 = ell := by omega
   rw [hPred] at hErase
   exact hPow.symm.trans hErase.symm
-
-theorem lift_insert_eq_lift_add_sum_erase
-    {ell : Nat} (h : Slice E ell → Rat)
-    (A : Finset E) (hAcard : A.card = ell) {x : E} (hx : x ∉ A) :
-    lift ell h (insert x A) =
-      lift ell h A +
-        ∑ y ∈ A, lift ell h (insert x (A.erase y)) := by
-  classical
-  have hCardInsert : (insert x A).card = ell + 1 := by
-    simp [hx, hAcard]
-  have hErase :=
-    lift_eq_sum_lift_over_erase_of_card_succ
-      (E := E) (ell := ell) h (insert x A) hCardInsert
-  rw [hErase]
-  have hxErase : (insert x A).erase x = A := by
-    ext z
-    by_cases hzx : z = x
-    · subst z
-      simp [hx]
-    · simp [hzx]
-  have hEraseY :
-      ∀ y ∈ A, (insert x A).erase y = insert x (A.erase y) := by
-    intro y hy
-    ext z
-    by_cases hzy : z = y
-    · subst z
-      have hxy : x ≠ y := fun hxy => hx (by simpa [hxy] using hy)
-      have hyx : y ≠ x := fun hyx => hxy hyx.symm
-      simp [hyx]
-    · simp [hzy]
-  rw [Finset.sum_insert]
-  · rw [hxErase]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro y hy
-    rw [hEraseY y hy]
-  · exact hx
 
 theorem sum_lift_over_singleton_compl_sdiff_eq_pred_powerset {ell : Nat}
     (h : Slice E ell → Rat) (U : Finset E) (hUpos : 0 < U.card) :

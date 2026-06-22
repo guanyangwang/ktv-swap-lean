@@ -291,21 +291,6 @@ theorem fixedMarginRowPairHeatBathOperator_commute_of_disjoint_rowSet
   rw [hLeft, hRight, hNum]
   ring
 
-theorem fixedMarginRowPairHeatBathOperator_eq_zero_iff_fiber_sum_eq_zero
-    {M : FixedMarginModel Row Col}
-    (p : OrderedDistinctPair Row) (g : FixedMarginState M → Rat) :
-    fixedMarginRowPairHeatBathOperator (M := M) p g = 0 ↔
-      ∀ X : FixedMarginState M,
-        (∑ Y ∈
-          fiberFinset (fixedMarginRowPairOutsideKey (M := M) p)
-            (fixedMarginRowPairOutsideKey (M := M) p X),
-          g Y) = 0 := by
-  unfold fixedMarginRowPairHeatBathOperator
-  exact
-    finiteCondExp_eq_zero_iff_fiber_sum_eq_zero
-      (Ω := FixedMarginState M)
-      (key := fixedMarginRowPairOutsideKey (M := M) p) g
-
 noncomputable def fixedMarginRowPairHeatBathGenerator
     {M : FixedMarginModel Row Col}
     (p : OrderedDistinctPair Row) :
@@ -544,16 +529,6 @@ theorem fixedMarginRowPairOutsideKey_eq_of_orderedPairRowSet_eq
     simp [fixedMarginRowPairOutsideKey, hp, hq]
   · have hq : ¬(r = q.1.1 ∨ r = q.1.2) := fun h => hp (hmem.mpr h)
     simp [fixedMarginRowPairOutsideKey, hp, hq]
-
-theorem fixedMarginRowPairHeatBathOperator_eq_of_orderedPairRowSet_eq
-    {M : FixedMarginModel Row Col}
-    (p q : OrderedDistinctPair Row)
-    (hpq : orderedPairRowSet p = orderedPairRowSet q) :
-    fixedMarginRowPairHeatBathOperator (M := M) p =
-      fixedMarginRowPairHeatBathOperator (M := M) q := by
-  unfold fixedMarginRowPairHeatBathOperator
-  rw [fixedMarginRowPairOutsideKey_eq_of_orderedPairRowSet_eq
-    (M := M) p q hpq]
 
 theorem fixedMarginRowPairHeatBathResidual_eq_of_orderedPairRowSet_eq
     {M : FixedMarginModel Row Col}
@@ -1038,24 +1013,6 @@ noncomputable def fixedMarginRowPairHeatBathGeneratorOnRowSet
     (fun p : OrderedDistinctPairInRowSet Row T =>
       projectionGenerator (fixedMarginRowPairOutsideKey (M := M) p.1))
 
-theorem fixedMarginRowPairHeatBathGeneratorOnRowSet_relation
-    (M : FixedMarginModel Row Col) {T : Finset Row}
-    (hT : T ∈ (Finset.univ : Finset Row).powersetCard 3) :
-    OperatorGeneratorRelation
-      (fixedMarginRowPairHeatBathAverageOnRowSet M T)
-      (fixedMarginRowPairHeatBathGeneratorOnRowSet M T) := by
-  have hCard : Fintype.card (OrderedDistinctPairInRowSet Row T) = 6 :=
-    orderedDistinctPairInRowSet_card_of_powersetCard_three Row hT
-  haveI : Nonempty (OrderedDistinctPairInRowSet Row T) := by
-    exact Fintype.card_pos_iff.mp (by rw [hCard]; norm_num)
-  unfold fixedMarginRowPairHeatBathAverageOnRowSet
-    fixedMarginRowPairHeatBathGeneratorOnRowSet fixedMarginRowPairHeatBathOperator
-  exact
-    averageProjectionGenerator_relation
-      (Ω := FixedMarginState M)
-      (fun p : OrderedDistinctPairInRowSet Row T =>
-        fixedMarginRowPairOutsideKey (M := M) p.1)
-
 @[simp]
 theorem fixedMarginRowPairHeatBathAverageOnRowSetLinear_apply
     (M : FixedMarginModel Row Col) (T : Finset Row)
@@ -1211,48 +1168,6 @@ theorem fixedMarginRowSetHeatBathOperatorLinear_sum_eq
     finiteCondExp_sum_eq
       (Ω := FixedMarginState M)
       (fixedMarginRowSetOutsideKey (M := M) T) f
-
-theorem fixedMarginRowSet_centered_average_rayleigh_of_operatorSpectralGapAtLeast
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (hGap :
-      OperatorSpectralGapAtLeast
-        (Ω := FixedMarginState M)
-        (fixedMarginRowPairHeatBathAverageOnRowSet M T)
-        ((1 : Rat) / 3)) :
-    ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-      ratLinearMapEuclideanExtension
-          (Ω := FixedMarginState M)
-          (fixedMarginRowSetHeatBathOperatorLinear M T) F = 0 →
-        finiteInnerEuclidean F
-            (ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathAverageOnRowSetLinear M T) F) ≤
-          ((2 : ℝ) / 3) * finiteInnerEuclidean F F := by
-  intro F hCenter
-  let rowL := fixedMarginRowSetHeatBathOperatorLinear M T
-  let avgL := fixedMarginRowPairHeatBathAverageOnRowSetLinear M T
-  have hMean : finiteMeanZeroEuclidean F := by
-    exact
-      finiteMeanZeroEuclidean_of_ratLinearMapEuclideanExtension_eq_zero_of_sum_eq
-        (Ω := FixedMarginState M) rowL
-        (fixedMarginRowSetHeatBathOperatorLinear_sum_eq (M := M) T)
-        (by simpa [rowL] using hCenter)
-  have hGapLinear :
-      OperatorSpectralGapAtLeast
-        (Ω := FixedMarginState M)
-        (fun f => avgL f)
-        ((1 : Rat) / 3) := by
-    intro f hf0
-    simpa [avgL, fixedMarginRowPairHeatBathAverageOnRowSetLinear_apply]
-      using hGap f hf0
-  have hRay :=
-    ratLinearMapEuclideanExtension_rayleighUpperOnMeanZero_of_operatorSpectralGapAtLeast
-      (Ω := FixedMarginState M) avgL
-      (gap := (1 : Rat) / 3) (bound := (2 : Rat) / 3)
-      (by norm_num) hGapLinear F hMean
-  have h23 : (((2 : Rat) / 3 : Rat) : ℝ) = (2 : ℝ) / 3 := by
-    norm_num
-  simpa [avgL, h23] using hRay
 
 theorem fixedMarginRowSet_centered_average_rayleighRat_of_fiberwise_gap
     (M : FixedMarginModel Row Col) (T : Finset Row)
@@ -1489,25 +1404,6 @@ theorem FixedMarginRowSetFiberOperatorGapCertificate.fiber_gap
           (g X * g X -
             g X * fixedMarginRowPairHeatBathAverageOnRowSet M T g X) := by
           exact C.dirichlet_eq g
-
-theorem fixedMarginRowSet_fiberwise_gap_of_fiberOperatorGapCertificates
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (hCert :
-      ∀ b : Row → Col → Option Bool,
-        FixedMarginRowSetFiberOperatorGapCertificate M T b) :
-    ∀ g : FixedMarginState M → Rat,
-      fixedMarginRowSetHeatBathOperatorLinear M T g = 0 →
-        ∀ b : Row → Col → Option Bool,
-          ((1 : Rat) / 3) *
-              (∑ X ∈
-                fiberFinset (fixedMarginRowSetOutsideKey (M := M) T) b,
-                g X * g X) ≤
-            ∑ X ∈
-              fiberFinset (fixedMarginRowSetOutsideKey (M := M) T) b,
-              (g X * g X -
-                g X * fixedMarginRowPairHeatBathAverageOnRowSet M T g X) := by
-  intro g hg b
-  exact (hCert b).fiber_gap g hg
 
 theorem fixedMarginRowSet_fiberwise_gap_of_nonempty_fiberOperatorGapCertificates
     (M : FixedMarginModel Row Col) (T : Finset Row)
@@ -1916,32 +1812,6 @@ theorem fixedMarginRowPairHeatBathResidualSumOnRowSet_norm_eq_double_cross
   intro p _hp
   rw [finiteInner_finset_sum_right]
 
-theorem fixedMarginRowPairHeatBathResidualSum_norm_ge_inner_of_triple_local_residual_sum_norm_lower
-    (M : FixedMarginModel Row Col) (f : FixedMarginState M → Rat)
-    (hLocalNorm :
-      ∀ T ∈ (Finset.univ : Finset Row).powersetCard 3,
-        (2 : Rat) *
-            finiteInner f
-              (fixedMarginRowPairHeatBathResidualSumOnRowSet M T f) ≤
-          finiteInner
-            (fixedMarginRowPairHeatBathResidualSumOnRowSet M T f)
-            (fixedMarginRowPairHeatBathResidualSumOnRowSet M T f)) :
-    finiteInner
-        (fixedMarginRowPairHeatBathResidualSum M f)
-        (fixedMarginRowPairHeatBathResidualSum M f) ≥
-      finiteInner f (fixedMarginRowPairHeatBathResidualSum M f) := by
-  classical
-  refine
-    fixedMarginRowPairHeatBathResidualSum_norm_ge_inner_of_triple_local_orderedPair_double_lower
-      (M := M) f ?_
-  intro T hT
-  have h := hLocalNorm T hT
-  simpa [fixedMarginRowPairHeatBathResidualSumOnRowSet_inner_eq_diag,
-    fixedMarginRowPairHeatBathResidualSumOnRowSet_norm_eq_double_cross] using h
-
-/-- Strong ordered-pair quadratic form from the proper-intersection residual
-sum.  This keeps the ordered-pair normalization explicit: the diagonal term is
-counted twice by the same-unordered bucket. -/
 theorem fixedMarginRowPairHeatBathResidualSum_two_mul_inner_le_norm_of_properIntersecting_sum_nonneg
     (M : FixedMarginModel Row Col) (f : FixedMarginState M → Rat)
     (hProper :
@@ -2120,36 +1990,6 @@ theorem fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_two_mul_inner_
   exact
     fixedMarginRowPairHeatBathResidualSum_two_mul_inner_le_norm_of_triple_local_residual_sum_norm_lower
       (M := M) f (hLocalNorm f)
-
-theorem fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_two_mul_inner_le_norm_of_triple_local_rayleigh_lower
-    (M : FixedMarginModel Row Col)
-    (hLocalRayleigh :
-      ∀ T ∈ (Finset.univ : Finset Row).powersetCard 3,
-        ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-          (2 : ℝ) * finiteInnerEuclidean F F ≤
-            finiteInnerEuclidean F
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumOnRowSetLinear M T) F)) :
-    ∀ F : EuclideanSpace ℝ (FixedMarginState M),
-      finiteMeanZeroEuclidean F →
-        (2 : ℝ) *
-            finiteInnerEuclidean F
-              (ratLinearMapEuclideanExtension
-                (Ω := FixedMarginState M)
-                (fixedMarginRowPairHeatBathResidualSumLinear M) F) ≤
-          finiteInnerEuclidean
-            (ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathResidualSumLinear M) F)
-            (ratLinearMapEuclideanExtension
-              (Ω := FixedMarginState M)
-              (fixedMarginRowPairHeatBathResidualSumLinear M) F) :=
-  fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_two_mul_inner_le_norm_of_triple_local_residual_sum_norm_lower
-    (M := M)
-    (fun f T hT =>
-      fixedMarginRowPairHeatBathResidualSumOnRowSet_two_mul_inner_le_norm_of_canonicalReal_rayleigh_lower
-        (M := M) T (hLocalRayleigh T hT) f)
 
 theorem fixedMarginRowPairHeatBathResidualSumLinear_canonicalReal_two_mul_inner_le_norm_of_triple_local_eigenvalue_eq_zero_or_ge
     (M : FixedMarginModel Row Col)

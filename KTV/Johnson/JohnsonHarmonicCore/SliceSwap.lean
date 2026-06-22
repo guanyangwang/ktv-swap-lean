@@ -122,8 +122,6 @@ def subtypeValEmbedding {α : Type*} (p : α → Prop) : Subtype p ↪ α :=
 theorem subtypeValEmbedding_apply {α : Type*} (p : α → Prop) (x : Subtype p) :
     subtypeValEmbedding p x = x := rfl
 
-/-- A fixed-cardinality family of subsets of an active set `A` is the same state
-space as the Johnson slice on the subtype of active columns. -/
 noncomputable def fixedCardSubsetSliceEquiv (A : Finset E) (k : Nat) :
     {S : Finset E // S ⊆ A ∧ S.card = k} ≃ Slice {x : E // x ∈ A} k where
   toFun S := ⟨S.1.subtype (fun x => x ∈ A), by
@@ -1099,40 +1097,6 @@ noncomputable def fixedCardSubsetSliceOrderedDistinctSwapOperator
   transportOperator (fixedCardSubsetSliceEquiv (E := E) A k)
     (fixedCardSubsetOrderedDistinctSwapOperator A k)
 
-theorem transportOperator_fixedCardSubsetOrderedDistinctSwapOperator_slice
-    (A : Finset E) (k : Nat) :
-    transportOperator (fixedCardSubsetSliceEquiv (E := E) A k)
-        (fixedCardSubsetOrderedDistinctSwapOperator A k) =
-      fixedCardSubsetSliceOrderedDistinctSwapOperator (E := E) A k := rfl
-
-theorem fixedCardSubsetSliceOrderedDistinctSwapOperator_eq_activeSlice
-    (A : Finset E) (k : Nat) :
-    fixedCardSubsetSliceOrderedDistinctSwapOperator (E := E) A k =
-      activeSliceOrderedDistinctSwapOperator (E := E) A k := by
-  unfold fixedCardSubsetSliceOrderedDistinctSwapOperator
-  exact transportOperator_fixedCardSubsetOrderedDistinctSwapOperator_activeSlice
-    (E := E) A k
-
-/-- Any gap proved on the active-subtype Johnson slice transfers back to the
-fixed-card subset model used by the two-row fibers. -/
-theorem fixedCardSubsetOrderedDistinctSwapGap_of_sliceGap
-    (A : Finset E) (k : Nat) {gamma : Rat}
-    (hSlice :
-      OperatorSpectralGapAtLeast
-        (Ω := Slice {x : E // x ∈ A} k)
-        (fixedCardSubsetSliceOrderedDistinctSwapOperator (E := E) A k)
-        gamma) :
-    OperatorSpectralGapAtLeast
-      (Ω := {S : Finset E // S ⊆ A ∧ S.card = k})
-      (fixedCardSubsetOrderedDistinctSwapOperator A k)
-      gamma :=
-  operatorSpectralGapAtLeast_untransport
-    (fixedCardSubsetSliceEquiv (E := E) A k)
-    (by
-      simpa [fixedCardSubsetSliceOrderedDistinctSwapOperator] using hSlice)
-
-/-- Any gap proved for the direct active-subtype slice swap operator transfers
-back to the fixed-card subset model used by the two-row fibers. -/
 theorem fixedCardSubsetOrderedDistinctSwapGap_of_activeSliceGap
     (A : Finset E) (k : Nat) {gamma : Rat}
     (hActive :

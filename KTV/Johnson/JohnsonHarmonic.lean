@@ -11,21 +11,6 @@ theorem lowerShadowZero_zero (h : Slice E 0 → Rat) :
   intro T hT
   omega
 
-theorem lift_congr_on {ell : Nat} {h g : Slice E ell → Rat} {A : Finset E}
-    (hEq : ∀ L : Slice E ell, L.1 ⊆ A → h L = g L) :
-    lift ell h A = lift ell g A := by
-  unfold lift
-  apply Finset.sum_congr rfl
-  intro L _
-  by_cases hSub : L.1 ⊆ A
-  · simp [hSub, hEq L hSub]
-  · simp [hSub]
-
-theorem lift_zero {ell : Nat} {A : Finset E} :
-    lift ell (fun _ : Slice E ell => 0) A = 0 := by
-  unfold lift
-  simp
-
 theorem lift_eq_zero_of_card_lt {ell : Nat} (h : Slice E ell → Rat) {A : Finset E}
     (hA : A.card < ell) :
     lift ell h A = 0 := by
@@ -125,14 +110,6 @@ noncomputable def harmonicSubmodule (E : Type*) [Fintype E] [DecidableEq E] (ell
 theorem mem_harmonicSubmodule {ell : Nat} {h : Slice E ell → Rat} :
     h ∈ harmonicSubmodule E ell ↔ LowerShadowZero (E := E) ell h := Iff.rfl
 
-theorem harmonicSubmodule_le_ker_lowerShadowSliceLinear {ell : Nat}
-    (hEll : 0 < ell) :
-    harmonicSubmodule E ell ≤
-      LinearMap.ker (lowerShadowSliceLinear (E := E) ell) := by
-  intro h hh
-  exact lowerShadowSliceLinear_eq_zero_of_lowerShadowZero
-    (E := E) (ell := ell) hEll ((mem_harmonicSubmodule (E := E)).mp hh)
-
 theorem mem_ker_lowerShadowSliceLinear_iff_lowerShadowZero {ell : Nat}
     (hEll : 0 < ell) {h : Slice E ell → Rat} :
     h ∈ LinearMap.ker (lowerShadowSliceLinear (E := E) ell) ↔
@@ -184,25 +161,6 @@ theorem slicePull_mem_harmonicSubmodule {ell : Nat} (σ : Equiv.Perm E)
     slicePullLinearEquiv (E := E) σ ell h ∈ harmonicSubmodule E ell :=
   lowerShadowZero_slicePull (E := E) σ hh
 
-theorem harmonicSubmodule_comap_slicePull {ell : Nat} (σ : Equiv.Perm E) :
-    Submodule.comap (slicePullLinearEquiv (E := E) σ ell).toLinearMap
-        (harmonicSubmodule E ell) =
-      harmonicSubmodule E ell := by
-  apply Submodule.ext
-  intro h
-  constructor
-  · intro hh
-    change slicePullLinearEquiv (E := E) σ ell h ∈ harmonicSubmodule E ell at hh
-    have hh' :
-        slicePullLinearEquiv (E := E) σ.symm ell
-            (slicePullLinearEquiv (E := E) σ ell h) ∈ harmonicSubmodule E ell :=
-      slicePull_mem_harmonicSubmodule (E := E) σ.symm hh
-    simpa using hh'
-  · intro hh
-    change slicePullLinearEquiv (E := E) σ ell h ∈ harmonicSubmodule E ell
-    exact slicePull_mem_harmonicSubmodule (E := E) σ hh
-
-/-- The permutation pullback restricted to the Johnson harmonic subspace. -/
 noncomputable def harmonicPullLinearEquiv {ell : Nat} (σ : Equiv.Perm E) :
     harmonicSubmodule E ell ≃ₗ[Rat] harmonicSubmodule E ell where
   toFun h :=
@@ -228,22 +186,6 @@ noncomputable def harmonicPullLinearEquiv {ell : Nat} (σ : Equiv.Perm E) :
     funext L
     rfl
 
-@[simp]
-theorem harmonicPullLinearEquiv_one {ell : Nat} :
-    harmonicPullLinearEquiv (E := E) (ell := ell) (1 : Equiv.Perm E) =
-      LinearEquiv.refl Rat (harmonicSubmodule E ell) := by
-  ext h L
-  simp [harmonicPullLinearEquiv]
-
-theorem harmonicPullLinearEquiv_mul {ell : Nat} (σ τ : Equiv.Perm E) :
-    harmonicPullLinearEquiv (E := E) (ell := ell) (σ * τ) =
-      (harmonicPullLinearEquiv (E := E) (ell := ell) τ).trans
-        (harmonicPullLinearEquiv (E := E) (ell := ell) σ) := by
-  ext h L
-  simp [harmonicPullLinearEquiv, slicePullLinearEquiv_mul]
-
-/-- The subspace on the `a`-slice obtained by lifting degree-`ell` Johnson
-harmonics. -/
 noncomputable def liftedHarmonicSubmodule
     (E : Type*) [Fintype E] [DecidableEq E] (ell a : Nat) :
     Submodule Rat (Slice E a → Rat) :=
@@ -326,17 +268,6 @@ theorem finrank_liftedHarmonicSubmodule_of_lowerShadowSliceLinear_surjective
         Nat.choose (Fintype.card E) (ell - 1) :=
         finrank_harmonicSubmodule_of_lowerShadowSliceLinear_surjective
           (E := E) hEll hSurj
-
-theorem finrank_harmonicSubmodule_of_pred_lt_complement {ell : Nat}
-    (hEll : 0 < ell)
-    (hPredComp : ell - 1 < Fintype.card E - (ell - 1)) :
-    Module.finrank Rat (harmonicSubmodule E ell) =
-      Nat.choose (Fintype.card E) ell -
-        Nat.choose (Fintype.card E) (ell - 1) :=
-  finrank_harmonicSubmodule_of_lowerShadowSliceLinear_surjective
-    (E := E) (ell := ell) hEll
-    (lowerShadowSliceLinear_surjective_of_pred_lt_complement
-      (E := E) (ell := ell) hEll hPredComp)
 
 theorem finrank_liftedHarmonicSubmodule_of_pred_lt_complement
     {ell a : Nat}
@@ -649,24 +580,6 @@ theorem liftedHarmonicSubmoduleOrthogonalBasis_span {ell a : Nat} :
       liftedHarmonicSubmodule E ell a :=
   finiteInnerSubmoduleOrthogonalBasis_span
     (Ω := Slice E a) (liftedHarmonicSubmodule E ell a)
-
-theorem degree_le_level_of_liftedHarmonicSubmoduleOrthogonalBasis
-    {ell a : Nat}
-    (i : Fin (Module.finrank Rat (liftedHarmonicSubmodule E ell a))) :
-    ell ≤ a :=
-  degree_le_level_of_mem_liftedHarmonicSubmodule_ne_zero
-    (E := E)
-    (liftedHarmonicSubmoduleOrthogonalBasis_mem (E := E) i)
-    (liftedHarmonicSubmoduleOrthogonalBasis_ne_zero (E := E) i)
-
-theorem degree_le_complement_of_liftedHarmonicSubmoduleOrthogonalBasis
-    {ell a : Nat}
-    (i : Fin (Module.finrank Rat (liftedHarmonicSubmodule E ell a))) :
-    ell ≤ Fintype.card E - a :=
-  degree_le_complement_of_mem_liftedHarmonicSubmodule_ne_zero
-    (E := E)
-    (liftedHarmonicSubmoduleOrthogonalBasis_mem (E := E) i)
-    (liftedHarmonicSubmoduleOrthogonalBasis_ne_zero (E := E) i)
 
 theorem liftedHarmonicSubmodule_zero_constant {a : Nat}
     {g : Slice E a → Rat}
@@ -1620,21 +1533,6 @@ theorem liftedHarmonicSubmodule_le_finiteMeanZeroSubmodule_of_pos
   exact finiteMeanZero_of_mem_liftedHarmonicSubmodule_of_pos
     (E := E) (ell := ell) (a := a) hPos hg
 
-/-- A finite sum of positive-degree lifted harmonic subspaces is still contained
-in the mean-zero subspace. -/
-theorem liftedHarmonicSubmodule_positiveSupport_iSup_le_finiteMeanZeroSubmodule
-    (a : Nat) (support : Finset Nat)
-    (hPos : ∀ ell : Nat, ell ∈ support → 0 < ell) :
-    (⨆ ell : {ell : Nat // ell ∈ support},
-        liftedHarmonicSubmodule E ell.1 a) ≤
-      finiteMeanZeroSubmodule (Ω := Slice E a) := by
-  classical
-  rw [iSup_le_iff]
-  intro ell
-  exact
-    liftedHarmonicSubmodule_le_finiteMeanZeroSubmodule_of_pos
-      (E := E) (ell := ell.1) (a := a) (hPos ell.1 ell.2)
-
 theorem slicePull_mem_liftedHarmonicSubmodule {ell a : Nat} (σ : Equiv.Perm E)
     {g : Slice E a → Rat}
     (hg : g ∈ liftedHarmonicSubmodule E ell a) :
@@ -1646,27 +1544,6 @@ theorem slicePull_mem_liftedHarmonicSubmodule {ell a : Nat} (σ : Equiv.Perm E)
   rw [← hEq]
   exact liftToSliceLinear_slicePull (E := E) (ell := ell) (a := a) σ h
 
-theorem liftedHarmonicSubmodule_comap_slicePull {ell a : Nat} (σ : Equiv.Perm E) :
-    Submodule.comap (slicePullLinearEquiv (E := E) σ a).toLinearMap
-        (liftedHarmonicSubmodule E ell a) =
-      liftedHarmonicSubmodule E ell a := by
-  apply Submodule.ext
-  intro g
-  constructor
-  · intro hg
-    change slicePullLinearEquiv (E := E) σ a g ∈
-      liftedHarmonicSubmodule E ell a at hg
-    have hg' :
-        slicePullLinearEquiv (E := E) σ.symm a
-            (slicePullLinearEquiv (E := E) σ a g) ∈
-          liftedHarmonicSubmodule E ell a :=
-      slicePull_mem_liftedHarmonicSubmodule (E := E) σ.symm hg
-    simpa using hg'
-  · intro hg
-    change slicePullLinearEquiv (E := E) σ a g ∈ liftedHarmonicSubmodule E ell a
-    exact slicePull_mem_liftedHarmonicSubmodule (E := E) σ hg
-
-/-- The permutation pullback restricted to the lifted harmonic subspace. -/
 noncomputable def liftedHarmonicPullLinearEquiv {ell a : Nat} (σ : Equiv.Perm E) :
     liftedHarmonicSubmodule E ell a ≃ₗ[Rat] liftedHarmonicSubmodule E ell a where
   toFun g :=
@@ -1692,21 +1569,6 @@ noncomputable def liftedHarmonicPullLinearEquiv {ell a : Nat} (σ : Equiv.Perm E
     funext A
     rfl
 
-@[simp]
-theorem liftedHarmonicPullLinearEquiv_one {ell a : Nat} :
-    liftedHarmonicPullLinearEquiv (E := E) (ell := ell) (a := a) (1 : Equiv.Perm E) =
-      LinearEquiv.refl Rat (liftedHarmonicSubmodule E ell a) := by
-  ext g A
-  simp [liftedHarmonicPullLinearEquiv]
-
-theorem liftedHarmonicPullLinearEquiv_mul {ell a : Nat} (σ τ : Equiv.Perm E) :
-    liftedHarmonicPullLinearEquiv (E := E) (ell := ell) (a := a) (σ * τ) =
-      (liftedHarmonicPullLinearEquiv (E := E) (ell := ell) (a := a) τ).trans
-        (liftedHarmonicPullLinearEquiv (E := E) (ell := ell) (a := a) σ) := by
-  ext g A
-  simp [liftedHarmonicPullLinearEquiv, slicePullLinearEquiv_mul]
-
-/-- A bundled Johnson harmonic function of degree `ell`. -/
 structure Harmonic (E : Type*) [Fintype E] [DecidableEq E] (ell : Nat) where
   toFun : Slice E ell → Rat
   lowerShadow_zero : LowerShadowZero (E := E) ell toFun
@@ -1718,12 +1580,6 @@ noncomputable def Harmonic.pull {ell : Nat} (σ : Equiv.Perm E) (h : Harmonic E 
     Harmonic E ell where
   toFun := slicePullLinearEquiv (E := E) σ ell h.toFun
   lowerShadow_zero := lowerShadowZero_slicePull (E := E) σ h.lowerShadow_zero
-
-@[simp]
-theorem Harmonic.pull_apply {ell : Nat} (σ : Equiv.Perm E)
-    (h : Harmonic E ell) (L : Slice E ell) :
-    Harmonic.pull (E := E) σ h L =
-      h ((permuteSliceEquiv (E := E) σ.symm ell) L) := rfl
 
 noncomputable def Harmonic.lift {ell : Nat} (h : Harmonic E ell) (A : Finset E) : Rat :=
   KTV.Johnson.lift ell h A
@@ -2009,10 +1865,6 @@ theorem Harmonic.ext_of_lift_eq_on_supported {ell k : Nat}
   cases hFun
   rfl
 
-theorem Harmonic.lift_zero_eq (h : Harmonic E 0) (A : Finset E) (L0 : Slice E 0) :
-    h.lift A = h L0 := by
-  simpa [Harmonic.lift] using KTV.Johnson.lift_zero_eq (E := E) h.toFun A L0
-
 theorem Harmonic.lift_zero_congr (h : Harmonic E 0) (A B : Finset E) :
     h.lift A = h.lift B := by
   simpa [Harmonic.lift] using KTV.Johnson.lift_zero_congr (E := E) h.toFun A B
@@ -2041,48 +1893,6 @@ theorem Harmonic.sum_lift_over_univ_powersetCard_eq_zero_of_pos {ell a : Nat}
     exact lift_eq_zero_of_card_lt (E := E) (ell := ell) h.toFun (by
       rw [hAcard]
       exact hLt)
-
-theorem Harmonic.pull_lift {ell : Nat} (σ : Equiv.Perm E)
-    (h : Harmonic E ell) (A : Finset E) :
-    (Harmonic.pull (E := E) σ h).lift A = h.lift (A.image σ.symm) := by
-  simpa [Harmonic.pull, Harmonic.lift] using
-    (lift_slicePull (E := E) (ell := ell) σ h.toFun A)
-
-theorem Harmonic.lift_compl_eq_sign_lift {ell : Nat}
-    (h : Harmonic E ell) (A : Finset E) :
-    h.lift Aᶜ = (-1 : Rat) ^ ell * h.lift A := by
-  simpa [Harmonic.lift] using
-    (lift_compl_eq_sign_lift_of_lowerShadowZero (E := E)
-      (ell := ell) (h := h.toFun) h.lowerShadow_zero A)
-
-theorem Harmonic.sum_lift_over_compl_powersetCard {ell b : Nat}
-    (hEllB : ell ≤ b) (h : Harmonic E ell) (A : Finset E) :
-    (∑ B ∈ Aᶜ.powersetCard b, h.lift B) =
-      (Nat.choose (Aᶜ.card - ell) (b - ell) : Rat) *
-        ((-1 : Rat) ^ ell * h.lift A) := by
-  simpa [Harmonic.lift] using
-    (sum_lift_over_compl_powersetCard_eq_choose_sign_lift (E := E)
-      (ell := ell) (b := b) hEllB (h := h.toFun) h.lowerShadow_zero A)
-
-theorem Harmonic.powersetCardAverage_lift_compl_eq_choose_ratio {ell b : Nat}
-    (hEllB : ell ≤ b) (h : Harmonic E ell) (A : Finset E) :
-    powersetCardAverage (E := E) b Aᶜ (fun B => h.lift B) =
-      ((Nat.choose (Aᶜ.card - ell) (b - ell) : Rat) /
-          (Nat.choose Aᶜ.card b : Rat)) *
-        ((-1 : Rat) ^ ell * h.lift A) := by
-  simpa [Harmonic.lift] using
-    (powersetCardAverage_lift_compl_eq_choose_ratio_sign_lift (E := E)
-      (ell := ell) (b := b) hEllB (h := h.toFun) h.lowerShadow_zero A)
-
-theorem Harmonic.powersetCardAverage_lift_compl_eq_descFactorial_ratio
-    {ell b : Nat} (hEllB : ell ≤ b) (h : Harmonic E ell)
-    (A : Finset E) (hB : b ≤ Aᶜ.card) :
-    powersetCardAverage (E := E) b Aᶜ (fun B => h.lift B) =
-      ((b.descFactorial ell : Rat) / (Aᶜ.card.descFactorial ell : Rat)) *
-        ((-1 : Rat) ^ ell * h.lift A) := by
-  simpa [Harmonic.lift] using
-    (powersetCardAverage_lift_compl_eq_descFactorial_ratio_sign_lift (E := E)
-      (ell := ell) (b := b) hEllB (h := h.toFun) h.lowerShadow_zero A hB)
 
 section HarmonicProductAverage
 
@@ -2123,80 +1933,6 @@ theorem Harmonic.sum_product_lift_over_univ_powersetCard_eq_zero_of_nonScalar
   · rw [Harmonic.sum_lift_over_univ_powersetCard_eq_zero_of_pos
       (E := Q) (ell := m) (a := b) (Nat.pos_of_ne_zero hM) g]
     ring
-
-theorem Harmonic.productPowersetCardAverage_univ_lift_eq_zero_of_nonScalar
-    {ell m a b : Nat} (hNonScalar : ell ≠ 0 ∨ m ≠ 0)
-    (h : Harmonic P ell) (g : Harmonic Q m) :
-    productPowersetCardAverage (P := P) (Q := Q) a b
-        (Finset.univ : Finset P) (Finset.univ : Finset Q)
-        (fun A B => h.lift A * g.lift B) = 0 := by
-  unfold productPowersetCardAverage
-  rw [Harmonic.sum_product_lift_over_univ_powersetCard_eq_zero_of_nonScalar
-    (P := P) (Q := Q) (ell := ell) (m := m) (a := a) (b := b)
-    hNonScalar h g]
-  simp
-
-theorem Harmonic.productPowersetCardAverage_lift_compl_eq_descFactorial_ratio
-    {ell m a b : Nat} (hEllA : ell ≤ a) (hMB : m ≤ b)
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (A : Finset P) (B : Finset Q) (ha : a ≤ Aᶜ.card) (hb : b ≤ Bᶜ.card) :
-    productPowersetCardAverage (P := P) (Q := Q) a b Aᶜ Bᶜ
-        (fun A' B' => h.lift A' * g.lift B') =
-      (((a.descFactorial ell : Rat) / (Aᶜ.card.descFactorial ell : Rat)) *
-          ((b.descFactorial m : Rat) / (Bᶜ.card.descFactorial m : Rat))) *
-        (((-1 : Rat) ^ (ell + m)) * (h.lift A * g.lift B)) := by
-  simpa [Harmonic.lift] using
-    (KTV.Johnson.productPowersetCardAverage_lift_compl_eq_descFactorial_ratio
-      (P := P) (Q := Q) (ell := ell) (m := m) (a := a) (b := b)
-      hEllA hMB (h := h.toFun) h.lowerShadow_zero
-      (g := g.toFun) g.lowerShadow_zero A B ha hb)
-
-theorem Harmonic.transitionProb_mul_productAverage_lift_compl_eq_signedProjectionCoeff
-    (θ : SectorParams) {ell m : Nat} {i j : Fin 3} {s t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (A : Finset P) (B : Finset Q)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hAcard : A.card = θ.aSize i s) (hBcard : B.card = s)
-    (hEll : ell ≤ θ.aSize j t) (hM : m ≤ t)
-    (hAvailA : θ.aSize j t ≤ Aᶜ.card) (hAvailB : t ≤ Bᶜ.card) :
-    θ.transitionProb i s j t *
-        productPowersetCardAverage (P := P) (Q := Q) (θ.aSize j t) t Aᶜ Bᶜ
-          (fun A' B' => h.lift A' * g.lift B') =
-      θ.signedProjectionCoeff ell m i s j t *
-        (h.lift A * g.lift B) := by
-  simpa [Harmonic.lift] using
-    (SectorParams.transitionProb_mul_productAverage_lift_compl_eq_signedProjectionCoeff
-      (P := P) (Q := Q) θ (ell := ell) (m := m) (i := i) (j := j)
-      (s := s) (t := t) (h := h.toFun) h.lowerShadow_zero
-      (g := g.toFun) g.lowerShadow_zero A B hCardP hCardQ
-      hAcard hBcard hEll hM hAvailA hAvailB)
-
-theorem Harmonic.sum_transitionProb_mul_productAverage_lift_compl_eq_sum_signedProjectionCoeff
-    (θ : SectorParams) {ell m : Nat} {i j : Fin 3} {t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (AOf : Nat → Finset P) (BOf : Nat → Finset Q)
-    (hCardP : Fintype.card P = θ.pCard)
-    (hCardQ : Fintype.card Q = θ.qCard)
-    (hAcard : ∀ s ∈ θ.activeCounts ell m i, (AOf s).card = θ.aSize i s)
-    (hBcard : ∀ s ∈ θ.activeCounts ell m i, (BOf s).card = s)
-    (hEll : ell ≤ θ.aSize j t) (hM : m ≤ t)
-    (hAvailA : ∀ s ∈ θ.activeCounts ell m i, θ.aSize j t ≤ (AOf s)ᶜ.card)
-    (hAvailB : ∀ s ∈ θ.activeCounts ell m i, t ≤ (BOf s)ᶜ.card) :
-    (∑ s ∈ θ.activeCounts ell m i,
-      θ.transitionProb i s j t *
-        productPowersetCardAverage (P := P) (Q := Q) (θ.aSize j t) t
-          (AOf s)ᶜ (BOf s)ᶜ
-          (fun A' B' => h.lift A' * g.lift B')) =
-      ∑ s ∈ θ.activeCounts ell m i,
-        θ.signedProjectionCoeff ell m i s j t *
-          (h.lift (AOf s) * g.lift (BOf s)) := by
-  simpa [Harmonic.lift] using
-    (SectorParams.sum_transitionProb_mul_productAverage_lift_compl_eq_sum_signedProjectionCoeff
-      (P := P) (Q := Q) θ (ell := ell) (m := m) (i := i) (j := j)
-      (t := t) (h := h.toFun) h.lowerShadow_zero
-      (g := g.toFun) g.lowerShadow_zero AOf BOf hCardP hCardQ
-      hAcard hBcard hEll hM hAvailA hAvailB)
 
 end HarmonicProductAverage
 

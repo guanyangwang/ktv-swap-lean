@@ -192,11 +192,6 @@ theorem mixedThreeRowParams_normalizer_nonneg
     0 ≤ (mixedThreeRowParams p q δ left).normalizer row.1 row.2 :=
   mixedCompletionNormalizer_nonneg p q δ left row.1 row.2
 
-theorem fin3IntTotal_eq_fin3Total_of_natOffset
-    (d : Fin 3 → Nat) :
-    fin3IntTotal (fun i => (d i : Int)) = (fin3Total d : Int) := by
-  simp [fin3IntTotal, fin3Total]
-
 theorem mixedAInt_eq_linearA_of_natOffset
     (d : Fin 3 → Nat) (i : Fin 3) (s : Nat) :
     mixedAInt (fun i => (d i : Int)) i s = (linearA d i s : Int) := by
@@ -221,28 +216,6 @@ theorem mixedCompletionNormalizer_eq_linearCompletionNormalizer_of_natOffset
   simp [mixedCompletionNormalizer, linearCompletionNormalizer,
     mixedLinearA_eq_linearA_of_natOffset]
 
-theorem mixedCompletionWeight_eq_linearCompletionWeight_of_natOffset
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3)
-    (i : Fin 3) (s t : Nat) :
-    mixedCompletionWeight p q (fun i => (d i : Int)) left i s t =
-      linearCompletionWeight p q d left i s t := by
-  simp [mixedCompletionWeight, linearCompletionWeight,
-    mixedLinearA_eq_linearA_of_natOffset,
-    mixedCompletionNormalizer_eq_linearCompletionNormalizer_of_natOffset]
-
-theorem mixedThreeRowParams_eq_linearThreeRowParams_of_natOffset
-    (p q : Nat) (d : Fin 3 → Nat) (left : Fin 3 → Fin 3) :
-    mixedThreeRowParams p q (fun i => (d i : Int)) left =
-      linearThreeRowParams p q d left := by
-  ext i s <;>
-    simp [mixedThreeRowParams, linearThreeRowParams,
-      mixedLinearA_eq_linearA_of_natOffset,
-      mixedCompletionNormalizer_eq_linearCompletionNormalizer_of_natOffset]
-
-/-- Manuscript-facing active set for the mixed-sign sector.  The active set is
-still the generic `SectorParams.activeCounts`; infeasible negative integer
-targets have already been sent outside the allowed `p` range by
-`mixedLinearA`. -/
 theorem mixedThreeRowParams_active_iff
     (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
     (ell m : Nat) (i : Fin 3) (s : Nat) :
@@ -333,16 +306,6 @@ theorem intCast_p_sub_mixedLinearA_of_mixedFeasible
   have hcast := mixedLinearA_cast_eq_of_mixedFeasible
     (p := p) (q := q) (δ := δ) (i := i) (s := s) hs
   omega
-
-theorem mixedThreeRowParams_normalizer_eq_completionWeight_sum_left
-    (p q : Nat) (δ : Fin 3 → Int) (left : Fin 3 → Fin 3)
-    (i : Fin 3) (s : Nat) :
-    (mixedThreeRowParams p q δ left).normalizer i s =
-      ∑ t ∈ Finset.range (q - s + 1),
-        ((mixedThreeRowParams p q δ left).completionWeight
-          i s (left i) t : Rat) := by
-  simp [mixedThreeRowParams, mixedCompletionNormalizer,
-    completionWeight, Nat.cast_mul]
 
 theorem mixedThreeRowParams_transitionProb_eq_mixedCompletionWeight_of_left
     (p q : Nat) (δ : Fin 3 → Int) (left : Fin 3 → Fin 3)
@@ -730,19 +693,6 @@ theorem linearThreeRowParams_active_iff_manuscript
         (ell := ell) (m := m) (i := i) (s := s)).mpr
         ⟨⟨hFeasA, hFeasB⟩, hEllA, hEllCompl, hM, hMCompl⟩
 
-/-- The normalizer `N_i(s)` is the sum of completion weights for the
-designated remaining row `next i`.  The other remaining row is the complementary
-choice and is handled by the separate symmetry lemmas. -/
-theorem linearThreeRowParams_normalizer_eq_completionWeight_sum_next
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (i : Fin 3) (s : Nat) :
-    (linearThreeRowParams p q d next).normalizer i s =
-      ∑ t ∈ Finset.range (q - s + 1),
-        ((linearThreeRowParams p q d next).completionWeight
-          i s (next i) t : Rat) := by
-  simp [linearThreeRowParams, linearCompletionNormalizer,
-    completionWeight, Nat.cast_mul]
-
 theorem finset_sum_le_sum_of_subset_nonneg {α : Type*} [DecidableEq α]
     {s t : Finset α} {f : α → Rat} (hst : s ⊆ t)
     (hnonneg : ∀ x ∈ t, 0 ≤ f x) :
@@ -1085,14 +1035,6 @@ theorem mixedCompletion_right_row_dominated_of_left
           (θ := mixedThreeRowParams p q δ left)
           (ell := ell) (m := m) (i := i) (j := rightRow)
           (s := s) (t := q - s - t)))
-
-theorem linearCompletionWeight_eq_zero_of_lt
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {i : Fin 3} {s t : Nat} (ht : q - s < t) :
-    linearCompletionWeight p q d next i s t = 0 := by
-  unfold linearCompletionWeight
-  rw [Nat.choose_eq_zero_of_lt ht]
-  simp
 
 theorem linearThreeRowParams_transitionProb_eq_linearCompletionWeight_of_next
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)

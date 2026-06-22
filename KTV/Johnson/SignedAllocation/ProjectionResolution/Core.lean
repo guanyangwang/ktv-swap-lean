@@ -457,10 +457,6 @@ noncomputable def ProjectionResolutionCompatibleChosenSectorFullProjectionCore.t
   project_id_on_sector := D.project_id_on_sector
   project_zero_on_other := D.project_zero_on_other
 
-/-- A scalar chosen sector is compatible with constants if either the constant
-one function lies in that sector, or the sector is zero.  This is the exact
-extra fact needed to derive scalar mean-zero preservation from the orthogonal
-projection core. -/
 def ProjectionResolutionCompatibleChosenSectorFullProjectionCore.scalarConstantOrZero
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     {θ : SectorParams}
@@ -807,84 +803,6 @@ noncomputable def ProjectionResolutionCompatibleProjectionData.toChosenSectorPro
     exact D.project_id_on_sector a.1 f hf
   · intro a b hab f hf
     exact D.project_zero_on_other a.1 b.1 (fun h => hab (Subtype.ext h)) f hf
-
-/-- The same finite-support compression as
-`ProjectionResolutionCompatibleProjectionData.toChosenSectorProjectionCore`, retaining the
-extra facts needed by the full chosen-sector interface.  In particular, any
-harmonic-pair sector not hit by the chosen finite support is proved to be the
-zero sector by expanding arbitrary functions in the point-mass basis. -/
-noncomputable def ProjectionResolutionCompatibleProjectionData.toChosenSectorFullProjectionCore
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    {θ : SectorParams}
-    (PR : ProjectionResolutionCompatibleProjectionData (P := P) (Q := Q) θ) :
-    ProjectionResolutionCompatibleChosenSectorFullProjectionCore (P := P) (Q := Q) θ := by
-  classical
-  let D := PR.decomposition
-  let Ωθ := CompatibleSignedAllocationState P Q θ
-  let support := compatibleProjectionDecompositionRealSupport θ D
-  have hProject_not_support :
-      ∀ idx : HarmonicPairSectorIndex P Q,
-        idx ∉ support →
-          ∀ f : Ωθ → Rat, D.project idx f = 0 := by
-    intro idx hidx f
-    calc
-      D.project idx f =
-          D.project idx (∑ x : Ωθ,
-            f x • piSingleRat (Ω := Ωθ) x) := by
-            rw [ratFunction_expand_piSingle (Ω := Ωθ) f]
-      _ =
-          ∑ x : Ωθ,
-            f x • D.project idx (piSingleRat (Ω := Ωθ) x) := by
-            rw [map_sum]
-            apply Finset.sum_congr rfl
-            intro x _
-            rw [map_smul]
-      _ = 0 := by
-            apply Finset.sum_eq_zero
-            intro x _
-            have hnotBasis :
-                idx ∉ D.finiteSupport (piSingleRat (Ω := Ωθ) x) := by
-              intro hmem
-              apply hidx
-              dsimp [support, compatibleProjectionDecompositionRealSupport]
-              rw [Finset.mem_biUnion]
-              exact ⟨x, Finset.mem_univ x, hmem⟩
-            rw [D.support_project_zero idx
-              (piSingleRat (Ω := Ωθ) x) hnotBasis]
-            simp
-  refine
-    { Index := {idx // idx ∈ support}
-      index_fintype := inferInstance
-      label := fun a => a.1
-      label_injective := ?_
-      project := fun a => D.project a.1
-      decomposes := ?_
-      project_mem := ?_
-      project_id_on_sector := ?_
-      project_zero_on_other := ?_
-      project_orthogonal := ?_
-      sector_zero_of_not_label := ?_ }
-  · intro a b hab
-    exact Subtype.ext hab
-  · intro f
-    exact
-      (ProjectionResolutionCompatibleProjectionData.toChosenSectorProjectionCore
-        (P := P) (Q := Q) PR).decomposes f
-  · intro a f
-    exact D.project_mem a.1 f
-  · intro a f hf
-    exact D.project_id_on_sector a.1 f hf
-  · intro a b hab f hf
-    exact D.project_zero_on_other a.1 b.1 (fun h => hab (Subtype.ext h)) f hf
-  · intro a b hab f g
-    exact D.project_orthogonal a.1 b.1 (fun h => hab (Subtype.ext h)) f g
-  · intro idx hnot f hf
-    have hidx : idx ∉ support := by
-      intro hmem
-      exact hnot ⟨idx, hmem⟩ rfl
-    exact (D.project_id_on_sector idx f hf).symm.trans
-      (hProject_not_support idx hidx f)
-
 
 end SignedAllocationState
 

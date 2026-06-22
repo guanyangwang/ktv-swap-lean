@@ -12,15 +12,6 @@ variable {P Q : Type*}
 
 open SectorParams
 
-theorem sectorCombination_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (coeff : Fin 3 → Nat → Rat) :
-    (fun x => sectorCombination θ h g coeff x) ∈
-      harmonicPairSectorSubmodule θ h g := by
-  exact ⟨coeff, rfl⟩
-
 theorem sectorCombination_eq_sum_smul_blockGenerator
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) {ell m : Nat}
@@ -53,23 +44,6 @@ theorem blockGenerator_eq_identity_expansion
       exact (hnot hActive).elim
   · simp
 
-theorem sectorBasisColumnExpansion_eq_sectorCombination
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} (j : Fin 3) (t : Nat)
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (x : SignedAllocationState P Q) :
-    sectorBasisColumnExpansion θ j t h g x =
-      sectorCombination θ h g (sectorBasisActionCoeff θ ell m j t) x := rfl
-
-theorem sectorBasisColumnExpansion_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} (j : Fin 3) (t : Nat)
-    (h : Harmonic P ell) (g : Harmonic Q m) :
-    sectorBasisColumnExpansion θ j t h g ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorBasisActionCoeff θ ell m j t, ?_⟩
-  rfl
-
 theorem sectorCombination_basisCoeff
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (θ : SectorParams) {ell m : Nat} {j : Fin 3} {t : Nat}
@@ -95,17 +69,6 @@ theorem sectorCombination_basisCoeff
   simp only [true_and]
   exact (blockGenerator_eq_identity_expansion (P := P) (Q := Q) θ
     (ell := ell) (m := m) (j := j) (t := t) h g x hActive).symm
-
-theorem blockGenerator_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} {j : Fin 3} {t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hActive : t ∈ θ.activeCounts ell m j) :
-    blockGenerator h g j t ∈ harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorBasisCoeff j t, ?_⟩
-  funext x
-  exact sectorCombination_basisCoeff (P := P) (Q := Q) θ
-    (ell := ell) (m := m) (j := j) (t := t) h g x hActive
 
 noncomputable def projectedBlockExpansion
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -202,19 +165,6 @@ theorem threeProjectionBlockExpansion_eq_sectorCombination_basisAction
     (j := j) (t := t) h g x hActive]
   rfl
 
-theorem threeProjectionBlockExpansion_mem_harmonicPairSectorSubmodule
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (θ : SectorParams) {ell m : Nat} {j : Fin 3} {t : Nat}
-    (h : Harmonic P ell) (g : Harmonic Q m)
-    (hActive : t ∈ θ.activeCounts ell m j) :
-    threeProjectionBlockExpansion θ j t h g ∈
-      harmonicPairSectorSubmodule θ h g := by
-  refine ⟨sectorBasisActionCoeff θ ell m j t, ?_⟩
-  funext x
-  exact (threeProjectionBlockExpansion_eq_sectorCombination_basisAction
-    (P := P) (Q := Q) θ (ell := ell) (m := m)
-    (j := j) (t := t) h g x hActive).symm
-
 noncomputable def sectorCoeffAction (θ : SectorParams) (ell m : Nat)
     (coeff : Fin 3 → Nat → Rat) (i : Fin 3) (s : Nat) : Rat :=
   ∑ j : Fin 3, ∑ t ∈ θ.activeCounts ell m j,
@@ -260,12 +210,6 @@ noncomputable def sectorCoeffActionLinear (θ : SectorParams) (ell m : Nat) :
     apply Finset.sum_congr rfl
     intro t _
     ring
-
-@[simp]
-theorem sectorCoeffActionLinear_apply (θ : SectorParams) (ell m : Nat)
-    (coeff : Fin 3 → Nat → Rat) (i : Fin 3) (s : Nat) :
-    sectorCoeffActionLinear θ ell m coeff i s =
-      sectorCoeffAction θ ell m coeff i s := rfl
 
 noncomputable def activeSectorCoeffActionLinear
     (θ : SectorParams) (ell m : Nat) :

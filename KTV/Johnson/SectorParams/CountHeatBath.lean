@@ -64,20 +64,6 @@ theorem countSimplex3WithFrozenTarget_other {N : Nat}
     otherRemainingRow_ne_left htarget
   simp [countSimplex3WithFrozenTarget, countCoord, hne_i, hne_target]
 
-theorem countSimplex3WithFrozenTarget_congr_proofs {N : Nat}
-    (i target : Fin 3) (s t : Nat)
-    (hs hs' : s ≤ N)
-    (htarget htarget' : target ∈ remainingRows i)
-    (ht ht' : t ≤ N - s) :
-    countSimplex3WithFrozenTarget
-        (N := N) i target s t hs htarget ht =
-      countSimplex3WithFrozenTarget
-        (N := N) i target s t hs' htarget' ht' := by
-  apply Subtype.ext
-  funext r
-  apply Fin.ext
-  simp [countSimplex3WithFrozenTarget]
-
 theorem countGraphDistance_adjacent_frozenTarget_le_one {N : Nat}
     {i target : Fin 3} {a t u : Nat}
     (ha : a ≤ N) (ha1 : a + 1 ≤ N)
@@ -227,24 +213,6 @@ theorem linearThreeRowParams_transitionProb_sum_eq_one_of_next
         (p := p) (q := q) (d := d) (next := next)
         (i := i) (s := s) hN'
 
-theorem linearThreeRowParams_transitionProb_sum_eq_one_of_next_source_count_le
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    {i : Fin 3} {s : Nat}
-    (hp : p = q + fin3Total d)
-    (hnext : next i ∈ remainingRows i)
-    (hsq : s ≤ q) :
-    (∑ t ∈ Finset.range (q - s + 1),
-      (linearThreeRowParams p q d next).transitionProb i s (next i) t) = 1 :=
-  linearThreeRowParams_transitionProb_sum_eq_one_of_next
-    (p := p) (q := q) (d := d) (next := next)
-    (i := i) (s := s)
-    (linearThreeRowParams_normalizer_ne_zero_of_source_count_le
-      (p := p) (q := q) (d := d) (next := next)
-      (i := i) (s := s) hp hnext hsq)
-
-/-- The count-chain conditional projection induced by freezing row `i` in the
-linear three-row compatible model.  The target row is the designated `next i`;
-the third row is forced by total count `q`. -/
 noncomputable def linearCountConditionalProjection
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
@@ -318,15 +286,6 @@ noncomputable def linearCountHeatBathOperatorReal
   ratLinearMapRealExtension
     (linearCountHeatBathOperatorLinear p q d next hnext)
 
-@[simp]
-theorem linearCountHeatBathOperatorReal_apply
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (F : CountSimplex3 q → ℝ) (x : CountSimplex3 q) :
-    linearCountHeatBathOperatorReal p q d next hnext F x =
-      ratLinearMapRealExtension
-        (linearCountHeatBathOperatorLinear p q d next hnext) F x := rfl
-
 def LinearCountHeatBathContractsReal
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
     (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
@@ -336,12 +295,6 @@ def LinearCountHeatBathContractsReal
     (fun F : CountSimplex3 q → ℝ =>
       linearCountHeatBathOperatorReal p q d next hnext F)
     (countGraphDistance (N := q)) c
-
-theorem linearCountCompletionWeight_nonneg
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (i : Fin 3) (s : Nat) (t : Nat) :
-    0 ≤ linearCompletionWeight p q d next i s t :=
-  linearCompletionWeight_nonneg p q d next i s t
 
 theorem linearCountCompletionWeight_sum_eq_one
     (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
@@ -392,21 +345,6 @@ theorem linearCountHeatBathOperator_const
   unfold linearCountHeatBathOperator
   simp [linearCountConditionalProjection_const
     (p := p) (q := q) (d := d) (next := next) hp hnext]
-
-@[simp]
-theorem linearCountHeatBathOperatorReal_const
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (c : ℝ) :
-    linearCountHeatBathOperatorReal p q d next hnext
-        (fun _ : CountSimplex3 q => c) =
-      fun _ : CountSimplex3 q => c := by
-  apply ratLinearMapRealExtension_const_of_map_one
-  funext x
-  rw [linearCountHeatBathOperatorLinear_apply]
-  exact linearCountHeatBathOperator_const
-    (p := p) (q := q) (d := d) (next := next) hp hnext (1 : Rat) x
 
 end SectorParams
 

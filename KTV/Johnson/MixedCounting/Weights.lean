@@ -359,14 +359,6 @@ theorem mixedFeasible_of_le_of_le
   · unfold mixedAInt at *
     omega
 
-theorem mixedFeasible_of_ge_of_ge
-    {p q : Nat} {δ : Fin 3 → Int} {i : Fin 3} {a b r : Nat}
-    (ha : mixedFeasible p q δ i a)
-    (hb : mixedFeasible p q δ i b)
-    (hbr : b ≤ r) (hra : r ≤ a) :
-    mixedFeasible p q δ i r :=
-  mixedFeasible_of_le_of_le hb ha hbr hra
-
 noncomputable instance instFintypeMixedFeasibleCountState
     (p q : Nat) (δ : Fin 3 → Int) :
     Fintype (MixedFeasibleCountState p q δ) := by
@@ -978,26 +970,6 @@ theorem mixedCompatibleCountFiber_card_pos_of_feasible
       (P := P) (Q := Q) p q δ next x hp hCardP hCardQ
   rwa [← hCard]
 
-theorem mixedCompatibleCountFiber_card_pos_iff_feasible
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
-    (x : CountSimplex3 q)
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q) :
-    0 <
-        (fiberFinset
-          (compatibleSignedCountKey
-            (P := P) (Q := Q) (mixedThreeRowParams p q δ next) q hCardQ)
-          x).card ↔
-      mixedCountSimplexFeasible p q δ x := by
-  constructor
-  · exact
-      mixedCountSimplexFeasible_of_countKey_fiber_card_pos
-        (P := P) (Q := Q) p q δ next x hCardP hCardQ
-  · exact
-      mixedCompatibleCountFiber_card_pos_of_feasible
-        (P := P) (Q := Q) p q δ next x hp hCardP hCardQ
-
 noncomputable def mixedCountFiberWeightRat
     (p q : Nat) (δ : Fin 3 → Int) (x : CountSimplex3 q) : Rat := by
   classical
@@ -1134,21 +1106,6 @@ theorem mixedCompatibleCountWeightedInnerReal_eq_sum_weight
   rw [mixedCompatibleCountFiber_card_eq_mixedCountFiberWeightReal
     (P := P) (Q := Q) p q δ next x hp hCardP hCardQ]
 
-theorem mixedCompatibleCountWeightedMeanZeroReal_iff_sum_weight
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (δ : Fin 3 → Int) (next : Fin 3 → Fin 3)
-    (hp : (p : Int) = (q : Int) + fin3IntTotal δ)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (F : CountSimplex3 q → ℝ) :
-    compatibleCountWeightedMeanZeroReal
-        (P := P) (Q := Q) (mixedThreeRowParams p q δ next)
-        q hCardQ F ↔
-      (∑ x : CountSimplex3 q,
-        mixedCountFiberWeightReal p q δ x * F x) = 0 := by
-  unfold compatibleCountWeightedMeanZeroReal fiberWeightedMeanZeroReal
-  rw [mixedCompatibleCountWeightedSumReal_eq_sum_weight
-    (P := P) (Q := Q) p q δ next hp hCardP hCardQ F]
-
 theorem mixedCountFiberWeightReal_eq_zero_of_not_feasible
     (p q : Nat) (δ : Fin 3 → Int) (x : CountSimplex3 q)
     (hx : ¬ mixedCountSimplexFeasible p q δ x) :
@@ -1209,14 +1166,6 @@ theorem mixedRowAbsOffset_eq_pos_add_neg
   by_cases hδ : 0 ≤ δ i
   · simp [mixedRowAbsOffset, mixedRowPosOffset, mixedRowNegOffset, hδ]
   · simp [mixedRowAbsOffset, mixedRowPosOffset, mixedRowNegOffset, hδ]
-
-theorem fin3Total_mixedRowAbsOffset_eq_pos_add_neg
-    (δ : Fin 3 → Int) :
-    fin3Total (mixedRowAbsOffset δ) =
-      mixedPosOffsetTotal δ + mixedNegOffsetTotal δ := by
-  unfold fin3Total mixedPosOffsetTotal mixedNegOffsetTotal
-  simp [Fin.sum_univ_three, mixedRowAbsOffset_eq_pos_add_neg]
-  omega
 
 theorem mixedIntOffset_eq_pos_sub_neg
     (δ : Fin 3 → Int) (i : Fin 3) :
@@ -1443,27 +1392,6 @@ theorem mixedBaseRemaining_add_posOffsets_eq_p_sub_of_state
     simp [Fin.sum_univ_three] at * <;>
     omega
 
-theorem mixedRowBaseCount_succ_of_feasible_adjacent
-    {p q : Nat} {δ : Fin 3 → Int} {i : Fin 3} {a : Nat}
-    (ha : mixedFeasible p q δ i a)
-    (ha1 : mixedFeasible p q δ i (a + 1)) :
-    mixedRowBaseCount δ i (a + 1) =
-      mixedRowBaseCount δ i a + 1 := by
-  by_cases hδ : 0 ≤ δ i
-  · simp [mixedRowBaseCount, hδ]
-  · unfold mixedRowBaseCount
-    simp [hδ]
-    apply Int.ofNat.inj
-    have hStep :
-        mixedAInt δ i (a + 1) = mixedAInt δ i a + 1 := by
-      unfold mixedAInt
-      omega
-    change
-      ((mixedAInt δ i (a + 1)).toNat : Int) =
-        ((mixedAInt δ i a).toNat : Int) + 1
-    rw [Int.toNat_of_nonneg ha1.2.1,
-      Int.toNat_of_nonneg ha.2.1, hStep]
-
 theorem mixedRowPosOffset_eq_zero_of_negOffset_pos
     {δ : Fin 3 → Int} {i : Fin 3}
     (h : 0 < mixedRowNegOffset δ i) :
@@ -1471,21 +1399,6 @@ theorem mixedRowPosOffset_eq_zero_of_negOffset_pos
   by_cases hδ : 0 ≤ δ i
   · simp [mixedRowNegOffset, hδ] at h
   · simp [mixedRowPosOffset, hδ]
-
-theorem mixedRowNegOffset_eq_zero_of_posOffset_pos
-    {δ : Fin 3 → Int} {i : Fin 3}
-    (h : 0 < mixedRowPosOffset δ i) :
-    mixedRowNegOffset δ i = 0 := by
-  by_cases hδ : 0 ≤ δ i
-  · simp [mixedRowNegOffset, hδ]
-  · simp [mixedRowPosOffset, hδ] at h
-
-theorem mixedRowPosOffset_eq_zero_or_negOffset_eq_zero
-    (δ : Fin 3 → Int) (i : Fin 3) :
-    mixedRowPosOffset δ i = 0 ∨ mixedRowNegOffset δ i = 0 := by
-  by_cases hδ : 0 ≤ δ i
-  · exact Or.inr (by simp [mixedRowNegOffset, hδ])
-  · exact Or.inl (by simp [mixedRowPosOffset, hδ])
 
 theorem mixedLinearA_eq_sub_negOffset_add_posOffset_of_ge_negOffset
     {p : Nat} {δ : Fin 3 → Int} {i : Fin 3} {s : Nat}
@@ -1588,14 +1501,6 @@ theorem twoSidedShiftedHypergeomNumerator_nonneg
     (Nat.zero_le
       (Nat.choose (B + αA + βA) (r + αA) *
         Nat.choose (B + αB + βB) (r + αB)))
-
-theorem twoSidedShiftedHypergeomNormalizer_nonneg
-    (B αA βA αB βB : Nat) :
-    0 ≤ twoSidedShiftedHypergeomNormalizer B αA βA αB βB := by
-  unfold twoSidedShiftedHypergeomNormalizer
-  apply Finset.sum_nonneg
-  intro r _
-  exact twoSidedShiftedHypergeomNumerator_nonneg B αA βA αB βB r
 
 theorem twoSidedShiftedHypergeomNormalizer_pos
     (B αA βA αB βB : Nat) :

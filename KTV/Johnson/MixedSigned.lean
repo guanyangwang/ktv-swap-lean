@@ -24,16 +24,6 @@ def mixedSignedFixedMarginModel
     | Sum.inl _ => 2
     | Sum.inr _ => 1
 
-theorem mixedSignedFixedMarginModel_colTarget_inl
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p : Nat) (delta : Fin 3 → Int) (a : P) :
-    (mixedSignedFixedMarginModel P Q p delta).colTarget (Sum.inl a) = 2 := rfl
-
-theorem mixedSignedFixedMarginModel_colTarget_inr
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p : Nat) (delta : Fin 3 → Int) (b : Q) :
-    (mixedSignedFixedMarginModel P Q p delta).colTarget (Sum.inr b) = 1 := rfl
-
 theorem rowSum_toBinaryMatrix_of_compatible_mixed
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
     (p : Nat) (delta : Fin 3 → Int) (next : Fin 3 → Fin 3)

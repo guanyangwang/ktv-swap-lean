@@ -270,53 +270,6 @@ theorem SliceJohnsonFullLiftedHarmonicCoherentDegreeBlockBasisData.harmonicWitne
       (by
         rfl)
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.product_vec_has_harmonic_witness
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (a b : Nat)
-    (idx : G.Index P a × G.Index Q b) :
-    letI : Fintype (G.Index P a) := G.index_fintype P a
-    letI : Fintype (G.Index Q b) := G.index_fintype Q b
-    ∃ h : Harmonic P (G.degree P a idx.1),
-    ∃ g : Harmonic Q (G.degree Q b idx.2),
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.productDecomposition
-          G P Q a b).vec idx =
-        fun z : Slice P a × Slice Q b => h.lift z.1.1 * g.lift z.2.1 := by
-  classical
-  letI : Fintype (G.Index P a) := G.index_fintype P a
-  letI : Fintype (G.Index Q b) := G.index_fintype Q b
-  change
-    ∃ h : Harmonic P (G.degree P a idx.1),
-    ∃ g : Harmonic Q (G.degree Q b idx.2),
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.productDecomposition
-          G P Q a b).vec idx =
-        fun z : Slice P a × Slice Q b => h.lift z.1.1 * g.lift z.2.1
-  have hPmem := G.vec_mem_lifted P a idx.1
-  have hQmem := G.vec_mem_lifted Q b idx.2
-  rw [mem_liftedHarmonicSubmodule] at hPmem hQmem
-  rcases hPmem with ⟨hP, hhP, hP_eq⟩
-  rcases hQmem with ⟨hQ, hhQ, hQ_eq⟩
-  let h : Harmonic P (G.degree P a idx.1) :=
-    { toFun := hP
-      lowerShadow_zero := (mem_harmonicSubmodule (E := P)).mp hhP }
-  let g : Harmonic Q (G.degree Q b idx.2) :=
-    { toFun := hQ
-      lowerShadow_zero := (mem_harmonicSubmodule (E := Q)).mp hhQ }
-  refine ⟨h, g, ?_⟩
-  funext z
-  rcases z with ⟨A, B⟩
-  have hPA := congrFun hP_eq A
-  have hQB := congrFun hQ_eq B
-  change
-    (G.decomposition P a).vec idx.1 A *
-        (G.decomposition Q b).vec idx.2 B =
-      h.lift A.1 * g.lift B.1
-  rw [← hPA, ← hQB]
-  rfl
-
-/-- Chosen harmonic-pair witness for a product-slice fine block.  This packages
-the existential statement above into a reusable label source for the
-harmonic-sector fine-block construction. -/
 noncomputable def SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicWitness
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -473,52 +426,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIn
   letI : Fintype (G.Index Q b) := G.index_fintype Q b
   rfl
 
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex_harmonic_left_eq_of_lift_eq
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (a b : Nat)
-    (idx : G.Index P a × G.Index Q b)
-    (haCard : a ≤ Fintype.card P)
-    (h : Harmonic P (G.degree P a idx.1))
-    (hLift :
-      letI : Fintype (G.Index P a) := G.index_fintype P a
-      (G.decomposition P a).vec idx.1 = fun A : Slice P a => h.lift A.1) :
-    letI : Fintype (G.Index P a) := G.index_fintype P a
-    letI : Fintype (G.Index Q b) := G.index_fintype Q b
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex
-      G P Q a b idx).2.2.1 = h := by
-  classical
-  letI : Fintype (G.Index P a) := G.index_fintype P a
-  letI : Fintype (G.Index Q b) := G.index_fintype Q b
-  rw [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex_harmonic_left]
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.harmonicWitness_eq_of_lift_eq
-      (G := G) P a idx.1 haCard h hLift
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex_harmonic_right_eq_of_lift_eq
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (a b : Nat)
-    (idx : G.Index P a × G.Index Q b)
-    (hbCard : b ≤ Fintype.card Q)
-    (g : Harmonic Q (G.degree Q b idx.2))
-    (gLift :
-      letI : Fintype (G.Index Q b) := G.index_fintype Q b
-      (G.decomposition Q b).vec idx.2 = fun B : Slice Q b => g.lift B.1) :
-    letI : Fintype (G.Index P a) := G.index_fintype P a
-    letI : Fintype (G.Index Q b) := G.index_fintype Q b
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex
-      G P Q a b idx).2.2.2 = g := by
-  classical
-  letI : Fintype (G.Index P a) := G.index_fintype P a
-  letI : Fintype (G.Index Q b) := G.index_fintype Q b
-  rw [
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex_harmonic_right]
-  exact
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.harmonicWitness_eq_of_lift_eq
-      (G := G) Q b idx.2 hbCard g gLift
-
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex_scalar_iff_degrees_zero
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
     (P Q : Type uSlice) [Fintype P] [DecidableEq P]
@@ -588,34 +495,6 @@ theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.product_vec_meanZero_of_non
   · exact
       SliceJohnsonFullLiftedHarmonicOrthogonalData.product_vec_meanZero_of_right_degree_pos
         (G := G) (P := P) (Q := Q) (a := a) (b := b) idx hright
-
-theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.product_project_meanZero_of_nonScalar_label
-    (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
-    (P Q : Type uSlice) [Fintype P] [DecidableEq P]
-    [Fintype Q] [DecidableEq Q] (a b : Nat)
-    (idx : G.Index P a × G.Index Q b)
-    (hNonScalar :
-      harmonicPairSectorIndexNonScalar
-        (SliceJohnsonFullLiftedHarmonicOrthogonalData.productHarmonicPairSectorIndex
-          G P Q a b idx)) :
-    letI : Fintype (G.Index P a) := G.index_fintype P a
-    letI : Fintype (G.Index Q b) := G.index_fintype Q b
-    ∀ F : Slice P a × Slice Q b → Rat,
-      finiteMeanZero F →
-        finiteMeanZero
-          ((SliceJohnsonFullLiftedHarmonicOrthogonalData.productDecomposition
-            G P Q a b).project idx F) := by
-  classical
-  letI : Fintype (G.Index P a) := G.index_fintype P a
-  letI : Fintype (G.Index Q b) := G.index_fintype Q b
-  intro F hF
-  exact
-    (SliceJohnsonFullLiftedHarmonicOrthogonalData.productDecomposition
-      G P Q a b).project_meanZero_of_vec_meanZero idx
-      (SliceJohnsonFullLiftedHarmonicOrthogonalData.product_vec_meanZero_of_nonScalar_label
-        (G := G) (P := P) (Q := Q) (a := a) (b := b)
-        (idx := idx) hNonScalar)
-      F hF
 
 theorem SliceJohnsonFullLiftedHarmonicOrthogonalData.product_vec_constant_of_scalar_label
     (G : SliceJohnsonFullLiftedHarmonicOrthogonalData.{uSlice})
@@ -1710,43 +1589,6 @@ structure ProjectionResolutionLinearThreeRowFinalData
   johnson :
     SliceJohnsonLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}
 
-noncomputable def ProjectionResolutionLinearThreeRowFinalData.ofCompatibleProjectionData
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (PR : ProjectionResolutionCompatibleProjectionData
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (J71 : SliceJohnsonLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}) :
-    ProjectionResolutionLinearThreeRowFinalData (P := P) (Q := Q) p q d next where
-  core :=
-    ProjectionResolutionCompatibleProjectionData.toChosenSectorProjectionCore
-      (P := P) (Q := Q) PR
-  scalar_project_mean_zero := by
-    intro a _hScalar f hf
-    exact PR.project_mean_zero a.1 f hf
-  johnson := J71
-
-noncomputable def ProjectionResolutionLinearThreeRowFinalData.ofFullProjectionCoreFullJohnson
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (D : ProjectionResolutionCompatibleChosenSectorFullProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (M : ProjectionResolutionCompatibleChosenSectorMeanZeroPrinciples
-      (P := P) (Q := Q)
-      (ProjectionResolutionCompatibleChosenSectorFullProjectionCore.toCore
-        (P := P) (Q := Q) D))
-    (J71 : SliceJohnsonFullLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}) :
-    ProjectionResolutionLinearThreeRowFinalData (P := P) (Q := Q) p q d next where
-  core :=
-    ProjectionResolutionCompatibleChosenSectorFullProjectionCore.toCore
-      (P := P) (Q := Q) D
-  scalar_project_mean_zero := by
-    intro a hScalar f hf
-    exact M.scalar_project_mean_zero a hScalar f hf
-  johnson :=
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.toMeanZeroData J71
-
 noncomputable def ProjectionResolutionLinearThreeRowFinalData.ofFullProjectionCoreScalarProjectFullJohnson
     {P : Type uPStd} {Q : Type uQStd}
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1784,21 +1626,6 @@ noncomputable def ProjectionResolutionLinearThreeRowFinalData.ofFullProjectionCo
     (D.scalar_project_mean_zero_of_constantOrZero hConst)
     J71
 
-noncomputable def ProjectionResolutionLinearThreeRowFinalData.ofFullProjectionCoreAutoScalarFullJohnson
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (D : ProjectionResolutionCompatibleChosenSectorFullProjectionCore
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (J71 : SliceJohnsonFullLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}) :
-    ProjectionResolutionLinearThreeRowFinalData (P := P) (Q := Q) p q d next :=
-  ProjectionResolutionLinearThreeRowFinalData.ofFullProjectionCoreConstantOrZeroFullJohnson
-    (P := P) (Q := Q) p q d next D
-    (D.scalarConstantOrZero_of_linearThreeRowParams
-      (P := P) (Q := Q) p q d next hCardP hCardQ)
-    J71
-
 noncomputable def ProjectionResolutionLinearThreeRowFinalData.meanZeroPrinciples
     {P : Type uPStd} {Q : Type uQStd}
     [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
@@ -1830,21 +1657,6 @@ noncomputable def ProjectionResolutionLinearThreeRowFinalData.rowSpaceProjection
     (ProjectionResolutionLinearThreeRowFinalData.meanZeroPrinciples
       (P := P) (Q := Q) p q d next
       hp hCardP hCardQ hnext PR)
-
-/-- Manuscript-facing final projection-resolution package.  It records only the
-row-space chosen-sector decomposition used by the final three-row spectral
-argument, together with the Johnson moving-slice decomposition.  This avoids
-the stronger ambient `sector_zero_of_not_label` requirement in the full-core
-interface. -/
-structure ProjectionResolutionLinearThreeRowRowSpaceFinalData
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3) where
-  rowSpace :
-    RowSpaceChosenSectorProjectionResolutionCore.{uPStd, uQStd, uIdx}
-      (P := P) (Q := Q) (linearThreeRowParams p q d next)
-  johnson :
-    SliceJohnsonLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}
 
 /-- Lower-level projection-resolution package.  It records exactly the
 row-space fine-sector resolution used by the final harmonic-sector spectral reduction:
@@ -1945,40 +1757,6 @@ noncomputable def
       project_mean_zero := PR.project_mean_zero
       johnson := PR.johnson }
 
-noncomputable def ProjectionResolutionLinearThreeRowRowSpaceFinalData.ofFullJohnson
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (RPR : RowSpaceChosenSectorProjectionResolutionCore.{uPStd, uQStd, uIdx}
-      (P := P) (Q := Q) (linearThreeRowParams p q d next))
-    (J71 : SliceJohnsonFullLiftedHarmonicOrthogonalData.{max uPStd uQStd, uJohnsonIdx}) :
-    ProjectionResolutionLinearThreeRowRowSpaceFinalData (P := P) (Q := Q) p q d next where
-  rowSpace := RPR
-  johnson :=
-    SliceJohnsonFullLiftedHarmonicOrthogonalData.toMeanZeroData J71
-
-noncomputable def ProjectionResolutionLinearThreeRowRowSpaceFinalData.ofFinalData
-    {P : Type uPStd} {Q : Type uQStd}
-    [Fintype P] [DecidableEq P] [Fintype Q] [DecidableEq Q]
-    (p q : Nat) (d : Fin 3 → Nat) (next : Fin 3 → Fin 3)
-    (hp : p = q + fin3Total d)
-    (hCardP : Fintype.card P = p) (hCardQ : Fintype.card Q = q)
-    (hnext : ∀ i : Fin 3, next i ∈ remainingRows i)
-    (PR : ProjectionResolutionLinearThreeRowFinalData
-      (P := P) (Q := Q) p q d next) :
-    ProjectionResolutionLinearThreeRowRowSpaceFinalData (P := P) (Q := Q) p q d next where
-  rowSpace :=
-    ProjectionResolutionLinearThreeRowFinalData.rowSpaceProjectionResolution
-      (P := P) (Q := Q) p q d next
-      hp hCardP hCardQ hnext PR
-  johnson := PR.johnson
-
-noncomputable def SliceJohnsonMovingSpectralData.toGapData
-    (G : SliceJohnsonMovingSpectralData.{uSlice}) :
-    SliceJohnsonMovingGapData.{uSlice} :=
-  SliceJohnsonMovingRayleighData.toGapData
-    (SliceJohnsonMovingSpectralData.toRayleighData G)
-
 noncomputable def sliceJohnsonMovingGapData_toActiveMovingGapData
     (E : Type uSlice) [Fintype E] [DecidableEq E]
     (G : SliceJohnsonMovingGapData.{uSlice}) :
@@ -2042,25 +1820,6 @@ noncomputable def ActiveSliceJohnsonCardInteriorMovingGapData.toInteriorGapData
     ActiveSliceJohnsonCardInteriorGapData E :=
   ActiveSliceJohnsonCardInteriorMixtureData.toInteriorGapData E
     (ActiveSliceJohnsonCardInteriorMovingGapData.toMixtureData E G)
-
-noncomputable def sliceJohnsonMovingGapData_toActiveInteriorGapData
-    (E : Type uSlice) [Fintype E] [DecidableEq E]
-    [Nonempty (OrderedDistinctPair E)]
-    (G : SliceJohnsonMovingGapData.{uSlice}) :
-    ActiveSliceJohnsonCardInteriorGapData E :=
-  ActiveSliceJohnsonCardInteriorMovingGapData.toInteriorGapData E
-    (sliceJohnsonMovingGapData_toActiveMovingGapData E G)
-
-/-- Convert the card-normalized active-slice input to the binomial interface
-used by the final theorem.  The positivity of the column-pair denominator is
-the same nonempty ordered-distinct-pair condition used by the swap chain. -/
-noncomputable def ActiveSliceJohnsonCardGapData.toBinomialData
-    (E : Type*) [Fintype E] [DecidableEq E]
-    [Nonempty (OrderedDistinctPair E)]
-    (J : ActiveSliceJohnsonCardGapData E) :
-    ActiveSliceJohnsonGapData E (Fintype.card E) where
-  col_pair_pos := choose_two_pos_of_nonempty_orderedDistinctPair E
-  active_slice_gap := J.active_slice_gap
 
 noncomputable def
     FiniteSwapDirichletComparisonOnMeanZeroData.ofFixedMarginCanonicalJohnsonHalfColumnPair

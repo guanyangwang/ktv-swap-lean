@@ -168,22 +168,6 @@ theorem rowPairColumnCount_eq_one_iff
   cases h₁ : X p.1.1 c <;> cases h₂ : X p.1.2 c <;>
     simp [rowPairColumnCount, h₁, h₂]
 
-omit [Fintype Row] [DecidableEq Row] [Fintype Col] [DecidableEq Col] in
-theorem rowPairColumnCount_eq_zero_iff
-    (X : BinaryMatrix Row Col) (p : {p : Row × Row // p.1 ≠ p.2}) (c : Col) :
-    rowPairColumnCount X p c = 0 ↔
-      X p.1.1 c = false ∧ X p.1.2 c = false := by
-  cases h₁ : X p.1.1 c <;> cases h₂ : X p.1.2 c <;>
-    simp [rowPairColumnCount, h₁, h₂]
-
-omit [Fintype Row] [DecidableEq Row] [Fintype Col] [DecidableEq Col] in
-theorem rowPairColumnCount_eq_two_iff
-    (X : BinaryMatrix Row Col) (p : {p : Row × Row // p.1 ≠ p.2}) (c : Col) :
-    rowPairColumnCount X p c = 2 ↔
-      X p.1.1 c = true ∧ X p.1.2 c = true := by
-  cases h₁ : X p.1.1 c <;> cases h₂ : X p.1.2 c <;>
-    simp [rowPairColumnCount, h₁, h₂]
-
 omit [Fintype Row] [DecidableEq Row] [DecidableEq Col] in
 theorem mem_fixedMarginRowPairActiveColumns_iff
     (X : BinaryMatrix Row Col) (p : {p : Row × Row // p.1 ≠ p.2}) (c : Col) :
@@ -198,15 +182,6 @@ theorem mem_fixedMarginRowPairTopActiveColumns_iff
       c ∈ fixedMarginRowPairActiveColumns X p ∧ X p.1.1 c = true := by
   simp [fixedMarginRowPairTopActiveColumns]
 
-omit [Fintype Row] [DecidableEq Row] [DecidableEq Col] in
-theorem mem_fixedMarginRowPairFullColumns_iff
-    (X : BinaryMatrix Row Col) (p : {p : Row × Row // p.1 ≠ p.2}) (c : Col) :
-    c ∈ fixedMarginRowPairFullColumns X p ↔
-      rowPairColumnCount X p c = 2 := by
-  simp [fixedMarginRowPairFullColumns]
-
-/-- A concrete ordering of a three-element finset.  The row-set reductions below
-use it to turn row-set sums into `Fin 3` sums without choosing a global order. -/
 structure FinsetOrder3 {α : Type*} [DecidableEq α] (T : Finset α) where
   rowOf : Fin 3 → α
   mem_rowOf : ∀ i : Fin 3, rowOf i ∈ T
@@ -226,14 +201,6 @@ theorem image_univ_eq {α : Type*} [DecidableEq α] {T : Finset α}
   · intro hr
     rcases O.exists_rowOf_eq r hr with ⟨i, hi⟩
     exact Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hi⟩
-
-theorem card_eq_three {α : Type*} [DecidableEq α] {T : Finset α}
-    (O : FinsetOrder3 T) :
-    T.card = 3 := by
-  rw [← O.image_univ_eq]
-  rw [Finset.card_image_of_injective]
-  · simp
-  · exact O.injective_rowOf
 
 noncomputable def indexOf {α : Type*} [DecidableEq α] {T : Finset α}
     (O : FinsetOrder3 T) (r : α) (hr : r ∈ T) : Fin 3 :=

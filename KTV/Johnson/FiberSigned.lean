@@ -49,22 +49,6 @@ noncomputable def fixedMarginRowSetSignedOfSignedMatrix
     else
       base.1 r c
 
-theorem fixedMarginRowSetSignedToSignedMatrix_apply_inl
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base Y : FixedMarginState M) (O : FinsetOrder3 T)
-    (i : Fin 3) (c : FixedMarginRowSetSignedPType M T base) :
-    fixedMarginRowSetSignedToSignedMatrix M T base Y O i (Sum.inl c) =
-      Y.1 (O.rowOf i) c.1 := by
-  rfl
-
-theorem fixedMarginRowSetSignedToSignedMatrix_apply_inr
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base Y : FixedMarginState M) (O : FinsetOrder3 T)
-    (i : Fin 3) (c : FixedMarginRowSetSignedQType M T base) :
-    fixedMarginRowSetSignedToSignedMatrix M T base Y O i (Sum.inr c) =
-      Y.1 (O.rowOf i) c.1 := by
-  rfl
-
 theorem fixedMarginRowSetSignedToSignedMatrix_colSum_inl
     (M : FixedMarginModel Row Col) (T : Finset Row)
     (base Y : FixedMarginState M) (O : FinsetOrder3 T)
@@ -126,12 +110,6 @@ theorem sum_indicator_mem_finset_eq_subtype
     _ = ∑ c : {c : Col // c ∈ S}, f c.1 := by
           rw [Finset.sum_subtype
             (s := S) (h := by intro c; rfl) (f := f)]
-
-theorem card_eq_sum_indicator_mem (S : Finset Col) :
-    S.card = ∑ c : Col, if c ∈ S then (1 : Nat) else 0 := by
-  classical
-  rw [← Finset.sum_filter]
-  simp
 
 omit [DecidableEq Row] [DecidableEq Col] in
 theorem sum_rowSum_eq_sum_colSum
@@ -371,17 +349,6 @@ theorem fixedMarginRowSetSigned_dynamicRowTarget_sum
           simp [fixedMarginRowSetSignedPCard, fixedMarginRowSetSignedQCard,
             Nat.mul_comm]
 
-/-- The canonical signed row-set offsets are intrinsically integer-valued:
-`p - dynamicRowTarget i`.  This is the unconditional data available for an
-arbitrary three-row outside fiber; no nonnegativity chamber is assumed here. -/
-noncomputable def fixedMarginRowSetCanonicalMixedOffsetData
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base : FixedMarginState M) (O : FinsetOrder3 T) :
-    FixedMarginRowSetMixedOffsetData M T base O :=
-  FixedMarginRowSetMixedOffsetData.of_dynamicRowTarget_sum
-    (M := M) T base O
-    (fixedMarginRowSetSigned_dynamicRowTarget_sum (M := M) T base O)
-
 theorem fixedMarginRowSetSigned_mixedOffset_sum
     (M : FixedMarginModel Row Col) (T : Finset Row)
     (base : FixedMarginState M) (O : FinsetOrder3 T) :
@@ -492,53 +459,6 @@ noncomputable def fixedMarginRowSetMixedForwardState
     ⟨fixedMarginRowSetSignedToSignedMatrix M T base.1 Y.1 O,
       fixedMarginRowSetSignedToSignedMatrix_isMixedState
         (M := M) T base.1 Y.1 O hOutside⟩
-
-/-- Nonnegative-offset chamber identity.  This is not available for arbitrary
-row-set fibers; callers must supply the genuine chamber hypothesis `hLe`. -/
-theorem fixedMarginRowSetSigned_hp_of_le
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (base : FixedMarginState M) (O : FinsetOrder3 T)
-    (hLe :
-      ∀ i : Fin 3,
-        fixedMarginRowSetDynamicRowTarget M T base O i ≤
-          fixedMarginRowSetSignedPCard M T base) :
-    fixedMarginRowSetSignedPCard M T base =
-      fixedMarginRowSetSignedQCard M T base +
-        fin3Total (fixedMarginRowSetSignedD M T base O) :=
-  fixedMarginRowSetSignedD_hp_of_dynamicRowTarget_sum
-    (M := M) T base O hLe
-    (fixedMarginRowSetSigned_dynamicRowTarget_sum (M := M) T base O)
-
-/-- Forward map in the nonnegative-offset chamber.  This is deliberately not a
-general fiber equivalence constructor: arbitrary canonical offsets may be
-negative, in which case the mixed-offset route is required. -/
-noncomputable def fixedMarginRowSetSignedForwardState
-    (M : FixedMarginModel Row Col) (T : Finset Row)
-    (b : Row → Col → Option Bool)
-    (base : FixedMarginRowSetFiber M T b) (O : FinsetOrder3 T)
-    (hLe :
-      ∀ i : Fin 3,
-        fixedMarginRowSetDynamicRowTarget M T base.1 O i ≤
-          fixedMarginRowSetSignedPCard M T base.1)
-    (Y : FixedMarginRowSetFiber M T b) :
-    FixedMarginState
-      (SignedAllocationState.signedFixedMarginModel
-        (FixedMarginRowSetSignedPType M T base.1)
-        (FixedMarginRowSetSignedQType M T base.1)
-        (fixedMarginRowSetSignedPCard M T base.1)
-        (fixedMarginRowSetSignedD M T base.1 O)) := by
-  classical
-  have hOutside :
-      fixedMarginRowSetOutsideKey (M := M) T Y.1 =
-        fixedMarginRowSetOutsideKey (M := M) T base.1 := by
-    rw [Y.2, base.2]
-  exact
-    ⟨fixedMarginRowSetSignedToSignedMatrix M T base.1 Y.1 O,
-      fixedMarginRowSetSignedToSignedMatrix_isState_of_rowSum
-        (M := M) T base.1 Y.1 O hOutside hLe
-        (fun i =>
-          fixedMarginRowSetSignedToSignedMatrix_rowSum
-            (M := M) T base.1 Y.1 O hOutside i)⟩
 
 omit [Fintype Row] [DecidableEq Row] [DecidableEq Col] in
 theorem not_mem_fixedMarginRowSetSignedPColumns_of_mem_Q
